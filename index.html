@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0369a1">
+<title id="appTitle">TECHNICAL_24 | نظام المعاينة SP3</title>
+<!-- الأيقونات الحديثة للشاشة الرئيسية (PWA & Apple Touch Icon) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%230284c7%22/><text x=%2250%%22 y=%2255%%22 font-size=%2255%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>❄️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%230284c7%22/><text x=%2250%%22 y=%2255%%22 font-size=%2255%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>❄️</text></svg>">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --bg: #f0f8ff;
+  --card: #ffffff;
+  --primary-dark: #0369a1;
+  --primary-light: #e0f2fe;
+  --accent-blue: #0284c7;
+  --gold: #0ea5e9;
+  --green: #059669;
+  --muted: #64748b;
+  --border: #bae6fd;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:var(--bg);color:#1e293b;line-height:1.6;overflow-x:hidden;}
+
+/* الهيدر الرئيسي المطور */
+header{
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(3, 105, 161, 0.42)), url('1795230684316.jpeg') center 32%/cover no-repeat;
+  color:#1e293b;
+  padding:16px 22px 46px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  text-align:center;
+  position:relative;
+  min-height:190px;
+  box-shadow: 0 6px 20px rgba(3, 105, 161, 0.14);
+  border-bottom: 3px solid var(--accent-blue);
+  overflow: hidden;
+}
+
+/* رسومات أعمال المكيف والاسبليت والدكت والمركزي داخل البنر */
+.banner-ac-graphics {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ac-motif {
+  position: absolute;
+  opacity: 0.42;
+  filter: drop-shadow(0 2px 5px rgba(3, 105, 161, 0.25));
+}
+.ac-motif-split-left {
+  top: 48px;
+  left: 18px;
+  width: 132px;
+  height: auto;
+}
+.ac-motif-duct-top {
+  top: 10px;
+  left: 36%;
+  width: 130px;
+  height: auto;
+  opacity: 0.36;
+}
+.ac-motif-outdoor-bottom {
+  bottom: 8px;
+  left: 22%;
+  width: 92px;
+  height: auto;
+  opacity: 0.4;
+}
+.ac-motif-central-right {
+  bottom: 10px;
+  left: 48%;
+  width: 98px;
+  height: auto;
+  opacity: 0.36;
+}
+.ac-motif-flake-right {
+  top: 56px;
+  right: 22px;
+  width: 66px;
+  height: auto;
+  opacity: 0.38;
+}
+
+.banner-car-logo {
+  position: absolute;
+  bottom: 8px;
+  right: 14px;
+  z-index: 3;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid rgba(2, 132, 199, 0.45);
+  border-radius: 12px;
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+}
+
+.banner-car-logo svg {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+.header-top-row, .header-center-title {
+  position: relative;
+  z-index: 2;
+}
+
+.header-top-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.header-right-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.header-center-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 9px 24px;
+  border-radius: 24px;
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(2, 132, 199, 0.32);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.16);
+  text-shadow: none;
+}
+.header-center-title i{
+  color: var(--accent-blue);
+}
+
+.online-status-badge {
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 13px;
+  padding: 6px 13px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  backdrop-filter: blur(5px);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  line-height: 1.35;
+}
+
+.header-left-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.live-clock {
+  background: rgba(255, 255, 255, 0.92);
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 0.92rem;
+  color: var(--primary-dark);
+  border: 1px solid rgba(2, 132, 199, 0.4);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+}
+
+.lang-mini-select {
+  width: auto !important;
+  padding: 6px 10px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: var(--primary-dark) !important;
+  font-weight: 800;
+  font-size: 0.85rem !important;
+  border: 1px solid rgba(2, 132, 199, 0.4) !important;
+  cursor: pointer;
+}
+
+/* شريط علوي مختصر */
+.topbar-breadcrumb {
+  background: #ffffff;
+  border-bottom: 1.5px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.06);
+}
+.topbar-current-page {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  font-size: 1rem;
+}
+.topbar-current-page .page-pill {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid var(--border);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.page{display:block;padding:22px 20px;max-width:1260px;margin:auto;animation:fadePageIn 0.22s ease}
+@keyframes fadePageIn {
+  from { opacity: 0.4; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.banner{
+  background: linear-gradient(135deg, var(--primary-light), #f0f9ff);
+  border: 1.5px solid var(--border);
+  border-right: 5px solid var(--primary-dark);
+  color: var(--primary-dark);
+  padding: 13px 18px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(3, 105, 161, 0.05);
+}
+html[dir="ltr"] .banner {
+  border-right: 1.5px solid var(--border);
+  border-left: 5px solid var(--primary-dark);
+}
+
+.grid{display:grid;grid-template-columns:1fr 2fr;gap:20px;align-items:start;}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{
+  background:#fff;
+  padding:22px;
+  border-radius:18px;
+  border:1px solid var(--border);
+  margin-bottom:20px;
+  box-shadow: 0 8px 22px rgba(3, 105, 161, 0.05);
+}
+.card h3{color:var(--primary-dark);margin-bottom:16px;border-bottom:2px solid var(--primary-light);padding-bottom:10px;font-weight:800;}
+
+.table-container-scroll {
+  max-height: 480px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+}
+.table-container-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px; color:#334155;}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:11px;background:#f8fafc;font-size:.95rem;transition:border-color 0.18s, box-shadow 0.18s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent-blue);background:#ffffff;box-shadow:0 0 0 3px rgba(2, 132, 199, 0.12);}
+
+.btn{width:100%;padding:12px;background:var(--primary-dark);color:#fff;border:none;border-radius:11px;font-weight:800;cursor:pointer;margin-top:14px;transition:background 0.2s, transform 0.15s;box-shadow:0 4px 12px rgba(3, 105, 161, 0.2);font-size:0.95rem;}
+.btn:hover{background:var(--accent-blue);}
+.btn2{width:auto;padding:9px 14px;background:#fff;color:var(--primary-dark);border:2px solid var(--border);border-radius:11px;font-weight:800;cursor:pointer;transition:all 0.18s;font-size:0.92rem;}
+.btn2:hover{background:var(--primary-light);border-color:var(--accent-blue);}
+
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 12px;border-bottom:1px solid var(--border);text-align:right;font-size:.9rem}
+html[dir="ltr"] th, html[dir="ltr"] td {text-align:left;}
+th{background:var(--primary-light);color:var(--primary-dark);font-weight:800;}
+tbody tr:hover{background:#f8fafc;}
+
+.badge{padding:4px 9px;border-radius:7px;font-size:.8rem;font-weight:800}
+.run{background:#e0f2fe;color:#075985}
+
+.act{border:none;padding:6px 10px;border-radius:7px;color:#fff;cursor:pointer;font-weight:bold;font-size:0.85rem;white-space:nowrap;transition:opacity 0.15s;}
+.act:hover{opacity:0.9;}
+.edit{background:#0284c7}.del{background:#dc2626}
+
+.inq-row{display:flex;gap:8px;align-items:center;margin-top:12px}
+.inq-prefix{background:var(--primary-light);color:var(--primary-dark);padding:11px 16px;border-radius:10px;font-weight:800;border:1px solid var(--border);font-size:0.95rem}
+.grid-3-insp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(max-width:600px){.grid-3-insp{grid-template-columns:1fr}}
+.insp-totals-box{background:var(--primary-light);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;text-align:center;font-weight:800;color:var(--primary-dark)}
+.insp-totals-box b{display:block;font-size:1.25rem;color:#0f172a}
+.insp-actions-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.insp-actions-bar button{flex:1;min-width:160px;margin-top:0}
+
+@media print{header,.topbar-breadcrumb,.no-print{display:none!important}}
+</style>
+</head>
+<body>
+
+<div id="appContainer">
+<header>
+  <!-- رسومات أوضح لأعمال المكيف والاسبليت والدكت والوحدة المركزية -->
+  <div class="banner-ac-graphics" aria-hidden="true">
+    <!-- رسم وحدة مكيف سبليت مع موجات تبريد -->
+    <svg class="ac-motif ac-motif-split-left" viewBox="0 0 150 92" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="6" width="134" height="38" rx="9" fill="#ffffff" stroke="#0369a1" stroke-width="2.8"/>
+      <rect x="18" y="14" width="76" height="8" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+      <line x1="18" y1="35" x2="132" y2="35" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="122" cy="19" r="3.5" fill="#0ea5e9"/>
+      <path d="M28 50 Q23 63 29 76" fill="none" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M55 50 Q50 66 56 82" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M82 50 Q77 63 83 76" fill="none" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M109 50 Q104 66 110 82" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+
+    <!-- رسم مجرى دكت وتوزيع هواء -->
+    <svg class="ac-motif ac-motif-duct-top" viewBox="0 0 150 48" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="10" width="138" height="22" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>
+      <line x1="36" y1="10" x2="36" y2="32" stroke="#0284c7" stroke-width="2"/>
+      <line x1="75" y1="10" x2="75" y2="32" stroke="#0284c7" stroke-width="2"/>
+      <line x1="114" y1="10" x2="114" y2="32" stroke="#0284c7" stroke-width="2"/>
+      <path d="M22 36 L18 45 M75 36 L75 45 M128 36 L132 45" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+
+    <!-- رسم ماكينة مكيف خارجية بمروحة -->
+    <svg class="ac-motif ac-motif-outdoor-bottom" viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="6" width="88" height="54" rx="7" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>
+      <circle cx="38" cy="33" r="18" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5"/>
+      <path d="M38 18 L43 30 L33 30 Z M38 48 L43 36 L33 36 Z M23 33 L35 28 L35 38 Z M53 33 L41 28 L41 38 Z" fill="#0284c7"/>
+      <circle cx="38" cy="33" r="4.5" fill="#0369a1"/>
+      <line x1="63" y1="17" x2="85" y2="17" stroke="#0369a1" stroke-width="2.2"/>
+      <line x1="63" y1="26" x2="85" y2="26" stroke="#0369a1" stroke-width="2.2"/>
+      <line x1="63" y1="35" x2="85" y2="35" stroke="#0369a1" stroke-width="2.2"/>
+      <line x1="63" y1="44" x2="85" y2="44" stroke="#0369a1" stroke-width="2.2"/>
+    </svg>
+
+    <!-- رسم وحدة مكيف مركزي -->
+    <svg class="ac-motif ac-motif-central-right" viewBox="0 0 112 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="14" width="96" height="42" rx="6" fill="#ffffff" stroke="#0369a1" stroke-width="2.4"/>
+      <rect x="24" y="4" width="64" height="10" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+      <circle cx="34" cy="35" r="11" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+      <circle cx="78" cy="35" r="11" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+      <circle cx="34" cy="35" r="3" fill="#0369a1"/>
+      <circle cx="78" cy="35" r="3" fill="#0369a1"/>
+    </svg>
+
+    <!-- رسم ندفة ثلج وتبريد -->
+    <svg class="ac-motif ac-motif-flake-right" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+      <line x1="36" y1="6" x2="36" y2="66" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+      <line x1="6" y1="36" x2="66" y2="36" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+      <line x1="15" y1="15" x2="57" y2="57" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="57" y1="15" x2="15" y2="57" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="36" cy="36" r="7" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="header-top-row">
+    <div class="header-right-cluster">
+      <div class="online-status-badge">
+        <div><span id="txtLoginLabel">دخول :</span> ESLAM MARZOUK <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; background:#0284c7; color:#fff; border-radius:50%; font-size:10px; margin-right:4px;" title="حساب موثق">✓</span></div>
+        <div id="txtSupervisorRole" style="font-size:0.75rem; color:#ffffff; font-weight:bold; text-shadow:0 1px 3px rgba(0,0,0,0.6);">مشرف القسم</div>
+      </div>
+    </div>
+    <div class="header-left-area">
+      <select id="appLangSelect" class="lang-mini-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="ur">اردو</option>
+        <option value="hi">हिन्दी</option>
+        <option value="bn">বাংলা</option>
+        <option value="fr">Français</option>
+      </select>
+      <div class="live-clock" id="liveClockDisplay">
+        <i class="fa-regular fa-clock"></i> <span id="clockText">12:00:00 ص</span>
+      </div>
+    </div>
+  </div>
+  <div class="header-center-title">
+    <i class="fa-solid fa-snowflake"></i> <span id="headerMainTitle">TECHNICAL_24 _قسم المكيف SP3</span>
+  </div>
+  <div class="banner-car-logo" aria-label="شعار سيارة TECHNICAL_24">
+    <svg viewBox="0 0 210 78" xmlns="http://www.w3.org/2000/svg">
+      <!-- خطوط السرعة -->
+      <rect x="4" y="18" width="44" height="6" rx="3" fill="#0284c7"/>
+      <rect x="0" y="31" width="48" height="6" rx="3" fill="#0284c7"/>
+      <rect x="8" y="44" width="40" height="6" rx="3" fill="#0284c7"/>
+      <!-- هيكل السيارة والشاحنة -->
+      <path d="M54 10 H142 V36 H156 L176 20 L198 40 V56 H184 A18 18 0 0 0 148 56 H92 A18 18 0 0 0 56 56 H42 V48 H54 Z" fill="#0369a1"/>
+      <!-- نافذة الكابينة -->
+      <polygon points="158,25 174,25 188,38 158,38" fill="#ffffff"/>
+      <!-- شعار الشركة داخل السيارة (مفتاح ربط ومصافحة) -->
+      <g transform="translate(82, 13)">
+        <path d="M8 14 L22 4 L26 8 L14 18 L18 22 L30 12 L34 16 L20 26 L12 18 Z" fill="#84cc16"/>
+        <circle cx="8" cy="14" r="5" fill="#84cc16"/>
+        <circle cx="32" cy="14" r="5" fill="#84cc16"/>
+        <path d="M4 22 L14 14 L22 22 L12 30 Z" fill="#ffffff"/>
+      </g>
+      <!-- نص الشركة داخل السيارة -->
+      <text x="102" y="48" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="11.5">TECHNICAL_24</text>
+      <!-- العجلات -->
+      <circle cx="74" cy="57" r="14" fill="#0369a1"/>
+      <circle cx="74" cy="57" r="6.5" fill="#ffffff"/>
+      <circle cx="166" cy="57" r="14" fill="#0369a1"/>
+      <circle cx="166" cy="57" r="6.5" fill="#ffffff"/>
+    </svg>
+  </div>
+</header>
+
+<!-- شريط علوي مختصر -->
+<div class="topbar-breadcrumb no-print">
+  <div class="topbar-current-page">
+    <i class="fa-solid fa-clipboard-check" style="color:var(--accent-blue); font-size:1.15rem;"></i>
+    <span class="page-pill" id="activePageIndicator">نظام المعاينة الميدانية</span>
+  </div>
+  <span class="badge run" style="font-size:0.85rem;">SP3</span>
+</div>
+
+<!-- صفحة المعاينة الوحيدة -->
+<section id="p8" class="page active">
+  <div class="banner" id="banner8">صفحة المعاينة</div>
+
+  <div class="grid">
+    <div class="card no-print">
+      <h3 id="inspFormTitle">تسجيل معاينة جديدة</h3>
+      <form id="inspForm" onsubmit="handleInspSubmit(event)">
+        <input type="hidden" id="editInspItemIndex" value="-1">
+
+        <div class="inq-row">
+          <span class="inq-prefix">INQ</span>
+          <input type="tel" inputmode="numeric" id="inspInq" placeholder="" style="direction: ltr; text-align: right; flex: 1;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+
+        <label id="lblInspSiteType">نوع الموقع</label>
+        <select id="inspSiteType" onchange="onInspSiteTypeChange()">
+          <option value="منزل">منزل</option>
+          <option value="مبنى">مبنى</option>
+          <option value="مكاتب">مكاتب</option>
+        </select>
+
+        <label id="lblInspFloor">اختيار الدور</label>
+        <select id="inspFloorSelect">
+          <option value="">-- اختر الدور --</option>
+          <option value="الدور الارضي">الدور الارضي</option>
+          <option value="الدور العلوي">الدور العلوي</option>
+          <option value="الدور الثالث">الدور الثالث</option>
+          <option value="الدور الرابع">الدور الرابع</option>
+          <option value="الدور الخامس">الدور الخامس</option>
+        </select>
+
+        <label id="lblInspRoom">اختيار الغرفة / القسم</label>
+        <select id="inspRoomSelect">
+          <option value="">-- اختر الغرفة / القسم --</option>
+          <option value="صاله">صاله</option>
+          <option value="مجلس">مجلس</option>
+          <option value="غرفه 1">غرفه 1</option>
+          <option value="غرفه 2">غرفه 2</option>
+          <option value="غرفه 3">غرفه 3</option>
+          <option value="غرفه 4">غرفه 4</option>
+          <option value="غرفه 5">غرفه 5</option>
+          <option value="غرفه 6">غرفه 6</option>
+          <option value="مطبخ">مطبخ</option>
+          <option value="حمام">حمام</option>
+        </select>
+
+        <label id="inspNoteLabel">ملاحظة</label>
+        <input type="text" id="inspNote" placeholder="">
+
+        <div class="grid-3-insp">
+          <div>
+            <label id="inspDuctLabel">عدد الدكت</label>
+            <input type="number" inputmode="numeric" id="inspDuct" min="0" step="1" placeholder="" oninput="if(this.value < 0) this.value = 0;">
+          </div>
+          <div>
+            <label id="inspSplitLabel">عدد الاسبليت</label>
+            <input type="number" inputmode="numeric" id="inspSplit" min="0" step="1" placeholder="" oninput="if(this.value < 0) this.value = 0;">
+          </div>
+          <div>
+            <label id="inspOutdoorLabel">عدد غسيل ماكينة خارجية</label>
+            <input type="number" inputmode="numeric" id="inspOutdoor" min="0" step="1" placeholder="" oninput="if(this.value < 0) this.value = 0;">
+          </div>
+          <div>
+            <label id="inspVentLabel">فتحة تهوية</label>
+            <input type="number" inputmode="numeric" id="inspVent" min="0" step="1" placeholder="" oninput="if(this.value < 0) this.value = 0;">
+          </div>
+        </div>
+
+        <button class="btn" type="submit" id="btnAddInspItem">إضافة البند</button>
+        <button class="btn2" type="button" onclick="resetInspForm()" id="btnResetInsp" style="width:100%; margin-top:8px;">تفريغ الخانات</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; border-bottom:2px solid var(--primary-light); padding-bottom:8px; flex-wrap:wrap;">
+        <h3 id="inspListTitle" style="margin:0; border:none; padding:0;">بنود المعاينة والتوتل الإجمالي</h3>
+        <span id="inspSelectedTypeBadge" class="badge run" style="font-size:0.95rem; padding:6px 14px;">منزل</span>
+      </div>
+
+      <div class="table-container-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th id="inspThLoc">الدور / الغرفة</th>
+              <th id="inspThNote">ملاحظة</th>
+              <th id="inspThDuct">عدد الدكت</th>
+              <th id="inspThSplit">عدد الاسبليت</th>
+              <th id="inspThOutdoor">عدد غسيل ماكينة خارجية</th>
+              <th id="inspThVent">فتحة تهوية</th>
+              <th class="no-print" id="inspThAct">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="inspBody"></tbody>
+        </table>
+      </div>
+
+      <div class="insp-totals-box">
+        <div>
+          <span id="inspTotDuctLabel">إجمالي عدد الدكت</span>
+          <b id="inspTotalDuct">0</b>
+        </div>
+        <div>
+          <span id="inspTotSplitLabel">إجمالي عدد الاسبليت</span>
+          <b id="inspTotalSplit">0</b>
+        </div>
+        <div>
+          <span id="inspTotOutdoorLabel">إجمالي غسيل ماكينة خارجية</span>
+          <b id="inspTotalOutdoor">0</b>
+        </div>
+        <div>
+          <span id="inspTotVentLabel">إجمالي فتحة تهوية</span>
+          <b id="inspTotalVent">0</b>
+        </div>
+        <div>
+          <span id="inspGrandTotalLabel">التوتل الإجمالي للأعداد</span>
+          <b id="inspGrandTotal">0</b>
+        </div>
+      </div>
+
+      <div class="insp-actions-bar no-print">
+        <button class="btn" type="button" style="background: var(--green);" onclick="printInspectionSheet()" id="btnPrintInsp"><i class="fa-solid fa-print"></i> <span id="btnPrintInspText">طباعة الورقة</span></button>
+        <button class="btn" type="button" style="background: #25D366;" onclick="sendInspectionToWhatsApp()" id="btnWaInsp"><i class="fa-brands fa-whatsapp"></i> <span id="btnWaInspText">إرسال للجروب واتساب</span></button>
+        <button class="btn" type="button" style="background: #dc2626;" onclick="clearAllInspectionItems()" id="btnClearInsp"><i class="fa-solid fa-trash"></i> <span id="btnClearInspText">مسح الكل</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function getCurrentLang() {
+  return localStorage.getItem('TECHNICAL_24_insp_lang') || 'ar';
+}
+
+const translations = {
+  ar: {
+    appTitle: "TECHNICAL_24 | نظام المعاينة SP3",
+    txtLoginLabel: "دخول :",
+    txtSupervisorRole: "مشرف القسم",
+    headerMainTitle: "TECHNICAL_24 _قسم المكيف SP3",
+    activePageIndicator: "نظام المعاينة الميدانية",
+    banner8: "صفحة المعاينة",
+    inspFormTitle: "تسجيل معاينة جديدة",
+    lblInspSiteType: "نوع الموقع",
+    lblInspFloor: "اختيار الدور",
+    lblInspRoom: "اختيار الغرفة / القسم",
+    inspNoteLabel: "ملاحظة",
+    inspDuctLabel: "عدد الدكت",
+    inspSplitLabel: "عدد الاسبليت",
+    inspOutdoorLabel: "عدد غسيل ماكينة خارجية",
+    inspVentLabel: "فتحة تهوية",
+    btnAddInspItem: "إضافة البند",
+    btnResetInsp: "تفريغ الخانات",
+    inspListTitle: "بنود المعاينة والتوتل الإجمالي",
+    inspThLoc: "الدور / الغرفة",
+    inspThNote: "ملاحظة",
+    inspThDuct: "عدد الدكت",
+    inspThSplit: "عدد الاسبليت",
+    inspThOutdoor: "عدد غسيل ماكينة خارجية",
+    inspThVent: "فتحة تهوية",
+    inspThAct: "إجراءات",
+    inspTotDuctLabel: "إجمالي عدد الدكت",
+    inspTotSplitLabel: "إجمالي عدد الاسبليت",
+    inspTotOutdoorLabel: "إجمالي غسيل ماكينة خارجية",
+    inspTotVentLabel: "إجمالي فتحة تهوية",
+    inspGrandTotalLabel: "التوتل الإجمالي للأعداد",
+    btnPrintInspText: "طباعة الورقة",
+    btnWaInspText: "إرسال للجروب واتساب",
+    btnClearInspText: "مسح الكل",
+    btnSave: "حفظ التعديل",
+    noDataText: "لا توجد بيانات بعد",
+    editWord: "تعديل",
+    deleteWord: "حذف"
+  },
+  en: {
+    appTitle: "TECHNICAL_24 | SP3 Inspection System",
+    txtLoginLabel: "Login :",
+    txtSupervisorRole: "Department Supervisor",
+    headerMainTitle: "TECHNICAL_24 _AC Dept SP3",
+    activePageIndicator: "Field Inspection System",
+    banner8: "Inspection Page",
+    inspFormTitle: "Register New Inspection",
+    lblInspSiteType: "Site Type",
+    lblInspFloor: "Select Floor",
+    lblInspRoom: "Select Room / Section",
+    inspNoteLabel: "Note",
+    inspDuctLabel: "Duct Count",
+    inspSplitLabel: "Split Count",
+    inspOutdoorLabel: "Outdoor Unit Wash Count",
+    inspVentLabel: "Air Vent Count",
+    btnAddInspItem: "Add Item",
+    btnResetInsp: "Clear Fields",
+    inspListTitle: "Inspection Items & Grand Total",
+    inspThLoc: "Floor / Room",
+    inspThNote: "Note",
+    inspThDuct: "Duct Count",
+    inspThSplit: "Split Count",
+    inspThOutdoor: "Outdoor Unit Wash",
+    inspThVent: "Air Vent",
+    inspThAct: "Actions",
+    inspTotDuctLabel: "Total Duct Count",
+    inspTotSplitLabel: "Total Split Count",
+    inspTotOutdoorLabel: "Total Outdoor Unit Wash",
+    inspTotVentLabel: "Total Air Vents",
+    inspGrandTotalLabel: "Grand Total Count",
+    btnPrintInspText: "Print Sheet",
+    btnWaInspText: "Send to WhatsApp Group",
+    btnClearInspText: "Clear All",
+    btnSave: "Save Changes",
+    noDataText: "No data yet",
+    editWord: "Edit",
+    deleteWord: "Delete"
+  },
+  ur: {
+    appTitle: "TECHNICAL_24 | SP3 معائنہ سسٹم",
+    txtLoginLabel: "لاگ ان :",
+    txtSupervisorRole: "ڈیپارٹمنٹ سپروائزر",
+    headerMainTitle: "TECHNICAL_24 _اے سی ڈیپارٹمنٹ SP3",
+    activePageIndicator: "فیلڈ معائنہ سسٹم",
+    banner8: "معائنہ پیج",
+    inspFormTitle: "نیا معائنہ درج کریں",
+    lblInspSiteType: "مقام کی قسم",
+    lblInspFloor: "منزل منتخب کریں",
+    lblInspRoom: "کمرہ / سیکشن منتخب کریں",
+    inspNoteLabel: "نوٹ",
+    inspDuctLabel: "ڈکٹ کی تعداد",
+    inspSplitLabel: "اسپلٹ کی تعداد",
+    inspOutdoorLabel: "آؤٹ ڈور یونٹ واش تعداد",
+    inspVentLabel: "ایئر وینٹ تعداد",
+    btnAddInspItem: "آئٹم شامل کریں",
+    btnResetInsp: "خانے صاف کریں",
+    inspListTitle: "معائنہ آئٹمز اور کل تعداد",
+    inspThLoc: "منزل / کمرہ",
+    inspThNote: "نوٹ",
+    inspThDuct: "ڈکٹ",
+    inspThSplit: "اسپلٹ",
+    inspThOutdoor: "آؤٹ ڈور واش",
+    inspThVent: "وینٹ",
+    inspThAct: "اقدامات",
+    inspTotDuctLabel: "کل ڈکٹ تعداد",
+    inspTotSplitLabel: "کل اسپلٹ تعداد",
+    inspTotOutdoorLabel: "کل آؤٹ ڈور واش",
+    inspTotVentLabel: "کل ایئر وینٹس",
+    inspGrandTotalLabel: "مجموعی کل تعداد",
+    btnPrintInspText: "ورق پرنٹ کریں",
+    btnWaInspText: "واٹس ایپ گروپ پر بھیجیں",
+    btnClearInspText: "سب صاف کریں",
+    btnSave: "تبدیلی محفوظ کریں",
+    noDataText: "ابھی کوئی ڈیٹا نہیں ہے",
+    editWord: "ترمیم",
+    deleteWord: "حذف"
+  },
+  hi: {
+    appTitle: "TECHNICAL_24 | SP3 निरीक्षण प्रणाली",
+    txtLoginLabel: "लॉगिन :",
+    txtSupervisorRole: "विभाग पर्यवेक्षक",
+    headerMainTitle: "TECHNICAL_24 _एसी विभाग SP3",
+    activePageIndicator: "फ़ील्ड निरीक्षण प्रणाली",
+    banner8: "निरीक्षण पृष्ठ",
+    inspFormTitle: "नया निरीक्षण दर्ज करें",
+    lblInspSiteType: "स्थल प्रकार",
+    lblInspFloor: "मंज़िल चुनें",
+    lblInspRoom: "कमरा / विभाग चुनें",
+    inspNoteLabel: "नोट",
+    inspDuctLabel: "डक्ट संख्या",
+    inspSplitLabel: "स्प्लिट संख्या",
+    inspOutdoorLabel: "आउटडोर यूनिट वॉश संख्या",
+    inspVentLabel: "एयर वेंट संख्या",
+    btnAddInspItem: "मद जोड़ें",
+    btnResetInsp: "फ़ील्ड साफ़ करें",
+    inspListTitle: "निरीक्षण मदें और कुल योग",
+    inspThLoc: "मंज़िल / कमरा",
+    inspThNote: "नोट",
+    inspThDuct: "डक्ट",
+    inspThSplit: "स्प्लिट",
+    inspThOutdoor: "आउटडोर वॉश",
+    inspThVent: "वेंट",
+    inspThAct: "कार्रवाई",
+    inspTotDuctLabel: "कुल डक्ट संख्या",
+    inspTotSplitLabel: "कुल स्प्लिट संख्या",
+    inspTotOutdoorLabel: "कुल आउटडोर वॉश",
+    inspTotVentLabel: "कुल एयर वेंट",
+    inspGrandTotalLabel: "कुल योग संख्या",
+    btnPrintInspText: "शीट प्रिंट करें",
+    btnWaInspText: "व्हाट्सएप ग्रुप पर भेजें",
+    btnClearInspText: "सभी साफ़ करें",
+    btnSave: "परिवर्तन सहेजें",
+    noDataText: "अभी कोई डेटा नहीं है",
+    editWord: "संपादित करें",
+    deleteWord: "हटाएं"
+  },
+  bn: {
+    appTitle: "TECHNICAL_24 | SP3 পরিদর্শন সিস্টেম",
+    txtLoginLabel: "লগইন :",
+    txtSupervisorRole: "বিভাগীয় সুপারভাইজার",
+    headerMainTitle: "TECHNICAL_24 _এসি বিভাগ SP3",
+    activePageIndicator: "ফিল্ড পরিদর্শন সিস্টেম",
+    banner8: "পরিদর্শন পৃষ্ঠা",
+    inspFormTitle: "নতুন পরিদর্শন রেকর্ড করুন",
+    lblInspSiteType: "স্থানের ধরন",
+    lblInspFloor: "তলা নির্বাচন করুন",
+    lblInspRoom: "কক্ষ / বিভাগ নির্বাচন করুন",
+    inspNoteLabel: "নোট",
+    inspDuctLabel: "ডাক্ট সংখ্যা",
+    inspSplitLabel: "স্প্লিট সংখ্যা",
+    inspOutdoorLabel: "আউটডোর ইউনিট ওয়াশ সংখ্যা",
+    inspVentLabel: "এয়ার ভেন্ট সংখ্যা",
+    btnAddInspItem: "আইটেম যোগ করুন",
+    btnResetInsp: "ঘর খালি করুন",
+    inspListTitle: "পরিদর্শন আইটেম ও মোট যোগফল",
+    inspThLoc: "তলা / কক্ষ",
+    inspThNote: "নোট",
+    inspThDuct: "ডাক্ট",
+    inspThSplit: "স্প্লিট",
+    inspThOutdoor: "আউটডোর ওয়াশ",
+    inspThVent: "ভেন্ট",
+    inspThAct: "অ্যাকশন",
+    inspTotDuctLabel: "মোট ডাক্ট সংখ্যা",
+    inspTotSplitLabel: "মোট স্প্লিট সংখ্যা",
+    inspTotOutdoorLabel: "মোট আউটডোর ওয়াশ",
+    inspTotVentLabel: "মোট এয়ার ভেন্ট",
+    inspGrandTotalLabel: "সর্বমোট সংখ্যা",
+    btnPrintInspText: "শিট প্রিন্ট করুন",
+    btnWaInspText: "হোয়াটসঅ্যাপ গ্রুপে পাঠান",
+    btnClearInspText: "সব মুছুন",
+    btnSave: "পরিবর্তন সংরক্ষণ",
+    noDataText: "এখনও কোনো তথ্য নেই",
+    editWord: "সম্পাদনা",
+    deleteWord: "মুছুন"
+  },
+  fr: {
+    appTitle: "TECHNICAL_24 | Système d'Inspection SP3",
+    txtLoginLabel: "Connexion :",
+    txtSupervisorRole: "Superviseur de département",
+    headerMainTitle: "TECHNICAL_24 _Dép. Clim SP3",
+    activePageIndicator: "Système d'Inspection Terrain",
+    banner8: "Page d'inspection",
+    inspFormTitle: "Nouvelle inspection",
+    lblInspSiteType: "Type de site",
+    lblInspFloor: "Choisir l'étage",
+    lblInspRoom: "Choisir la pièce / section",
+    inspNoteLabel: "Remarque",
+    inspDuctLabel: "Nombre de gaines",
+    inspSplitLabel: "Nombre de splits",
+    inspOutdoorLabel: "Lavage unité extérieure",
+    inspVentLabel: "Bouche d'aération",
+    btnAddInspItem: "Ajouter l'élément",
+    btnResetInsp: "Effacer",
+    inspListTitle: "Éléments d'inspection et total",
+    inspThLoc: "Étage / Pièce",
+    inspThNote: "Remarque",
+    inspThDuct: "Gaines",
+    inspThSplit: "Splits",
+    inspThOutdoor: "Lavage ext.",
+    inspThVent: "Aération",
+    inspThAct: "Actions",
+    inspTotDuctLabel: "Total gaines",
+    inspTotSplitLabel: "Total splits",
+    inspTotOutdoorLabel: "Total lavage ext.",
+    inspTotVentLabel: "Total aérations",
+    inspGrandTotalLabel: "Total général",
+    btnPrintInspText: "Imprimer la fiche",
+    btnWaInspText: "Envoyer sur WhatsApp",
+    btnClearInspText: "Tout effacer",
+    btnSave: "Enregistrer",
+    noDataText: "Aucune donnée pour le moment",
+    editWord: "Modifier",
+    deleteWord: "Supprimer"
+  }
+};
+
+function tText(key) {
+  const lang = getCurrentLang();
+  const dict = translations[lang] || translations.ar;
+  return dict[key] !== undefined ? dict[key] : (translations.ar[key] || '');
+}
+
+function changeLanguage(lang) {
+  let t = translations[lang] || translations['ar'];
+  document.getElementById('htmlRoot').setAttribute('lang', lang);
+  document.getElementById('htmlRoot').setAttribute('dir', (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr');
+  localStorage.setItem('TECHNICAL_24_insp_lang', lang);
+  for (let key in t) {
+    let el = document.getElementById(key);
+    if (el) el.innerText = t[key];
+  }
+  updateLiveClock();
+  renderInspection();
+}
+
+function updateLiveClock() {
+  let now = new Date();
+  let hours = now.getHours();
+  let minutes = now.getMinutes();
+  let seconds = now.getSeconds();
+  const lang = getCurrentLang();
+  let ampm = hours >= 12 ? (lang === 'en' ? 'PM' : 'مساءً') : (lang === 'en' ? 'AM' : 'صباحاً');
+  let displayHours = hours % 12;
+  displayHours = displayHours ? displayHours : 12;
+  let hStr = String(displayHours).padStart(2, '0');
+  let mStr = String(minutes).padStart(2, '0');
+  let sStr = String(seconds).padStart(2, '0');
+  let clockEl = document.getElementById('clockText');
+  if(clockEl) clockEl.innerText = `${hStr}:${mStr}:${sStr} ${ampm}`;
+}
+setInterval(updateLiveClock, 1000);
+
+let inspectionState = JSON.parse(localStorage.getItem('tc24_sp3_inspection_p8')) || { inq: '', siteType: 'منزل', items: [] };
+if (!inspectionState || !Array.isArray(inspectionState.items)) {
+  inspectionState = { inq: '', siteType: 'منزل', items: [] };
+}
+if (!inspectionState.siteType) {
+  inspectionState.siteType = (inspectionState.items[0] && inspectionState.items[0].siteType) ? inspectionState.items[0].siteType : 'منزل';
+}
+
+function saveInspectionState() {
+  localStorage.setItem('tc24_sp3_inspection_p8', JSON.stringify(inspectionState));
+}
+
+/* ==================== دوال صفحة 8: معاينة ==================== */
+const defaultInspRoomOptions = [
+  { value: '', text: '-- اختر الغرفة / القسم --' },
+  { value: 'صاله', text: 'صاله' },
+  { value: 'مجلس', text: 'مجلس' },
+  { value: 'غرفه 1', text: 'غرفه 1' },
+  { value: 'غرفه 2', text: 'غرفه 2' },
+  { value: 'غرفه 3', text: 'غرفه 3' },
+  { value: 'غرفه 4', text: 'غرفه 4' },
+  { value: 'غرفه 5', text: 'غرفه 5' },
+  { value: 'غرفه 6', text: 'غرفه 6' },
+  { value: 'مطبخ', text: 'مطبخ' },
+  { value: 'حمام', text: 'حمام' }
+];
+
+const officeInspRoomOptions = [
+  { value: '', text: '-- اختر الغرفة / القسم --' },
+  { value: 'غرفه اجتماعات', text: 'غرفه اجتماعات' },
+  { value: 'غرفه مكاتب', text: 'غرفه مكاتب' },
+  { value: 'غرفه المدير', text: 'غرفه المدير' },
+  { value: 'غرفه vip', text: 'غرفه vip' },
+  { value: 'ممر', text: 'ممر' },
+  { value: 'مطبخ', text: 'مطبخ' }
+];
+
+function syncInspRoomOptions(type, preferredValue) {
+  let roomSelect = $('inspRoomSelect');
+  if (!roomSelect) return;
+  let currentVal = (preferredValue !== undefined) ? preferredValue : roomSelect.value;
+  let opts = (type === 'مكاتب') ? officeInspRoomOptions : defaultInspRoomOptions;
+  roomSelect.innerHTML = opts.map(o => `<option value="${o.value}">${o.text}</option>`).join('');
+  if (currentVal && opts.some(o => o.value === currentVal)) {
+    roomSelect.value = currentVal;
+  } else {
+    roomSelect.value = '';
+  }
+}
+
+function onInspSiteTypeChange() {
+  let type = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
+  inspectionState.siteType = type;
+  saveInspectionState();
+  switchInspFields();
+}
+
+function switchInspFields(preferredRoomValue) {
+  let type = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
+  syncInspRoomOptions(type, preferredRoomValue);
+  if ($('inspSelectedTypeBadge')) $('inspSelectedTypeBadge').innerText = type;
+  if (type === 'مكاتب') {
+    if ($('inspNoteLabel')) $('inspNoteLabel').innerText = 'وصف';
+    if ($('inspDuctLabel')) $('inspDuctLabel').innerText = 'عدد مجري الدكت';
+    if ($('inspSplitLabel')) $('inspSplitLabel').innerText = 'غسيل الاسبليت';
+    if ($('inspOutdoorLabel')) $('inspOutdoorLabel').innerText = 'عدد غسيل ماكينة خارجية';
+    if ($('inspVentLabel')) $('inspVentLabel').innerText = 'فتحة تهوية';
+    if ($('inspThNote')) $('inspThNote').innerText = 'وصف';
+    if ($('inspThDuct')) $('inspThDuct').innerText = 'عدد مجري الدكت';
+    if ($('inspThSplit')) $('inspThSplit').innerText = 'غسيل الاسبليت';
+    if ($('inspThOutdoor')) $('inspThOutdoor').innerText = 'عدد غسيل ماكينة خارجية';
+    if ($('inspThVent')) $('inspThVent').innerText = 'فتحة تهوية';
+    if ($('inspTotDuctLabel')) $('inspTotDuctLabel').innerText = 'إجمالي عدد مجري الدكت';
+    if ($('inspTotSplitLabel')) $('inspTotSplitLabel').innerText = 'إجمالي غسيل الاسبليت';
+    if ($('inspTotOutdoorLabel')) $('inspTotOutdoorLabel').innerText = 'إجمالي غسيل ماكينة خارجية';
+    if ($('inspTotVentLabel')) $('inspTotVentLabel').innerText = 'إجمالي فتحة تهوية';
+  } else {
+    if ($('inspNoteLabel')) $('inspNoteLabel').innerText = tText('inspNoteLabel');
+    if ($('inspDuctLabel')) $('inspDuctLabel').innerText = tText('inspDuctLabel');
+    if ($('inspSplitLabel')) $('inspSplitLabel').innerText = tText('inspSplitLabel');
+    if ($('inspOutdoorLabel')) $('inspOutdoorLabel').innerText = tText('inspOutdoorLabel');
+    if ($('inspVentLabel')) $('inspVentLabel').innerText = tText('inspVentLabel');
+    if ($('inspThNote')) $('inspThNote').innerText = tText('inspThNote');
+    if ($('inspThDuct')) $('inspThDuct').innerText = tText('inspThDuct');
+    if ($('inspThSplit')) $('inspThSplit').innerText = tText('inspThSplit');
+    if ($('inspThOutdoor')) $('inspThOutdoor').innerText = tText('inspThOutdoor');
+    if ($('inspThVent')) $('inspThVent').innerText = tText('inspThVent');
+    if ($('inspTotDuctLabel')) $('inspTotDuctLabel').innerText = tText('inspTotDuctLabel');
+    if ($('inspTotSplitLabel')) $('inspTotSplitLabel').innerText = tText('inspTotSplitLabel');
+    if ($('inspTotOutdoorLabel')) $('inspTotOutdoorLabel').innerText = tText('inspTotOutdoorLabel');
+    if ($('inspTotVentLabel')) $('inspTotVentLabel').innerText = tText('inspTotVentLabel');
+  }
+}
+
+function resetInspForm() {
+  if ($('editInspItemIndex')) $('editInspItemIndex').value = '-1';
+  if ($('inspFormTitle')) $('inspFormTitle').innerText = tText('inspFormTitle');
+  if ($('btnAddInspItem')) $('btnAddInspItem').innerText = tText('btnAddInspItem');
+  if ($('inspFloorSelect')) $('inspFloorSelect').value = '';
+  if ($('inspRoomSelect')) $('inspRoomSelect').value = '';
+  if ($('inspNote')) $('inspNote').value = '';
+  if ($('inspDuct')) $('inspDuct').value = '';
+  if ($('inspSplit')) $('inspSplit').value = '';
+  if ($('inspOutdoor')) $('inspOutdoor').value = '';
+  if ($('inspVent')) $('inspVent').value = '';
+}
+
+function formatFloorRoom(item) {
+  let parts = [];
+  if (item.floor) parts.push(item.floor);
+  if (item.room) parts.push(item.room);
+  return parts.length ? parts.join(' - ') : '-';
+}
+
+function handleInspSubmit(e) {
+  e.preventDefault();
+  let inqVal = $('inspInq') ? $('inspInq').value.trim() : '';
+  let siteType = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
+  let floorVal = $('inspFloorSelect') ? $('inspFloorSelect').value.trim() : '';
+  let roomVal = $('inspRoomSelect') ? $('inspRoomSelect').value.trim() : '';
+  let noteVal = $('inspNote') ? $('inspNote').value.trim() : '';
+  let ductVal = Math.max(0, parseInt($('inspDuct').value, 10) || 0);
+  let splitVal = Math.max(0, parseInt($('inspSplit').value, 10) || 0);
+  let outdoorVal = Math.max(0, parseInt($('inspOutdoor').value, 10) || 0);
+  let ventVal = Math.max(0, parseInt($('inspVent').value, 10) || 0);
+
+  inspectionState.inq = inqVal;
+  inspectionState.siteType = siteType;
+  let itemObj = {
+    siteType: siteType,
+    floor: floorVal,
+    room: roomVal,
+    note: noteVal,
+    duct: ductVal,
+    split: splitVal,
+    outdoor: outdoorVal,
+    vent: ventVal
+  };
+
+  let idx = parseInt($('editInspItemIndex').value, 10);
+  if (idx > -1 && inspectionState.items[idx]) {
+    inspectionState.items[idx] = itemObj;
+  } else {
+    inspectionState.items.push(itemObj);
+  }
+
+  saveInspectionState();
+  resetInspForm();
+  renderInspection();
+}
+
+function editInspectionItem(idx) {
+  let item = inspectionState.items[idx];
+  if (!item) return;
+  if ($('inspInq')) $('inspInq').value = inspectionState.inq || '';
+  if ($('inspSiteType')) {
+    $('inspSiteType').value = item.siteType || inspectionState.siteType || 'منزل';
+    inspectionState.siteType = $('inspSiteType').value;
+    switchInspFields(item.room || '');
+  }
+  if ($('inspFloorSelect')) $('inspFloorSelect').value = item.floor || '';
+  if ($('inspRoomSelect')) $('inspRoomSelect').value = item.room || '';
+  if ($('inspNote')) $('inspNote').value = item.note || '';
+  if ($('inspDuct')) $('inspDuct').value = (item.duct !== undefined && item.duct !== null) ? item.duct : '';
+  if ($('inspSplit')) $('inspSplit').value = (item.split !== undefined && item.split !== null) ? item.split : '';
+  if ($('inspOutdoor')) $('inspOutdoor').value = (item.outdoor !== undefined && item.outdoor !== null) ? item.outdoor : '';
+  if ($('inspVent')) $('inspVent').value = (item.vent !== undefined && item.vent !== null) ? item.vent : '';
+  if ($('editInspItemIndex')) $('editInspItemIndex').value = idx;
+  if ($('inspFormTitle')) $('inspFormTitle').innerText = tText('editWord');
+  if ($('btnAddInspItem')) $('btnAddInspItem').innerText = tText('btnSave');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteInspectionItem(idx) {
+  if (confirm('هل أنت متأكد من حذف هذا البند من المعاينة؟')) {
+    inspectionState.items.splice(idx, 1);
+    let editIdx = parseInt($('editInspItemIndex').value, 10);
+    if (editIdx === idx) resetInspForm();
+    saveInspectionState();
+    renderInspection();
+  }
+}
+
+function clearAllInspectionItems() {
+  if (!inspectionState.items.length && !(inspectionState.inq && inspectionState.inq.trim())) return;
+  if (confirm('هل أنت متأكد من مسح جميع بنود المعاينة ورقم INQ؟')) {
+    let currentType = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
+    inspectionState = { inq: '', siteType: currentType, items: [] };
+    if ($('inspInq')) $('inspInq').value = '';
+    resetInspForm();
+    saveInspectionState();
+    renderInspection();
+  }
+}
+
+function calcInspectionTotals() {
+  let tDuct = 0, tSplit = 0, tOutdoor = 0, tVent = 0;
+  inspectionState.items.forEach(it => {
+    tDuct += (parseInt(it.duct, 10) || 0);
+    tSplit += (parseInt(it.split, 10) || 0);
+    tOutdoor += (parseInt(it.outdoor, 10) || 0);
+    tVent += (parseInt(it.vent, 10) || 0);
+  });
+  return { tDuct, tSplit, tOutdoor, tVent, grandTotal: tDuct + tSplit + tOutdoor + tVent };
+}
+
+function renderInspection() {
+  if ($('inspInq') && document.activeElement !== $('inspInq')) {
+    $('inspInq').value = inspectionState.inq || '';
+  }
+  if ($('inspSiteType') && inspectionState.siteType) {
+    $('inspSiteType').value = inspectionState.siteType;
+  }
+  switchInspFields();
+
+  let html = '';
+  inspectionState.items.forEach((it, idx) => {
+    let d = parseInt(it.duct, 10) || 0;
+    let sp = parseInt(it.split, 10) || 0;
+    let out = parseInt(it.outdoor, 10) || 0;
+    let vent = parseInt(it.vent, 10) || 0;
+    let locText = formatFloorRoom(it);
+    html += `<tr>
+      <td>${idx + 1}</td>
+      <td>${locText}</td>
+      <td>${it.note ? it.note : '-'}</td>
+      <td><b>${d}</b></td>
+      <td><b>${sp}</b></td>
+      <td><b>${out}</b></td>
+      <td><b>${vent}</b></td>
+      <td class="no-print">
+        <div style="display:flex; gap:4px; flex-wrap:nowrap;">
+          <button class="act edit" onclick="editInspectionItem(${idx})">${tText('editWord')}</button>
+          <button class="act del" onclick="deleteInspectionItem(${idx})">${tText('deleteWord')}</button>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  if ($('inspBody')) {
+    $('inspBody').innerHTML = html || `<tr><td colspan="8" style="text-align:center">${tText('noDataText')}</td></tr>`;
+  }
+
+  let tots = calcInspectionTotals();
+  if ($('inspTotalDuct')) $('inspTotalDuct').innerText = tots.tDuct;
+  if ($('inspTotalSplit')) $('inspTotalSplit').innerText = tots.tSplit;
+  if ($('inspTotalOutdoor')) $('inspTotalOutdoor').innerText = tots.tOutdoor;
+  if ($('inspTotalVent')) $('inspTotalVent').innerText = tots.tVent;
+  if ($('inspGrandTotal')) $('inspGrandTotal').innerText = tots.grandTotal;
+}
+
+if ($('inspInq')) {
+  $('inspInq').addEventListener('input', function() {
+    this.value = this.value.replace(/[^0-9]/g, '');
+    inspectionState.inq = this.value.trim();
+    saveInspectionState();
+  });
+}
+
+function buildInspectionSummaryText() {
+  let inqVal = (inspectionState.inq || '').trim();
+  let currentType = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
+  let tots = calcInspectionTotals();
+  let now = new Date();
+  let y = now.getFullYear();
+  let m = String(now.getMonth() + 1).padStart(2, '0');
+  let day = String(now.getDate()).padStart(2, '0');
+  let dateStr = `${y}/${m}/${day}`;
+  let timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
+    .replace('AM', 'ص')
+    .replace('PM', 'م');
+
+  let lines = [];
+  lines.push('❄️ TECHNICAL_24 | قسم المكيف SP3');
+  lines.push(`معاينه (${currentType})`);
+  lines.push(` INQ: ${inqVal}`);
+  lines.push(`التاريخ: ${dateStr}`);
+  lines.push('');
+  lines.push(`الوقت: ${timeStr}`);
+  lines.push('~~~~~~~~~~~~');
+
+  inspectionState.items.forEach((it) => {
+    let locText = formatFloorRoom(it);
+    let labelVal = it.note ? it.note : '-';
+    let itemType = it.siteType || currentType;
+    let isOffice = itemType === 'مكاتب';
+    let ductLabel = isOffice ? 'عدد مجري دكت' : 'عدد دكت';
+    let splitLabel = isOffice ? 'غسيل اسبليت' : 'عدد اسبليت';
+    let outdoorLabel = 'غسيل ماكينه خارجيه';
+    let ventLabel = 'فتحة تهوية';
+
+    let d = parseInt(it.duct, 10) || 0;
+    let sp = parseInt(it.split, 10) || 0;
+    let out = parseInt(it.outdoor, 10) || 0;
+    let vent = parseInt(it.vent, 10) || 0;
+
+    lines.push(`○  ${labelVal}${locText !== '-' ? ' (' + locText + ')' : ''}`);
+    if (d > 0) lines.push(`${ductLabel} : ${d}`);
+    if (sp > 0) lines.push(`${splitLabel} : ${sp}`);
+    if (out > 0) lines.push(`${outdoorLabel} : ${out}`);
+    if (vent > 0) lines.push(`${ventLabel} : ${vent}`);
+    lines.push('~~~~~~~~~~~~~~~~');
+  });
+
+  lines.push('اجمالي');
+  if (tots.tDuct > 0) lines.push(`دكت: ${tots.tDuct}`);
+  if (tots.tSplit > 0) lines.push(`اسبليت: ${tots.tSplit}`);
+  if (tots.tOutdoor > 0) lines.push(`ماكينه خارجيه: ${tots.tOutdoor}`);
+  if (tots.tVent > 0) lines.push(`فتحة تهوية: ${tots.tVent}`);
+  lines.push('~~~~~~~~~~~~~~~~');
+  lines.push(`الاجمالي النهائي بعد المعاينه: ${tots.grandTotal}`);
+  return lines.join('\n');
+}
+
+function sendInspectionToWhatsApp() {
+  if (!inspectionState.items.length) {
+    alert('الرجاء إضافة بند واحد على الأقل قبل الإرسال للواتساب');
+    return;
+  }
+  let msg = buildInspectionSummaryText();
+  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank');
+}
+
+function printInspectionSheet() {
+  if (!inspectionState.items.length) {
+    alert('الرجاء إضافة بند واحد على الأقل قبل الطباعة');
+    return;
+  }
+  let tots = calcInspectionTotals();
+  let inqDisplay = inspectionState.inq ? ('INQ: ' + inspectionState.inq) : '-';
+  let currentType = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
+  let isOffice = currentType === 'مكاتب';
+  let thNoteText = isOffice ? 'وصف' : 'ملاحظة';
+  let thDuctText = isOffice ? 'عدد مجري الدكت' : 'عدد الدكت';
+  let thSplitText = isOffice ? 'غسيل الاسبليت' : 'عدد الاسبليت';
+  let totDuctText = isOffice ? 'إجمالي عدد مجري الدكت' : 'إجمالي عدد الدكت';
+  let totSplitText = isOffice ? 'إجمالي غسيل الاسبليت' : 'إجمالي عدد الاسبليت';
+  let rowsHtml = '';
+
+  inspectionState.items.forEach((it, idx) => {
+    let locText = formatFloorRoom(it);
+    rowsHtml += `<tr>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${idx + 1}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;">${locText}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;">${it.note ? it.note : '-'}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.duct}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.split}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.outdoor}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.vent || 0}</td>
+    </tr>`;
+  });
+
+  let w = window.open('', '_blank', 'width=860,height=740');
+  if (!w) {
+    window.print();
+    return;
+  }
+  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة (${currentType}) - ${inqDisplay}</title></head>
+    <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
+      <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
+        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.05rem;margin-bottom:18px;">ورقة معاينة - ${currentType}</p>
+        <div style="display:flex;justify-content:space-between;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:18px;">
+          <div>${inqDisplay}</div>
+          <div>التاريخ: ${new Date().toLocaleDateString('ar-SA')}</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+          <thead>
+            <tr style="background:#e0f2fe;color:#0369a1;">
+              <th style="padding:9px;border:1px solid #bae6fd;">#</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">الدور / الغرفة</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">${thNoteText}</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">${thDuctText}</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">${thSplitText}</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">عدد غسيل ماكينة خارجية</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">فتحة تهوية</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px;font-weight:bold;color:#0369a1;">
+          <div style="margin-bottom:6px;">${totDuctText}: ${tots.tDuct}</div>
+          <div style="margin-bottom:6px;">${totSplitText}: ${tots.tSplit}</div>
+          <div style="margin-bottom:6px;">إجمالي غسيل ماكينة خارجية: ${tots.tOutdoor}</div>
+          <div style="margin-bottom:6px;">إجمالي فتحة تهوية: ${tots.tVent}</div>
+          <div style="font-size:1.1rem;border-top:1px solid #bae6fd;padding-top:8px;margin-top:8px;">التوتل الإجمالي للأعداد: ${tots.grandTotal}</div>
+        </div>
+        <div style="margin-top:35px;text-align:left;font-weight:bold;font-size:1.1rem;border-top:1px dashed #0369a1;padding-top:15px;">تم بواسطة: إسلام أحمد</div>
+      </div>
+    </body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(function(){ w.print(); w.close(); }, 400);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  let savedLang = localStorage.getItem('TECHNICAL_24_insp_lang') || 'ar';
+  if ($('appLangSelect')) {
+    $('appLangSelect').value = savedLang;
+    changeLanguage(savedLang);
+  }
+  updateLiveClock();
+  renderInspection();
+});
+</script>
+</body>
+</html>
