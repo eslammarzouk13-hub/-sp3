@@ -512,7 +512,7 @@ tbody tr:hover{background:#f8fafc;}
         <option value="fr">Français</option>
       </select>
       <div class="live-clock" id="liveClockDisplay">
-        <i class="fa-regular fa-clock"></i> <span id="clockText">12:00:00 ص</span>
+        <i class="fa-regular fa-clock"></i> <span id="clockText">12:00:00</span>
       </div>
     </div>
   </div>
@@ -727,7 +727,7 @@ tbody tr:hover{background:#f8fafc;}
 <section id="pClient" class="page">
   <div class="banner">
     <span><i class="fa-solid fa-user-plus"></i> تسجيل عميل جديد</span>
-    <span class="status-summary-pill" id="clientLiveTimeBadge">الوقت الحالي: --:--</span>
+    <span class="status-summary-pill" id="clientLiveTimeBadge">الساعة الآن: --:--</span>
   </div>
 
   <div class="grid">
@@ -950,21 +950,18 @@ function formatNowTime12() {
   let hours = now.getHours();
   let minutes = now.getMinutes();
   let seconds = now.getSeconds();
-  const lang = getCurrentLang();
-  let ampm = hours >= 12 ? (lang === 'en' ? 'PM' : 'مساءً') : (lang === 'en' ? 'AM' : 'صباحاً');
   let displayHours = hours % 12;
   displayHours = displayHours ? displayHours : 12;
-  return `${String(displayHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')} ${ampm}`;
+  return `${String(displayHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
 function formatNowShortTime() {
   let now = new Date();
   let hours = now.getHours();
   let minutes = now.getMinutes();
-  let ampm = hours >= 12 ? 'م' : 'ص';
   let displayHours = hours % 12;
   displayHours = displayHours ? displayHours : 12;
-  return `${String(displayHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${ampm}`;
+  return `${displayHours}:${String(minutes).padStart(2, '0')}`;
 }
 
 function formatTodayDateInput() {
@@ -1295,9 +1292,7 @@ function buildInspectionSummaryText() {
   let m = String(now.getMonth() + 1).padStart(2, '0');
   let day = String(now.getDate()).padStart(2, '0');
   let dateStr = `${y}/${m}/${day}`;
-  let timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-    .replace('AM', 'ص')
-    .replace('PM', 'م');
+  let timeStr = formatNowShortTime();
 
   let lines = [];
   lines.push('❄️ TECHNICAL_24 | قسم المكيف SP3');
@@ -1365,7 +1360,7 @@ function printInspectionSheet() {
   let thSplitText = isOffice ? 'غسيل الاسبليت' : 'عدد الاسبليت';
   let totDuctText = isOffice ? 'إجمالي عدد مجري الدكت' : 'إجمالي عدد الدكت';
   let totSplitText = isOffice ? 'إجمالي غسيل الاسبليت' : 'إجمالي عدد الاسبليت';
-  let timeNowStr = formatNowTime12();
+  let timeNowStr = formatNowShortTime();
   let rowsHtml = '';
 
   inspectionState.items.forEach((it, idx) => {
@@ -1484,7 +1479,7 @@ function handleClientSubmit(e) {
   const calc = calcClientTotal();
   const existingIdx = parseInt($('editClientIndex').value, 10);
   const existingRecord = (existingIdx > -1 && clientsList[existingIdx]) ? clientsList[existingIdx] : null;
-  const recordedTime = existingRecord && existingRecord.time ? existingRecord.time : formatNowTime12();
+  const recordedTime = existingRecord && existingRecord.time ? existingRecord.time : formatNowShortTime();
 
   const record = {
     inq: ($('clientInq').value || '').trim(),
@@ -1521,7 +1516,7 @@ function editClientRecord(idx) {
   if (!c) return;
   switchMainTab('client');
   $('editClientIndex').value = idx;
-  $('clientRecordedTime').value = c.time || formatNowTime12();
+  $('clientRecordedTime').value = c.time || formatNowShortTime();
   $('clientInq').value = c.inq || '';
   $('clientName').value = c.name || '';
   $('clientPhone').value = c.phone || '';
@@ -1550,10 +1545,10 @@ function deleteClientRecord(idx) {
 }
 
 function buildClientWhatsAppText(c) {
-  const timeStr = c.time || formatNowTime12();
+  const timeStr = c.time || formatNowShortTime();
   const lines = [
     '❄️ TECHNICAL_24 | قسم المكيف SP3',
-    'فاتورة / تسجيل عميل',
+    'فاتورة عميل',
     `INQ: ${c.inq || '-'}`,
     `العميل: ${c.name || '-'}`,
     `الجوال: ${c.phone || '-'}`,
@@ -1589,7 +1584,7 @@ function sendClientToWhatsApp(idx) {
 function printClientRecord(idx) {
   const c = clientsList[idx];
   if (!c) return;
-  const printTime = formatNowTime12();
+  const printTime = formatNowShortTime();
   const rows = [];
 
   if ((c.ductCount || 0) > 0 || (c.ductPrice || 0) > 0) {
@@ -1613,12 +1608,13 @@ function printClientRecord(idx) {
   w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة عميل - ${c.name || '-'}</title></head>
     <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
       <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
-        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:8px;">TECHNICAL_24 | قسم المكيف SP3</p>
-        <p style="text-align:center;font-weight:bold;color:#0284c7;font-size:1.02rem;margin-bottom:16px;">بيان خدمة عميل</p>
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:16px;">
-          <div>INQ: ${c.inq || '-'}</div>
-          <div>التاريخ: ${c.date || new Date().toLocaleDateString('ar-SA')}</div>
-          <div>الوقت: ${printTime}</div>
+        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">فاتورة عميل</p>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:16px;">
+          <div>
+            <div>التاريخ: ${c.date || new Date().toLocaleDateString('ar-SA')}</div>
+            <div style="margin-top:8px;">الوقت: ${printTime}</div>
+          </div>
+          <div style="text-align:left;">INQ: ${c.inq || '-'}</div>
         </div>
         <div style="margin-bottom:16px;line-height:1.9;font-weight:bold;">
           <div>اسم العميل: ${c.name || '-'}</div>
