@@ -1381,16 +1381,17 @@ function printInspectionSheet() {
     window.print();
     return;
   }
-  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة (${currentType}) - ${inqDisplay}</title></head>
+  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة عميل - ${inqDisplay}</title></head>
     <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
       <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
-        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:8px;">TECHNICAL_24 | قسم المكيف SP3</p>
-        <p style="text-align:center;font-weight:bold;color:#0284c7;font-size:1.02rem;margin-bottom:16px;">ورقة معاينة - ${currentType}</p>
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:14px;">
-          <div>${inqDisplay}</div>
-          <div>الحالة: ${currentStatus}</div>
-          <div>التاريخ: ${new Date().toLocaleDateString('ar-SA')}</div>
-          <div>الوقت: ${timeNowStr}</div>
+        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">معاينة عميل</p>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:14px;">
+          <div>
+            <div>التاريخ: ${new Date().toLocaleDateString('ar-SA')}</div>
+            <div style="margin-top:8px;">الوقت: ${timeNowStr}</div>
+            <div style="margin-top:8px;">الحالة: ${currentStatus}</div>
+          </div>
+          <div style="text-align:left;">${inqDisplay}</div>
         </div>
         <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
           <thead>
@@ -1559,16 +1560,16 @@ function buildClientWhatsAppText(c) {
     '~~~~~~~~~~~~'
   ];
   if ((c.ductCount || 0) > 0 || (c.ductPrice || 0) > 0) {
-    lines.push(`عدد الدكت: ${c.ductCount || 0} | السعر: ${(c.ductPrice || 0).toFixed(2)} | الإجمالي: ${((c.ductCount || 0) * (c.ductPrice || 0)).toFixed(2)}`);
+    lines.push(`عدد الدكت: ${c.ductCount || 0} | السعر الفردي: ${(c.ductPrice || 0).toFixed(2)} | الإجمالي: ${((c.ductCount || 0) * (c.ductPrice || 0)).toFixed(2)}`);
   }
   if ((c.ventCount || 0) > 0 || (c.ventPrice || 0) > 0) {
-    lines.push(`فتحات تهوية: ${c.ventCount || 0} | السعر: ${(c.ventPrice || 0).toFixed(2)} | الإجمالي: ${((c.ventCount || 0) * (c.ventPrice || 0)).toFixed(2)}`);
+    lines.push(`فتحات تهوية: ${c.ventCount || 0} | السعر الفردي: ${(c.ventPrice || 0).toFixed(2)} | الإجمالي: ${((c.ventCount || 0) * (c.ventPrice || 0)).toFixed(2)}`);
   }
   if ((c.splitCount || 0) > 0 || (c.splitPrice || 0) > 0) {
-    lines.push(`عدد اسبليت: ${c.splitCount || 0} | السعر: ${(c.splitPrice || 0).toFixed(2)} | الإجمالي: ${((c.splitCount || 0) * (c.splitPrice || 0)).toFixed(2)}`);
+    lines.push(`عدد اسبليت: ${c.splitCount || 0} | السعر الفردي: ${(c.splitPrice || 0).toFixed(2)} | الإجمالي: ${((c.splitCount || 0) * (c.splitPrice || 0)).toFixed(2)}`);
   }
   if ((c.machineCount || 0) > 0 || (c.machinePrice || 0) > 0) {
-    lines.push(`غسيل ماكينة: ${c.machineCount || 0} | السعر: ${(c.machinePrice || 0).toFixed(2)} | الإجمالي: ${((c.machineCount || 0) * (c.machinePrice || 0)).toFixed(2)}`);
+    lines.push(`غسيل ماكينة: ${c.machineCount || 0} | السعر الفردي: ${(c.machinePrice || 0).toFixed(2)} | الإجمالي: ${((c.machineCount || 0) * (c.machinePrice || 0)).toFixed(2)}`);
   }
   lines.push('~~~~~~~~~~~~~~~~');
   lines.push(`إجمالي السعر: ${(parseFloat(c.total) || 0).toFixed(2)}`);
@@ -1627,7 +1628,7 @@ function printClientRecord(idx) {
             <tr style="background:#e0f2fe;color:#0369a1;">
               <th style="padding:9px;border:1px solid #bae6fd;">الخدمة</th>
               <th style="padding:9px;border:1px solid #bae6fd;">العدد</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">السعر</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">السعر الفردي</th>
               <th style="padding:9px;border:1px solid #bae6fd;">الإجمالي</th>
             </tr>
           </thead>
