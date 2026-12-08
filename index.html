@@ -711,9 +711,14 @@ tbody tr:hover{background:#f8fafc;}
           <div>
             <label>نوع الموقع</label>
             <select id="inspSiteType" onchange="onInspSiteTypeChange()">
+              <option value="فيلا">فيلا</option>
               <option value="منزل">منزل</option>
               <option value="مبنى">مبنى</option>
               <option value="مكاتب">مكاتب</option>
+              <option value="مستشفى">مستشفى</option>
+              <option value="عيادة">عيادة</option>
+              <option value="مقهى">مقهى</option>
+              <option value="مدرسة">مدرسة</option>
             </select>
           </div>
           <div>
@@ -732,34 +737,16 @@ tbody tr:hover{background:#f8fafc;}
           </div>
         </div>
 
-        <div class="grid-2-col">
-          <div>
-            <label>اختيار الدور</label>
-            <select id="inspFloorSelect">
-              <option value="">-- اختر الدور --</option>
-              <option value="الدور الارضي">الدور الارضي</option>
-              <option value="الدور العلوي">الدور العلوي</option>
-              <option value="الدور الثالث">الدور الثالث</option>
-              <option value="الدور الرابع">الدور الرابع</option>
-              <option value="الدور الخامس">الدور الخامس</option>
-            </select>
-          </div>
-          <div>
-            <label>اختيار الغرفة / القسم</label>
-            <select id="inspRoomSelect">
-              <option value="">-- اختر الغرفة / القسم --</option>
-              <option value="صاله">صاله</option>
-              <option value="مجلس">مجلس</option>
-              <option value="غرفه 1">غرفه 1</option>
-              <option value="غرفه 2">غرفه 2</option>
-              <option value="غرفه 3">غرفه 3</option>
-              <option value="غرفه 4">غرفه 4</option>
-              <option value="غرفه 5">غرفه 5</option>
-              <option value="غرفه 6">غرفه 6</option>
-              <option value="مطبخ">مطبخ</option>
-              <option value="حمام">حمام</option>
-            </select>
-          </div>
+        <div>
+          <label>اختيار الدور</label>
+          <select id="inspFloorSelect">
+            <option value="">-- اختر الدور --</option>
+            <option value="الدور الارضي">الدور الارضي</option>
+            <option value="الدور العلوي">الدور العلوي</option>
+            <option value="الدور الثالث">الدور الثالث</option>
+            <option value="الدور الرابع">الدور الرابع</option>
+            <option value="الدور الخامس">الدور الخامس</option>
+          </select>
         </div>
 
         <label id="inspNoteLabel">ملاحظة</label>
@@ -833,7 +820,7 @@ tbody tr:hover{background:#f8fafc;}
             <thead>
               <tr>
                 <th>#</th>
-                <th>الدور / الغرفة</th>
+                <th>الدور</th>
                 <th id="inspThNote">ملاحظة</th>
                 <th id="inspThDuct">الدكت</th>
                 <th id="inspThVent">تهوية</th>
@@ -1003,7 +990,6 @@ tbody tr:hover{background:#f8fafc;}
           <label><i class="fa-solid fa-arrows-rotate"></i> تحديث الحالة (بعد إضافة العميل والتنفيذ)</label>
           <select id="clientServiceStatus">
             <option value="في مرحلة الانتظار ⏳">في مرحلة الانتظار ⏳</option>
-            <option value="مكتمل ✅️">مكتمل ✅️</option>
             <option value="قيد التنفيذ 🔃">قيد التنفيذ 🔃</option>
             <option value="معلق ❌️">معلق ❌️</option>
           </select>
@@ -1333,43 +1319,6 @@ function onInspStatusChange() {
   if ($('inspSelectedStatusBadge')) $('inspSelectedStatusBadge').innerText = st;
 }
 
-const defaultInspRoomOptions = [
-  { value: '', text: '-- اختر الغرفة / القسم --' },
-  { value: 'صاله', text: 'صاله' },
-  { value: 'مجلس', text: 'مجلس' },
-  { value: 'غرفه 1', text: 'غرفه 1' },
-  { value: 'غرفه 2', text: 'غرفه 2' },
-  { value: 'غرفه 3', text: 'غرفه 3' },
-  { value: 'غرفه 4', text: 'غرفه 4' },
-  { value: 'غرفه 5', text: 'غرفه 5' },
-  { value: 'غرفه 6', text: 'غرفه 6' },
-  { value: 'مطبخ', text: 'مطبخ' },
-  { value: 'حمام', text: 'حمام' }
-];
-
-const officeInspRoomOptions = [
-  { value: '', text: '-- اختر الغرفة / القسم --' },
-  { value: 'غرفه اجتماعات', text: 'غرفه اجتماعات' },
-  { value: 'غرفه مكاتب', text: 'غرفه مكاتب' },
-  { value: 'غرفه المدير', text: 'غرفه المدير' },
-  { value: 'غرفه vip', text: 'غرفه vip' },
-  { value: 'ممر', text: 'ممر' },
-  { value: 'مطبخ', text: 'مطبخ' }
-];
-
-function syncInspRoomOptions(type, preferredValue) {
-  let roomSelect = $('inspRoomSelect');
-  if (!roomSelect) return;
-  let currentVal = (preferredValue !== undefined) ? preferredValue : roomSelect.value;
-  let opts = (type === 'مكاتب') ? officeInspRoomOptions : defaultInspRoomOptions;
-  roomSelect.innerHTML = opts.map(o => `<option value="${o.value}">${o.text}</option>`).join('');
-  if (currentVal && opts.some(o => o.value === currentVal)) {
-    roomSelect.value = currentVal;
-  } else {
-    roomSelect.value = '';
-  }
-}
-
 function onInspSiteTypeChange() {
   let type = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
   inspectionState.siteType = type;
@@ -1377,9 +1326,8 @@ function onInspSiteTypeChange() {
   switchInspFields();
 }
 
-function switchInspFields(preferredRoomValue) {
+function switchInspFields() {
   let type = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
-  syncInspRoomOptions(type, preferredRoomValue);
   if ($('inspSelectedTypeBadge')) $('inspSelectedTypeBadge').innerText = type;
   if (type === 'مكاتب') {
     if ($('inspNoteLabel')) $('inspNoteLabel').innerText = 'وصف';
@@ -1418,7 +1366,6 @@ function resetInspFormInputsOnly() {
   if ($('editInspItemIndex')) $('editInspItemIndex').value = '-1';
   if ($('btnAddInspItem')) $('btnAddInspItem').innerHTML = '<i class="fa-solid fa-plus"></i> إضافة البند';
   if ($('inspFloorSelect')) $('inspFloorSelect').value = '';
-  if ($('inspRoomSelect')) $('inspRoomSelect').value = '';
   if ($('inspNote')) $('inspNote').value = '';
   if ($('inspDuct')) $('inspDuct').value = '';
   if ($('inspSplit')) $('inspSplit').value = '';
@@ -1427,10 +1374,7 @@ function resetInspFormInputsOnly() {
 }
 
 function formatFloorRoom(item) {
-  let parts = [];
-  if (item.floor) parts.push(item.floor);
-  if (item.room) parts.push(item.room);
-  return parts.length ? parts.join(' - ') : '-';
+  return item.floor ? item.floor : '-';
 }
 
 function handleInspSubmit(e) {
@@ -1439,7 +1383,6 @@ function handleInspSubmit(e) {
   let siteType = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
   let statusVal = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
   let floorVal = $('inspFloorSelect') ? $('inspFloorSelect').value.trim() : '';
-  let roomVal = $('inspRoomSelect') ? $('inspRoomSelect').value.trim() : '';
   let noteVal = $('inspNote') ? $('inspNote').value.trim() : '';
   let ductVal = Math.max(0, parseInt($('inspDuct').value, 10) || 0);
   let splitVal = Math.max(0, parseInt($('inspSplit').value, 10) || 0);
@@ -1454,7 +1397,7 @@ function handleInspSubmit(e) {
     siteType: siteType,
     status: statusVal,
     floor: floorVal,
-    room: roomVal,
+    room: '',
     note: noteVal,
     duct: ductVal,
     split: splitVal,
@@ -1488,10 +1431,9 @@ function editInspectionItem(idx) {
   if ($('inspSiteType')) {
     $('inspSiteType').value = item.siteType || inspectionState.siteType || 'منزل';
     inspectionState.siteType = $('inspSiteType').value;
-    switchInspFields(item.room || '');
+    switchInspFields();
   }
   if ($('inspFloorSelect')) $('inspFloorSelect').value = item.floor || '';
-  if ($('inspRoomSelect')) $('inspRoomSelect').value = item.room || '';
   if ($('inspNote')) $('inspNote').value = item.note || '';
   if ($('inspDuct')) $('inspDuct').value = item.duct || '';
   if ($('inspSplit')) $('inspSplit').value = item.split || '';
@@ -1580,7 +1522,6 @@ function transferInspectionToClient() {
   let inqVal = ($('inspInq') ? $('inspInq').value.trim() : '') || (inspectionState.inq || '').trim();
   let fromLog = null;
 
-  // إذا كانت المعاينة الحالية فارغة ولكن يوجد سجل محفوظ في سجل بيانات المعاينة، خذ آخر معاينة محفوظة تلقائياً
   if (!inspectionState.items.length && !inqVal && inspectionLogs.length > 0) {
     fromLog = inspectionLogs[0];
     tots = getTotalsFromItems(fromLog.items || []);
@@ -1740,7 +1681,7 @@ function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, tim
           <thead>
             <tr style="background:#e0f2fe;color:#0369a1;">
               <th style="padding:9px;border:1px solid #bae6fd;">#</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">الدور / الغرفة</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">الدور</th>
               <th style="padding:9px;border:1px solid #bae6fd;">${thNoteText}</th>
               <th style="padding:9px;border:1px solid #bae6fd;">${thDuctText}</th>
               <th style="padding:9px;border:1px solid #bae6fd;">${thSplitText}</th>
@@ -1825,6 +1766,9 @@ function handleClientSubmit(e) {
   const existingRecord = (existingIdx > -1 && clientsList[existingIdx]) ? clientsList[existingIdx] : null;
   const recordedTime = existingRecord && existingRecord.time ? existingRecord.time : formatNowShortTime();
 
+  let statusVal = $('clientServiceStatus').value || 'في مرحلة الانتظار ⏳';
+  if (statusVal.includes('مكتمل')) statusVal = 'في مرحلة الانتظار ⏳';
+
   const record = {
     inq: ($('clientInq').value || '').trim(),
     name: ($('clientName').value || '').trim(),
@@ -1838,7 +1782,7 @@ function handleClientSubmit(e) {
     machineCount: calc.mCnt,
     machinePrice: calc.mPrc,
     total: calc.grand,
-    status: $('clientServiceStatus').value || 'في مرحلة الانتظار ⏳',
+    status: statusVal,
     payment: $('clientPaymentMethod').value || 'كاش',
     date: $('clientServiceDate').value || formatTodayDateInput(),
     time: recordedTime
@@ -1883,7 +1827,8 @@ function editClientRecord(idx) {
   $('srvSplitPrice').value = c.splitPrice || '';
   $('srvMachineCount').value = c.machineCount || '';
   $('srvMachinePrice').value = c.machinePrice || '';
-  $('clientServiceStatus').value = c.status || 'في مرحلة الانتظار ⏳';
+  const validStatus = (c.status && !c.status.includes('مكتمل')) ? c.status : 'في مرحلة الانتظار ⏳';
+  $('clientServiceStatus').value = validStatus;
   $('clientPaymentMethod').value = c.payment || 'كاش';
   $('clientServiceDate').value = c.date || formatTodayDateInput();
   $('btnSaveClient').innerHTML = '<i class="fa-solid fa-check"></i> حفظ التعديل وتحديث الحالة';
@@ -2009,8 +1954,7 @@ function renderClients() {
   }
   $('clientsBody').innerHTML = clientsList.map((c, idx) => {
     const isWaiting = (c.status || '').includes('الانتظار');
-    const isDone = (c.status || '').includes('مكتمل');
-    const badgeClass = isDone ? 'done-badge' : (isWaiting ? 'wait-badge' : 'run');
+    const badgeClass = isWaiting ? 'wait-badge' : 'run';
     return `
     <tr>
       <td>${idx + 1}</td>
@@ -2023,7 +1967,6 @@ function renderClients() {
         <select class="row-status-select" onchange="updateClientStatusDirect(${idx}, this.value)">
           <option value="في مرحلة الانتظار ⏳" ${c.status === 'في مرحلة الانتظار ⏳' ? 'selected' : ''}>في مرحلة الانتظار ⏳</option>
           <option value="قيد التنفيذ 🔃" ${c.status === 'قيد التنفيذ 🔃' ? 'selected' : ''}>قيد التنفيذ 🔃</option>
-          <option value="مكتمل ✅️" ${c.status === 'مكتمل ✅️' ? 'selected' : ''}>مكتمل ✅️</option>
           <option value="معلق ❌️" ${c.status === 'معلق ❌️' ? 'selected' : ''}>معلق ❌️</option>
         </select>
       </td>
