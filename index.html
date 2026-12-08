@@ -375,75 +375,6 @@ body{background:var(--bg);color:#0f172a;line-height:1.55;overflow-x:hidden;-webk
   margin-top: 1px;
 }
 
-/* أزرار اختيار الحالة السريعة (مكتمل / معلق / جاري التنفيذ / منفذ) */
-.status-quick-card {
-  background: #f8fafc;
-  border: 1.5px solid var(--border);
-  border-radius: 20px;
-  padding: 14px;
-  margin-top: 12px;
-}
-.status-quick-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  gap: 8px;
-}
-.status-quick-header span.title {
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: #1e293b;
-}
-.status-pill-current {
-  font-size: 0.75rem;
-  font-weight: 800;
-  background: #e2e8f0;
-  color: #334155;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-.status-pills-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-.status-chip-btn {
-  background: #ffffff;
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
-  padding: 10px 12px;
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: #1e293b;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.16s ease;
-}
-.status-chip-btn:hover {
-  border-color: var(--primary-blue);
-  background: var(--primary-light);
-}
-.status-chip-btn.selected {
-  border-color: var(--primary-blue);
-  background: var(--primary-light);
-  color: var(--primary-dark);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
-}
-.dot-indicator {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  display: inline-block;
-}
-.dot-green { background: #10b981; }
-.dot-amber { background: #f59e0b; }
-.dot-blue { background: #3b82f6; }
-.dot-purple { background: #8b5cf6; }
-
 /* الحقول والمدخلات */
 label{display:block;font-weight:800;font-size:.84rem;margin:10px 0 4px; color:#334155;}
 input,select,textarea{
@@ -581,7 +512,6 @@ tbody tr:hover{background:#f8fafc;}
 .del{background:#ef4444}
 .wa-mini{background:#22c55e}
 .pr-mini{background:#059669}
-.tr-mini{background:#0d9488}
 
 /* بطاقات بنود الأسعار في صفحة العميل */
 .service-item-box{
@@ -739,7 +669,7 @@ tbody tr:hover{background:#f8fafc;}
 <!-- ==================== صفحة المعاينة ==================== -->
 <section id="p8" class="page active">
   <div class="grid">
-    <!-- العمود الأيمن: نموذج التسجيل + الحالة -->
+    <!-- العمود الأيمن: نموذج التسجيل -->
     <div class="card no-print">
       <div class="card-header-flex">
         <h3><i class="fa-solid fa-pen-to-square"></i> تسجيل معاينة جديدة</h3>
@@ -838,34 +768,8 @@ tbody tr:hover{background:#f8fafc;}
           </div>
         </div>
 
-        <!-- بطاقة الاختيار السريع للحالة (مكتمل / معلق / جاري التنفيذ / منفذ) -->
-        <div class="status-quick-card">
-          <div class="status-quick-header">
-            <span class="title">حالة المعاينة <small style="color:#64748b;font-weight:600;">(اختيار سريع)</small></span>
-            <span class="status-pill-current" id="inspStatusHeaderBadge">تم الاتفاق ✅️</span>
-          </div>
-          <div class="status-pills-grid">
-            <button type="button" class="status-chip-btn" data-quick-status="مكتمل ✅️" onclick="quickSetInspStatus('مكتمل ✅️')">
-              <span class="dot-indicator dot-green"></span>
-              <span>مكتمل</span>
-            </button>
-            <button type="button" class="status-chip-btn" data-quick-status="معلق" onclick="quickSetInspStatus('معلق')">
-              <span class="dot-indicator dot-amber"></span>
-              <span>معلق</span>
-            </button>
-            <button type="button" class="status-chip-btn" data-quick-status="جاري التنفيذ 🔃" onclick="quickSetInspStatus('جاري التنفيذ 🔃')">
-              <span class="dot-indicator dot-blue"></span>
-              <span>جاري التنفيذ</span>
-            </button>
-            <button type="button" class="status-chip-btn" data-quick-status="منفذ" onclick="quickSetInspStatus('منفذ')">
-              <span class="dot-indicator dot-purple"></span>
-              <span>منفذ</span>
-            </button>
-          </div>
-        </div>
-
         <button class="btn" type="submit" id="btnAddInspItem"><i class="fa-solid fa-plus"></i> إضافة البند</button>
-        <button class="btn2" type="button" onclick="resetInspForm()" id="btnResetInsp" style="width:100%; margin-top:8px;"><i class="fa-solid fa-rotate-left"></i> تفريغ الخانات</button>
+        <button class="btn2" type="button" onclick="resetInspFormInputsOnly()" id="btnResetInsp" style="width:100%; margin-top:8px;"><i class="fa-solid fa-rotate-left"></i> تفريغ الخانات</button>
       </form>
     </div>
 
@@ -927,7 +831,7 @@ tbody tr:hover{background:#f8fafc;}
           </table>
         </div>
 
-        <!-- زر حفظ في سجل المعاينات (يبقى في السجل طالما لم يُحوّل) -->
+        <!-- زر حفظ في سجل المعاينات (يحفظ ويحذف تلقائياً من بنود المعاينة الحالية لبدء معاينة جديدة) -->
         <button class="btn btn-save-log no-print" type="button" onclick="saveCurrentInspectionToLog()">
           <i class="fa-solid fa-bookmark"></i>
           <span>حفظ في سجل بيانات المعاينة</span>
@@ -947,13 +851,13 @@ tbody tr:hover{background:#f8fafc;}
           <button class="btn" type="button" style="background: #22c55e;" onclick="sendInspectionToWhatsApp()">
             <i class="fa-brands fa-whatsapp"></i> إرسال واتساب
           </button>
-          <button class="btn" type="button" style="background: #ef4444;" onclick="clearAllInspectionItems()">
-            <i class="fa-solid fa-trash"></i> مسح الكل
+          <button class="btn" type="button" style="background: #ef4444;" onclick="clearCurrentDraftInspection()">
+            <i class="fa-solid fa-trash"></i> مسح الحالي
           </button>
         </div>
       </div>
 
-      <!-- سجل بيانات المعاينة لكل عميل مع زر الطباعة ببياناته -->
+      <!-- سجل بيانات المعاينة (بدون أزرار بجانب بيانات العميل المسجلة) -->
       <div class="card no-print">
         <div class="card-header-flex">
           <h3><i class="fa-solid fa-folder-open"></i> سجل بيانات المعاينة</h3>
@@ -969,7 +873,6 @@ tbody tr:hover{background:#f8fafc;}
                 <th>الحالة</th>
                 <th>الإجمالي</th>
                 <th>التاريخ / الوقت</th>
-                <th>إجراءات</th>
               </tr>
             </thead>
             <tbody id="inspLogsBody"></tbody>
@@ -1111,7 +1014,7 @@ tbody tr:hover{background:#f8fafc;}
         <input type="date" id="clientServiceDate">
 
         <button class="btn" type="submit" id="btnSaveClient"><i class="fa-solid fa-floppy-disk"></i> حفظ العميل</button>
-        <button class="btn2" type="button" onclick="resetClientForm()" style="width:100%; margin-top:8px;"><i class="fa-solid fa-eraser"></i> تفريغ الخانات</button>
+        <button class="btn2" type="button" onclick="resetClientFormInputsOnly()" style="width:100%; margin-top:8px;"><i class="fa-solid fa-eraser"></i> تفريغ الخانات</button>
       </form>
     </div>
 
@@ -1266,7 +1169,7 @@ function switchMainTab(tabName) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ==================== حالة المعاينة (نفس هيكل ومفاتيح localStorage) ==================== */
+/* ==================== حالة المعاينة ==================== */
 let inspectionState = JSON.parse(localStorage.getItem('tc24_sp3_inspection_p8')) || {
   inq: '',
   siteType: 'منزل',
@@ -1287,7 +1190,7 @@ function saveInspectionState() {
   localStorage.setItem('tc24_sp3_inspection_p8', JSON.stringify(inspectionState));
 }
 
-/* ==================== سجل بيانات المعاينة لكل عميل ==================== */
+/* ==================== سجل بيانات المعاينة ==================== */
 let inspectionLogs = JSON.parse(localStorage.getItem('tc24_sp3_inspection_logs')) || [];
 if (!Array.isArray(inspectionLogs)) inspectionLogs = [];
 
@@ -1327,7 +1230,6 @@ function saveCurrentInspectionToLog() {
     time: formatNowShortTime()
   };
 
-  // تحديث السجل إذا كان بنفس رقم INQ موجود مسبقاً أو إضافته كسجل جديد
   if (inqVal) {
     const existingIdx = inspectionLogs.findIndex(l => l.inq === inqVal);
     if (existingIdx > -1) {
@@ -1340,137 +1242,16 @@ function saveCurrentInspectionToLog() {
   }
 
   saveInspectionLogs();
+
+  // حذف تلقائي من قائمة بنود المعاينة الحالية وتصفير المعاينة الحالية لبدء معاينة جديدة
+  inspectionState = { inq: '', siteType: currentType, status: currentStatus, items: [] };
+  if ($('inspInq')) $('inspInq').value = '';
+  resetInspFormInputsOnly();
+  saveInspectionState();
+
+  renderInspection();
   renderInspectionLogs();
-  showAppToast('✅ تم حفظ المعاينة في سجل بيانات المعاينة');
-}
-
-function printInspectionDataObject(dataObj) {
-  const items = dataObj.items || [];
-  if (!items.length) {
-    showAppToast('⚠️ لا توجد بنود لطباعتها في هذه المعاينة');
-    return;
-  }
-  const tots = getTotalsFromItems(items);
-  const inqDisplay = dataObj.inq ? ('INQ: ' + dataObj.inq) : '-';
-  const currentType = dataObj.siteType || 'منزل';
-  const currentStatus = dataObj.status || 'تم الاتفاق ✅️';
-  const isOffice = currentType === 'مكاتب';
-  const thNoteText = isOffice ? 'وصف' : 'ملاحظة';
-  const thDuctText = isOffice ? 'عدد مجري الدكت' : 'عدد الدكت';
-  const thSplitText = isOffice ? 'غسيل الاسبليت' : 'عدد الاسبليت';
-  const totDuctText = isOffice ? 'إجمالي عدد مجري الدكت' : 'إجمالي عدد الدكت';
-  const totSplitText = isOffice ? 'إجمالي غسيل الاسبليت' : 'إجمالي عدد الاسبليت';
-  const dateDisplay = dataObj.date || new Date().toLocaleDateString('ar-SA');
-  const timeNowStr = dataObj.time || formatNowShortTime();
-  let rowsHtml = '';
-
-  items.forEach((it, idx) => {
-    let locText = formatFloorRoom(it);
-    rowsHtml += `<tr>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${idx + 1}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;">${locText}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;">${it.note ? it.note : '-'}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.duct}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.split}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.outdoor}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.vent || 0}</td>
-    </tr>`;
-  });
-
-  let w = window.open('', '_blank', 'width=860,height=740');
-  if (!w) {
-    window.print();
-    return;
-  }
-  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة عميل - ${inqDisplay}</title></head>
-    <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
-      <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
-        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">معاينة عميل (${currentType})</p>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:14px;">
-          <div>
-            <div>التاريخ: ${dateDisplay}</div>
-            <div style="margin-top:8px;">الوقت: ${timeNowStr}</div>
-            <div style="margin-top:8px;">الحالة: ${currentStatus}</div>
-          </div>
-          <div style="text-align:left;font-size:1.05rem;">${inqDisplay}</div>
-        </div>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
-          <thead>
-            <tr style="background:#e0f2fe;color:#0369a1;">
-              <th style="padding:9px;border:1px solid #bae6fd;">#</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">الدور / الغرفة</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">${thNoteText}</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">${thDuctText}</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">${thSplitText}</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">عدد غسيل ماكينة خارجية</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">فتحة تهوية</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px;font-weight:bold;color:#0369a1;">
-          <div style="margin-bottom:6px;">${totDuctText}: ${tots.tDuct}</div>
-          <div style="margin-bottom:6px;">${totSplitText}: ${tots.tSplit}</div>
-          <div style="margin-bottom:6px;">إجمالي غسيل ماكينة خارجية: ${tots.tOutdoor}</div>
-          <div style="margin-bottom:6px;">إجمالي فتحة تهوية: ${tots.tVent}</div>
-          <div style="font-size:1.1rem;border-top:1px solid #bae6fd;padding-top:8px;margin-top:8px;">التوتل الإجمالي للأعداد: ${tots.grandTotal}</div>
-        </div>
-        <div style="margin-top:35px;text-align:left;font-weight:bold;font-size:1.1rem;border-top:1px dashed #0369a1;padding-top:15px;">تم بواسطة: إسلام أحمد</div>
-      </div>
-    </body></html>`);
-  w.document.close();
-  w.focus();
-  setTimeout(function(){ w.print(); w.close(); }, 400);
-}
-
-function printLogByIndex(logIdx) {
-  const entry = inspectionLogs[logIdx];
-  if (!entry) return;
-  printInspectionDataObject(entry);
-}
-
-function transferLogToClientByIndex(logIdx) {
-  const entry = inspectionLogs[logIdx];
-  if (!entry) return;
-  const tots = getTotalsFromItems(entry.items || []);
-  const inqVal = (entry.inq || '').trim();
-
-  const newClientRecord = {
-    inq: inqVal,
-    name: inqVal ? `عميل INQ #${inqVal}` : 'عميل معاينة جديد',
-    phone: '',
-    ductCount: tots.tDuct,
-    ductPrice: 0,
-    ventCount: tots.tVent,
-    ventPrice: 0,
-    splitCount: tots.tSplit,
-    splitPrice: 0,
-    machineCount: tots.tOutdoor,
-    machinePrice: 0,
-    total: 0,
-    status: 'في مرحلة الانتظار ⏳',
-    payment: 'كاش',
-    date: formatTodayDateInput(),
-    time: formatNowShortTime()
-  };
-
-  clientsList.unshift(newClientRecord);
-  saveClientsList();
-
-  // إزالة السجل من سجل المعاينة بعد تحويله لصفحة تسجيل العميل
-  inspectionLogs.splice(logIdx, 1);
-  saveInspectionLogs();
-  renderInspectionLogs();
-
-  editClientRecord(0);
-  showAppToast('✅ تم تحويل المعاينة إلى صفحة تسجيل العميل (مرحلة الانتظار)');
-}
-
-function deleteLogByIndex(logIdx) {
-  inspectionLogs.splice(logIdx, 1);
-  saveInspectionLogs();
-  renderInspectionLogs();
-  showAppToast('تم حذف السجل من سجل المعاينة');
+  showAppToast('✅ تم حفظ الطلب في سجل بيانات المعاينة وتم تفريغ البنود الحالية لمعاينة جديدة');
 }
 
 function renderInspectionLogs() {
@@ -1479,7 +1260,7 @@ function renderInspectionLogs() {
   }
   if (!$('inspLogsBody')) return;
   if (!inspectionLogs.length) {
-    $('inspLogsBody').innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">لا توجد معاينات محفوظة في السجل بعد</td></tr>`;
+    $('inspLogsBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;">لا توجد معاينات محفوظة في السجل بعد</td></tr>`;
     return;
   }
 
@@ -1495,41 +1276,16 @@ function renderInspectionLogs() {
         <td><span class="badge run">${entry.status || '-'}</span></td>
         <td><b>${tots.grandTotal}</b></td>
         <td><div>${entry.date || '-'}</div><small style="color:#475569;">${entry.time || ''}</small></td>
-        <td>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;">
-            <button class="act pr-mini" onclick="printLogByIndex(${idx})" title="طباعة بيانات المعاينة"><i class="fa-solid fa-print"></i> طباعة</button>
-            <button class="act tr-mini" onclick="transferLogToClientByIndex(${idx})" title="تحويل لصفحة العميل">تحويل</button>
-            <button class="act del" onclick="deleteLogByIndex(${idx})" title="حذف">حذف</button>
-          </div>
-        </td>
       </tr>
     `;
   }).join('');
-}
-
-function quickSetInspStatus(statusVal) {
-  if ($('inspStatusSelect')) {
-    $('inspStatusSelect').value = statusVal;
-  }
-  onInspStatusChange();
 }
 
 function onInspStatusChange() {
   const st = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
   inspectionState.status = st;
   saveInspectionState();
-  syncInspStatusBadges();
-}
-
-function syncInspStatusBadges() {
-  const st = inspectionState.status || 'تم الاتفاق ✅️';
-  if ($('inspStatusSelect')) $('inspStatusSelect').value = st;
-  if ($('inspStatusHeaderBadge')) $('inspStatusHeaderBadge').innerText = st;
   if ($('inspSelectedStatusBadge')) $('inspSelectedStatusBadge').innerText = st;
-
-  document.querySelectorAll('.status-chip-btn').forEach(btn => {
-    btn.classList.toggle('selected', btn.getAttribute('data-quick-status') === st);
-  });
 }
 
 const defaultInspRoomOptions = [
@@ -1613,7 +1369,8 @@ function switchInspFields(preferredRoomValue) {
   }
 }
 
-function resetInspForm() {
+/* تفريغ خانات إدخال البند أثناء التسجيل فقط دون المساس بأي بيانات مسجلة */
+function resetInspFormInputsOnly() {
   if ($('editInspItemIndex')) $('editInspItemIndex').value = '-1';
   if ($('btnAddInspItem')) $('btnAddInspItem').innerHTML = '<i class="fa-solid fa-plus"></i> إضافة البند';
   if ($('inspFloorSelect')) $('inspFloorSelect').value = '';
@@ -1671,7 +1428,7 @@ function handleInspSubmit(e) {
   }
 
   saveInspectionState();
-  resetInspForm();
+  resetInspFormInputsOnly();
   renderInspection();
 }
 
@@ -1682,7 +1439,7 @@ function editInspectionItem(idx) {
   if ($('inspStatusSelect')) {
     $('inspStatusSelect').value = item.status || inspectionState.status || 'تم الاتفاق ✅️';
     inspectionState.status = $('inspStatusSelect').value;
-    syncInspStatusBadges();
+    if ($('inspSelectedStatusBadge')) $('inspSelectedStatusBadge').innerText = inspectionState.status;
   }
   if ($('inspSiteType')) {
     $('inspSiteType').value = item.siteType || inspectionState.siteType || 'منزل';
@@ -1704,22 +1461,22 @@ function editInspectionItem(idx) {
 function deleteInspectionItem(idx) {
   inspectionState.items.splice(idx, 1);
   let editIdx = parseInt($('editInspItemIndex').value, 10);
-  if (editIdx === idx) resetInspForm();
+  if (editIdx === idx) resetInspFormInputsOnly();
   saveInspectionState();
   renderInspection();
   showAppToast('تم حذف البند');
 }
 
-function clearAllInspectionItems() {
+function clearCurrentDraftInspection() {
   if (!inspectionState.items.length && !(inspectionState.inq && inspectionState.inq.trim())) return;
   let currentType = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
   let currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
   inspectionState = { inq: '', siteType: currentType, status: currentStatus, items: [] };
   if ($('inspInq')) $('inspInq').value = '';
-  resetInspForm();
+  resetInspFormInputsOnly();
   saveInspectionState();
   renderInspection();
-  showAppToast('تم تفريغ جميع بيانات المعاينة');
+  showAppToast('تم مسح مسودة المعاينة الحالية');
 }
 
 function calcInspectionTotals() {
@@ -1733,7 +1490,12 @@ function renderInspection() {
   if ($('inspSiteType') && inspectionState.siteType) {
     $('inspSiteType').value = inspectionState.siteType;
   }
-  syncInspStatusBadges();
+  if ($('inspStatusSelect') && inspectionState.status) {
+    $('inspStatusSelect').value = inspectionState.status;
+  }
+  if ($('inspSelectedStatusBadge')) {
+    $('inspSelectedStatusBadge').innerText = inspectionState.status || 'تم الاتفاق ✅️';
+  }
   switchInspFields();
 
   let html = '';
@@ -1780,7 +1542,7 @@ if ($('inspInq')) {
   });
 }
 
-/* ==================== التحويل المباشر من المعاينة إلى عميل جديد في مرحلة الانتظار + إخفاؤها من المعاينة ==================== */
+/* ==================== التحويل المباشر من المعاينة إلى عميل جديد في مرحلة الانتظار ==================== */
 function transferInspectionToClient() {
   const tots = calcInspectionTotals();
   const inqVal = (inspectionState.inq || '').trim();
@@ -1790,7 +1552,6 @@ function transferInspectionToClient() {
     return;
   }
 
-  // إضافة مباشرة إلى قائمة العملاء بحالة "في مرحلة الانتظار ⏳"
   const newClientRecord = {
     inq: inqVal,
     name: inqVal ? `عميل INQ #${inqVal}` : 'عميل معاينة جديد',
@@ -1813,7 +1574,6 @@ function transferInspectionToClient() {
   clientsList.unshift(newClientRecord);
   saveClientsList();
 
-  // إزالة المعاينة المحوّلة من صفحة المعاينة وسجلها لأنها انتقلت لصفحة تسجيل عميل
   if (inqVal) {
     inspectionLogs = inspectionLogs.filter(l => l.inq !== inqVal);
     saveInspectionLogs();
@@ -1824,11 +1584,10 @@ function transferInspectionToClient() {
   const currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
   inspectionState = { inq: '', siteType: currentType, status: currentStatus, items: [] };
   if ($('inspInq')) $('inspInq').value = '';
-  resetInspForm();
+  resetInspFormInputsOnly();
   saveInspectionState();
   renderInspection();
 
-  // فتح التعديل على هذا العميل في الصفحة الثانية
   editClientRecord(0);
   showAppToast('✅ تم تحويل المعاينة لصفحة العميل (مرحلة الانتظار)');
 }
@@ -1896,23 +1655,85 @@ function sendInspectionToWhatsApp() {
 }
 
 function printInspectionSheet() {
-  if (!inspectionState.items.length) {
+  const items = inspectionState.items || [];
+  if (!items.length) {
     showAppToast('⚠️ الرجاء إضافة بند واحد على الأقل قبل الطباعة');
     return;
   }
-  let currentType = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
-  let currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : (inspectionState.status || 'تم الاتفاق ✅️');
-  printInspectionDataObject({
-    inq: inspectionState.inq || '',
-    siteType: currentType,
-    status: currentStatus,
-    items: inspectionState.items,
-    date: new Date().toLocaleDateString('ar-SA'),
-    time: formatNowShortTime()
+  const tots = getTotalsFromItems(items);
+  const inqDisplay = inspectionState.inq ? ('INQ: ' + inspectionState.inq) : '-';
+  const currentType = ($('inspSiteType') ? $('inspSiteType').value : inspectionState.siteType) || 'منزل';
+  const currentStatus = ($('inspStatusSelect') ? $('inspStatusSelect').value : inspectionState.status) || 'تم الاتفاق ✅️';
+  const isOffice = currentType === 'مكاتب';
+  const thNoteText = isOffice ? 'وصف' : 'ملاحظة';
+  const thDuctText = isOffice ? 'عدد مجري الدكت' : 'عدد الدكت';
+  const thSplitText = isOffice ? 'غسيل الاسبليت' : 'عدد الاسبليت';
+  const totDuctText = isOffice ? 'إجمالي عدد مجري الدكت' : 'إجمالي عدد الدكت';
+  const totSplitText = isOffice ? 'إجمالي غسيل الاسبليت' : 'إجمالي عدد الاسبليت';
+  const dateDisplay = new Date().toLocaleDateString('ar-SA');
+  const timeNowStr = formatNowShortTime();
+  let rowsHtml = '';
+
+  items.forEach((it, idx) => {
+    let locText = formatFloorRoom(it);
+    rowsHtml += `<tr>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${idx + 1}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;">${locText}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;">${it.note ? it.note : '-'}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.duct}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.split}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.outdoor}</td>
+      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.vent || 0}</td>
+    </tr>`;
   });
+
+  let w = window.open('', '_blank', 'width=860,height=740');
+  if (!w) {
+    window.print();
+    return;
+  }
+  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة عميل - ${inqDisplay}</title></head>
+    <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
+      <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
+        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">معاينة عميل (${currentType})</p>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:14px;">
+          <div>
+            <div>التاريخ: ${dateDisplay}</div>
+            <div style="margin-top:8px;">الوقت: ${timeNowStr}</div>
+            <div style="margin-top:8px;">الحالة: ${currentStatus}</div>
+          </div>
+          <div style="text-align:left;font-size:1.05rem;">${inqDisplay}</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+          <thead>
+            <tr style="background:#e0f2fe;color:#0369a1;">
+              <th style="padding:9px;border:1px solid #bae6fd;">#</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">الدور / الغرفة</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">${thNoteText}</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">${thDuctText}</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">${thSplitText}</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">عدد غسيل ماكينة خارجية</th>
+              <th style="padding:9px;border:1px solid #bae6fd;">فتحة تهوية</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px;font-weight:bold;color:#0369a1;">
+          <div style="margin-bottom:6px;">${totDuctText}: ${tots.tDuct}</div>
+          <div style="margin-bottom:6px;">${totSplitText}: ${tots.tSplit}</div>
+          <div style="margin-bottom:6px;">إجمالي غسيل ماكينة خارجية: ${tots.tOutdoor}</div>
+          <div style="margin-bottom:6px;">إجمالي فتحة تهوية: ${tots.tVent}</div>
+          <div style="font-size:1.1rem;border-top:1px solid #bae6fd;padding-top:8px;margin-top:8px;">التوتل الإجمالي للأعداد: ${tots.grandTotal}</div>
+        </div>
+        <div style="margin-top:35px;text-align:left;font-weight:bold;font-size:1.1rem;border-top:1px dashed #0369a1;padding-top:15px;">تم بواسطة: إسلام أحمد</div>
+      </div>
+    </body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(function(){ w.print(); w.close(); }, 400);
 }
 
-/* ==================== صفحة تسجيل عميل جديد (نفس هيكل ومفتاح localStorage) ==================== */
+/* ==================== صفحة تسجيل عميل جديد ==================== */
 let clientsList = JSON.parse(localStorage.getItem('tc24_sp3_clients_list')) || [];
 if (!Array.isArray(clientsList)) clientsList = [];
 
@@ -1948,7 +1769,8 @@ function calcClientTotal() {
   };
 }
 
-function resetClientForm() {
+/* تفريغ خانات نموذج العميل أثناء التسجيل فقط دون مسح العملاء المسجلين */
+function resetClientFormInputsOnly() {
   if ($('editClientIndex')) $('editClientIndex').value = '-1';
   if ($('clientRecordedTime')) $('clientRecordedTime').value = '';
   if ($('btnSaveClient')) $('btnSaveClient').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> حفظ العميل';
@@ -2000,7 +1822,7 @@ function handleClientSubmit(e) {
   }
 
   saveClientsList();
-  resetClientForm();
+  resetClientFormInputsOnly();
   renderClients();
 }
 
