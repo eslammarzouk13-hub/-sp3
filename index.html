@@ -1638,17 +1638,17 @@ function buildInspectionSummaryText() {
 
     lines.push(`○ ${labelVal}${locText !== '-' ? ' (' + locText + ')' : ''}`);
     if (d > 0) lines.push(`${ductLabel} : ${d}`);
+    if (vent > 0) lines.push(`فتحة تهوية : ${vent}`);
     if (sp > 0) lines.push(`${splitLabel} : ${sp}`);
     if (out > 0) lines.push(`غسيل ماكينه خارجيه : ${out}`);
-    if (vent > 0) lines.push(`فتحة تهوية : ${vent}`);
     lines.push('~~~~~~~~~~~~~~~~');
   });
 
   lines.push('اجمالي');
   if (tots.tDuct > 0) lines.push(`دكت: ${tots.tDuct}`);
+  if (tots.tVent > 0) lines.push(`فتحة تهوية: ${tots.tVent}`);
   if (tots.tSplit > 0) lines.push(`اسبليت: ${tots.tSplit}`);
   if (tots.tOutdoor > 0) lines.push(`ماكينه خارجيه: ${tots.tOutdoor}`);
-  if (tots.tVent > 0) lines.push(`فتحة تهوية: ${tots.tVent}`);
   lines.push('~~~~~~~~~~~~~~~~');
   lines.push(`الاجمالي النهائي بعد المعاينه: ${tots.grandTotal}`);
   return lines.join('\n');
@@ -1663,6 +1663,7 @@ function sendInspectionToWhatsApp() {
   window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank');
 }
 
+/* طباعة المعاينة: تظهر فقط الخدمات المسجلة فعلياً دون الأصفار غير المستخدمة */
 function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw) {
   if (!items || !items.length) {
     showAppToast('⚠️ لا توجد بنود للطباعة');
@@ -1674,24 +1675,40 @@ function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, tim
   const currentStatus = statusRaw || 'تم الاتفاق ✅️';
   const isOffice = currentType === 'مكاتب';
   const thNoteText = isOffice ? 'وصف' : 'ملاحظة';
-  const thDuctText = isOffice ? 'عدد مجري الدكت' : 'عدد الدكت';
-  const thSplitText = isOffice ? 'غسيل الاسبليت' : 'عدد الاسبليت';
-  const totDuctText = isOffice ? 'إجمالي عدد مجري الدكت' : 'إجمالي عدد الدكت';
-  const totSplitText = isOffice ? 'إجمالي غسيل الاسبليت' : 'إجمالي عدد الاسبليت';
+
+  const activeServices = [
+    { key: 'duct', total: tots.tDuct, label: isOffice ? 'عدد مجري الدكت' : 'عدد الدكت', totLabel: isOffice ? 'إجمالي عدد مجري الدكت' : 'إجمالي عدد الدكت' },
+    { key: 'vent', total: tots.tVent, label: 'فتحة تهوية', totLabel: 'إجمالي فتحة تهوية' },
+    { key: 'split', total: tots.tSplit, label: isOffice ? 'غسيل الاسبليت' : 'عدد الاسبليت', totLabel: isOffice ? 'إجمالي غسيل الاسبليت' : 'إجمالي عدد الاسبليت' },
+    { key: 'outdoor', total: tots.tOutdoor, label: 'عدد غسيل ماكينة خارجية', totLabel: 'إجمالي غسيل ماكينة خارجية' }
+  ].filter(s => s.total > 0);
+
   const dateDisplay = dateRaw || new Date().toLocaleDateString('ar-SA');
   const timeNowStr = timeRaw || formatNowShortTime();
 
-  let rowsHtml = items.map((it, idx) => `
-    <tr>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${idx + 1}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;">${formatFloorRoom(it)}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;">${it.note ? it.note : '-'}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.duct}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.split}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.outdoor}</td>
-      <td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${it.vent || 0}</td>
-    </tr>
-  `).join('');
+  const serviceHeadersHtml = activeServices.map(s =>
+    `<th style="padding:9px;border:1px solid #bae6fd;">${s.label}</th>`
+  ).join('');
+
+  let rowsHtml = items.map((it, idx) => {
+    const cellsHtml = activeServices.map(s => {
+      const val = parseInt(it[s.key], 10) || 0;
+      return `<td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${val > 0 ? val : '-'}</td>`;
+    }).join('');
+
+    return `
+      <tr>
+        <td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${idx + 1}</td>
+        <td style="padding:9px;border:1px solid #bae6fd;">${formatFloorRoom(it)}</td>
+        <td style="padding:9px;border:1px solid #bae6fd;">${it.note ? it.note : '-'}</td>
+        ${cellsHtml}
+      </tr>
+    `;
+  }).join('');
+
+  const totalsLinesHtml = activeServices.map(s =>
+    `<div style="margin-bottom:6px;">${s.totLabel}: ${s.total}</div>`
+  ).join('');
 
   let w = window.open('', '_blank', 'width=860,height=740');
   if (!w) { window.print(); return; }
@@ -1713,19 +1730,13 @@ function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, tim
               <th style="padding:9px;border:1px solid #bae6fd;">#</th>
               <th style="padding:9px;border:1px solid #bae6fd;">الدور</th>
               <th style="padding:9px;border:1px solid #bae6fd;">${thNoteText}</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">${thDuctText}</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">${thSplitText}</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">عدد غسيل ماكينة خارجية</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">فتحة تهوية</th>
+              ${serviceHeadersHtml}
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
         </table>
         <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px;font-weight:bold;color:#0369a1;">
-          <div style="margin-bottom:6px;">${totDuctText}: ${tots.tDuct}</div>
-          <div style="margin-bottom:6px;">${totSplitText}: ${tots.tSplit}</div>
-          <div style="margin-bottom:6px;">إجمالي غسيل ماكينة خارجية: ${tots.tOutdoor}</div>
-          <div style="margin-bottom:6px;">إجمالي فتحة تهوية: ${tots.tVent}</div>
+          ${totalsLinesHtml}
           <div style="font-size:1.1rem;border-top:1px solid #bae6fd;padding-top:8px;margin-top:8px;">التوتل الإجمالي للأعداد: ${tots.grandTotal}</div>
         </div>
         <div style="margin-top:35px;text-align:left;font-weight:bold;font-size:1.1rem;border-top:1px dashed #0369a1;padding-top:15px;">تم بواسطة: ESLAM MARZOUK</div>
@@ -1873,9 +1884,35 @@ function deleteClientRecord(idx) {
   showAppToast('تم حذف سجل العميل');
 }
 
+function getRecordedClientServices(c) {
+  const list = [];
+  const dCnt = parseFloat(c.ductCount) || 0;
+  const dPrc = parseFloat(c.ductPrice) || 0;
+  if (dCnt > 0 || dPrc > 0) {
+    list.push({ name: 'عدد الدكت', count: dCnt, price: dPrc, sub: dCnt * dPrc });
+  }
+  const vCnt = parseFloat(c.ventCount) || 0;
+  const vPrc = parseFloat(c.ventPrice) || 0;
+  if (vCnt > 0 || vPrc > 0) {
+    list.push({ name: 'عدد فتحات تهوية', count: vCnt, price: vPrc, sub: vCnt * vPrc });
+  }
+  const sCnt = parseFloat(c.splitCount) || 0;
+  const sPrc = parseFloat(c.splitPrice) || 0;
+  if (sCnt > 0 || sPrc > 0) {
+    list.push({ name: 'عدد اسبليت', count: sCnt, price: sPrc, sub: sCnt * sPrc });
+  }
+  const mCnt = parseFloat(c.machineCount) || 0;
+  const mPrc = parseFloat(c.machinePrice) || 0;
+  if (mCnt > 0 || mPrc > 0) {
+    list.push({ name: 'عدد غسيل ماكينة', count: mCnt, price: mPrc, sub: mCnt * mPrc });
+  }
+  return list;
+}
+
 function buildClientWhatsAppText(c) {
   const timeStr = c.time || formatNowShortTime();
   const stDisplay = normalizeStatusValue(c.status);
+  const services = getRecordedClientServices(c);
   const lines = [
     'فاتورة عميل',
     `INQ: ${c.inq || '-'}`,
@@ -1887,18 +1924,9 @@ function buildClientWhatsAppText(c) {
     `الوقت: ${timeStr}`,
     '~~~~~~~~~~~~'
   ];
-  if ((c.ductCount || 0) > 0 || (c.ductPrice || 0) > 0) {
-    lines.push(`عدد الدكت: ${c.ductCount || 0} | السعر الفردي: ${(c.ductPrice || 0).toFixed(2)} | الإجمالي: ${((c.ductCount || 0) * (c.ductPrice || 0)).toFixed(2)}`);
-  }
-  if ((c.ventCount || 0) > 0 || (c.ventPrice || 0) > 0) {
-    lines.push(`فتحات تهوية: ${c.ventCount || 0} | السعر الفردي: ${(c.ventPrice || 0).toFixed(2)} | الإجمالي: ${((c.ventCount || 0) * (c.ventPrice || 0)).toFixed(2)}`);
-  }
-  if ((c.splitCount || 0) > 0 || (c.splitPrice || 0) > 0) {
-    lines.push(`عدد اسبليت: ${c.splitCount || 0} | السعر الفردي: ${(c.splitPrice || 0).toFixed(2)} | الإجمالي: ${((c.splitCount || 0) * (c.splitPrice || 0)).toFixed(2)}`);
-  }
-  if ((c.machineCount || 0) > 0 || (c.machinePrice || 0) > 0) {
-    lines.push(`غسيل ماكينة: ${c.machineCount || 0} | السعر الفردي: ${(c.machinePrice || 0).toFixed(2)} | الإجمالي: ${((c.machineCount || 0) * (c.machinePrice || 0)).toFixed(2)}`);
-  }
+  services.forEach(s => {
+    lines.push(`${s.name}: ${s.count} | السعر: ${s.price.toFixed(2)} | الإجمالي: ${s.sub.toFixed(2)}`);
+  });
   lines.push('~~~~~~~~~~~~~~~~');
   lines.push(`إجمالي السعر: ${(parseFloat(c.total) || 0).toFixed(2)}`);
   return lines.join('\n');
@@ -1910,25 +1938,23 @@ function sendClientToWhatsApp(idx) {
   window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildClientWhatsAppText(c)), '_blank');
 }
 
+/* طباعة فاتورة العميل: عرض الخدمات المسجلة فقط مع ترتيب الجدول */
 function printClientRecord(idx) {
   const c = clientsList[idx];
   if (!c) return;
   const printTime = formatNowShortTime();
   const stDisplay = normalizeStatusValue(c.status);
-  const rows = [];
+  const services = getRecordedClientServices(c);
 
-  if ((c.ductCount || 0) > 0 || (c.ductPrice || 0) > 0) {
-    rows.push(`<tr><td style="padding:9px;border:1px solid #bae6fd;">عدد الدكت</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${c.ductCount}</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${(c.ductPrice || 0).toFixed(2)}</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${((c.ductCount || 0) * (c.ductPrice || 0)).toFixed(2)}</td></tr>`);
-  }
-  if ((c.ventCount || 0) > 0 || (c.ventPrice || 0) > 0) {
-    rows.push(`<tr><td style="padding:9px;border:1px solid #bae6fd;">عدد فتحات تهوية</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${c.ventCount}</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${(c.ventPrice || 0).toFixed(2)}</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${((c.ventCount || 0) * (c.ventPrice || 0)).toFixed(2)}</td></tr>`);
-  }
-  if ((c.splitCount || 0) > 0 || (c.splitPrice || 0) > 0) {
-    rows.push(`<tr><td style="padding:9px;border:1px solid #bae6fd;">عدد اسبليت</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${c.splitCount}</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${(c.splitPrice || 0).toFixed(2)}</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${((c.splitCount || 0) * (c.splitPrice || 0)).toFixed(2)}</td></tr>`);
-  }
-  if ((c.machineCount || 0) > 0 || (c.machinePrice || 0) > 0) {
-    rows.push(`<tr><td style="padding:9px;border:1px solid #bae6fd;">عدد غسيل ماكينة</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${c.machineCount}</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${(c.machinePrice || 0).toFixed(2)}</td><td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${((c.machineCount || 0) * (c.machinePrice || 0)).toFixed(2)}</td></tr>`);
-  }
+  const rows = services.map((s, i) => `
+    <tr>
+      <td style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${i + 1}</td>
+      <td style="padding:9px 10px;border:1px solid #bae6fd;font-weight:bold;">${s.name}</td>
+      <td style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">${s.count}</td>
+      <td style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">${s.price.toFixed(2)}</td>
+      <td style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;font-weight:bold;color:#0369a1;">${s.sub.toFixed(2)}</td>
+    </tr>
+  `);
 
   let w = window.open('', '_blank', 'width=860,height=740');
   if (!w) {
@@ -1955,13 +1981,14 @@ function printClientRecord(idx) {
         <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
           <thead>
             <tr style="background:#e0f2fe;color:#0369a1;">
-              <th style="padding:9px;border:1px solid #bae6fd;">الخدمة</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">العدد</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">السعر الفردي</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">الإجمالي</th>
+              <th style="padding:9px 10px;border:1px solid #bae6fd;width:48px;">#</th>
+              <th style="padding:9px 10px;border:1px solid #bae6fd;">الخدمة</th>
+              <th style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">العدد</th>
+              <th style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">السعر الفردي</th>
+              <th style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">الإجمالي</th>
             </tr>
           </thead>
-          <tbody>${rows.join('') || `<tr><td colspan="4" style="padding:10px;border:1px solid #bae6fd;text-align:center;">-</td></tr>`}</tbody>
+          <tbody>${rows.join('') || `<tr><td colspan="5" style="padding:10px;border:1px solid #bae6fd;text-align:center;">لا توجد خدمات مسجلة</td></tr>`}</tbody>
         </table>
         <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px;font-weight:bold;color:#0369a1;font-size:1.1rem;">
           إجمالي السعر: ${(parseFloat(c.total) || 0).toFixed(2)}
