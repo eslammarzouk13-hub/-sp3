@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" id="htmlRoot">
 <head>
@@ -6,575 +7,753 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0369a1">
+<meta name="theme-color" content="#1d4ed8">
 <title id="appTitle">TECHNICAL_24 | نظام المعاينة والعملاء SP3</title>
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%230284c7%22/><text x=%2250%%22 y=%2255%%22 font-size=%2255%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>❄️</text></svg>">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%230284c7%22/><text x=%2250%%22 y=%2255%%22 font-size=%2255%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>❄️</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%232563eb%22/><text x=%2250%%22 y=%2255%%22 font-size=%2255%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>❄️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%232563eb%22/><text x=%2250%%22 y=%2255%%22 font-size=%2255%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>❄️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root{
-  --bg: #eef6fc;
+  --bg: #f1f5f9;
   --card: #ffffff;
-  --primary-dark: #0369a1;
-  --primary-light: #e0f2fe;
-  --accent-blue: #0284c7;
-  --gold: #0ea5e9;
+  --primary-dark: #1e3a8a;
+  --primary-blue: #2563eb;
+  --primary-light: #eff6ff;
+  --accent-cyan: #06b6d4;
+  --navy-start: #0f172a;
+  --navy-end: #1e3a8a;
   --green: #059669;
+  --amber: #f59e0b;
   --muted: #64748b;
-  --border: #bae6fd;
+  --border: #e2e8f0;
+  --border-blue: #bfdbfe;
 }
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
-body{background:var(--bg);color:#1e293b;line-height:1.55;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
+body{background:var(--bg);color:#0f172a;line-height:1.55;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
 
-/* الهيدر الرئيسي المطور */
-header{
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(3, 105, 161, 0.45)), url('1795230684316.jpeg') center 32%/cover no-repeat;
-  color:#1e293b;
-  padding:14px 16px 42px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:10px;
-  text-align:center;
-  position:relative;
-  min-height:175px;
-  box-shadow: 0 6px 20px rgba(3, 105, 161, 0.14);
-  border-bottom: 3px solid var(--accent-blue);
+/* ================= الهيدر العلوي العصري ================= */
+.modern-header {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 65%, #e0f2fe 100%);
+  border-bottom: 1.5px solid var(--border-blue);
+  padding: 14px 16px 16px;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
   overflow: hidden;
 }
 
-.banner-ac-graphics {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
-}
-.ac-motif {
-  position: absolute;
-  opacity: 0.4;
-  filter: drop-shadow(0 2px 5px rgba(3, 105, 161, 0.25));
-}
-.ac-motif-split-left { top: 44px; left: 14px; width: 118px; height: auto; }
-.ac-motif-duct-top { top: 8px; left: 36%; width: 120px; height: auto; opacity: 0.35; }
-.ac-motif-outdoor-bottom { bottom: 8px; left: 20%; width: 84px; height: auto; opacity: 0.38; }
-.ac-motif-central-right { bottom: 10px; left: 46%; width: 90px; height: auto; opacity: 0.35; }
-.ac-motif-flake-right { top: 50px; right: 18px; width: 58px; height: auto; opacity: 0.38; }
-
-.banner-car-logo {
-  position: absolute;
-  bottom: 8px;
-  right: 12px;
-  z-index: 3;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid rgba(2, 132, 199, 0.45);
-  border-radius: 12px;
-  padding: 3px 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-  pointer-events: none;
-}
-.banner-car-logo svg { height: 32px; width: auto; display: block; }
-
-.header-top-row, .header-center-title { position: relative; z-index: 2; }
-
-.header-top-row {
-  width: 100%;
+.header-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* الصف العلوي: بيانات المشرف + الساعة + اللغة */
+.header-meta-bar {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.header-right-cluster { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-.header-center-title {
-  font-size: 1.32rem;
+.supervisor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-blue);
+  padding: 5px 12px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+  font-size: 0.8rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: #1e293b;
+}
+.supervisor-pill .verified-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary-blue);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+.supervisor-role-tag {
+  background: var(--primary-light);
+  color: var(--primary-blue);
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.meta-tools-group {
   display: flex;
   align-items: center;
   gap: 8px;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.96);
-  padding: 8px 20px;
-  border-radius: 22px;
-  backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(2, 132, 199, 0.32);
-  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.16);
-}
-.header-center-title i{ color: var(--accent-blue); }
-
-.online-status-badge {
-  background: rgba(15, 23, 42, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 12px;
-  padding: 5px 12px;
-  font-size: 0.85rem;
-  font-weight: bold;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  backdrop-filter: blur(5px);
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
 }
 
-.header-left-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-.live-clock {
-  background: rgba(255, 255, 255, 0.94);
-  padding: 6px 12px;
-  border-radius: 18px;
-  font-weight: bold;
-  font-size: 0.86rem;
+.date-clock-pill {
+  background: var(--primary-light);
+  border: 1px solid var(--border-blue);
   color: var(--primary-dark);
-  border: 1px solid rgba(2, 132, 199, 0.4);
-  display: flex;
+  padding: 5px 12px;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.06);
 }
 
 .lang-mini-select {
   width: auto !important;
-  padding: 6px 10px !important;
-  border-radius: 16px !important;
-  background: rgba(255, 255, 255, 0.96) !important;
+  padding: 5px 10px !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
   color: var(--primary-dark) !important;
   font-weight: 800;
-  font-size: 0.82rem !important;
-  border: 1px solid rgba(2, 132, 199, 0.4) !important;
+  font-size: 0.8rem !important;
+  border: 1px solid var(--border-blue) !important;
   cursor: pointer;
 }
 
-/* شريط التنقل العلوي الذكي للجوال */
-.topbar-nav {
-  background: #ffffff;
-  border-bottom: 1.5px solid var(--border);
-  padding: 10px 14px;
+/* الصف الأوسط: الهوية والشعار + شعار سيارة TECHNICAL_24 */
+.brand-hero-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand-identity-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon-squircle {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  shrink: 0;
+}
+
+.brand-title-wrap h1 {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.25;
+}
+.brand-title-wrap h1 span {
+  color: var(--primary-blue);
+}
+.brand-title-wrap p {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.car-logo-card {
+  background: #ffffff;
+  border: 1.5px solid var(--border-blue);
+  border-radius: 16px;
+  padding: 5px 12px;
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.car-logo-card svg {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+/* شريط التنقل المدمج (Segmented Control) */
+.segmented-nav-wrapper {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 12px 14px 4px;
   position: sticky;
   top: 0;
   z-index: 30;
-  box-shadow: 0 4px 14px rgba(3, 105, 161, 0.08);
-  flex-wrap: wrap;
 }
-.nav-tabs-group {
+
+.segmented-nav {
+  background: #e2e8f0;
+  padding: 5px;
+  border-radius: 18px;
   display: flex;
-  gap: 8px;
-  flex: 1;
-  min-width: 240px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
-.nav-tab-btn {
+
+.seg-btn {
   flex: 1;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
-  background: #f8fafc;
-  color: var(--primary-dark);
+  border: none;
+  background: transparent;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 0.94rem;
   font-weight: 800;
-  font-size: 0.92rem;
+  color: #475569;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.18s ease;
-}
-.nav-tab-btn.active {
-  background: var(--primary-dark);
-  color: #ffffff;
-  border-color: var(--primary-dark);
-  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.22);
+  transition: all 0.2s ease;
 }
 
-.page{display:none;padding:16px 14px 36px;max-width:1260px;margin:auto;animation:fadePageIn 0.2s ease}
+.seg-btn.active {
+  background: #ffffff;
+  color: var(--primary-blue);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+.count-pill-amber {
+  background: var(--amber);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 900;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
+}
+
+/* الصفحات */
+.page{display:none;padding:12px 14px 40px;max-width:1260px;margin:auto;animation:fadePageIn 0.22s ease}
 .page.active{display:block;}
 @keyframes fadePageIn {
-  from { opacity: 0.35; transform: translateY(4px); }
+  from { opacity: 0.4; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.banner{
-  background: linear-gradient(135deg, var(--primary-light), #f0f9ff);
-  border: 1.5px solid var(--border);
-  border-right: 5px solid var(--primary-dark);
-  color: var(--primary-dark);
-  padding: 12px 16px;
-  border-radius: 14px;
-  margin-bottom: 16px;
-  font-weight: 800;
-  font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  box-shadow: 0 3px 10px rgba(3, 105, 161, 0.05);
-}
-html[dir="ltr"] .banner {
-  border-right: 1.5px solid var(--border);
-  border-left: 5px solid var(--primary-dark);
-}
-
-.grid{display:grid;grid-template-columns:1.05fr 1.5fr;gap:18px;align-items:start;}
+.grid{display:grid;grid-template-columns:1.05fr 1.45fr;gap:18px;align-items:start;}
 @media(max-width:960px){.grid{grid-template-columns:1fr}}
 
+/* البطاقات البيضاء الأنيقة */
 .card{
   background:var(--card);
   padding:18px 16px;
-  border-radius:18px;
+  border-radius:24px;
   border:1px solid var(--border);
   margin-bottom:16px;
-  box-shadow: 0 6px 20px rgba(3, 105, 161, 0.06);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+}
+.card-header-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid #f1f5f9;
+  flex-wrap: wrap;
 }
 .card h3{
-  color:var(--primary-dark);
-  margin-bottom:14px;
-  border-bottom:2px solid var(--primary-light);
-  padding-bottom:9px;
-  font-weight:800;
-  font-size:1.08rem;
+  color:#0f172a;
+  font-weight:900;
+  font-size:1.05rem;
   display:flex;
   align-items:center;
   gap:8px;
+  margin:0;
+}
+.card h3 i {
+  color: var(--primary-blue);
 }
 
+/* البطاقة الكحلية الداكنة للتجميع التلقائي للأعداد */
+.navy-summary-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 25px rgba(30, 58, 138, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.navy-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.navy-hero-text span {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #93c5fd;
+  margin-bottom: 2px;
+}
+.navy-hero-text h2 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.navy-counter-box {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 10px 18px;
+  text-align: center;
+  min-width: 96px;
+}
+.navy-counter-box b {
+  display: block;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #38bdf8;
+  line-height: 1.1;
+}
+.navy-counter-box small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-top: 2px;
+}
+
+.navy-sub-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+@media(max-width:480px){.navy-sub-grid{grid-template-columns:repeat(2, 1fr)}}
+
+.navy-sub-item {
+  background: rgba(15, 23, 42, 0.45);
+  border-radius: 14px;
+  padding: 8px 10px;
+  text-align: center;
+}
+.navy-sub-item span {
+  display: block;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+.navy-sub-item b {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin-top: 1px;
+}
+
+/* أزرار اختيار الحالة السريعة (مكتمل / معلق / جاري التنفيذ / منفذ) */
+.status-quick-card {
+  background: #f8fafc;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.status-quick-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+.status-quick-header span.title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+.status-pill-current {
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: #e2e8f0;
+  color: #334155;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.status-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.status-chip-btn {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #1e293b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.16s ease;
+}
+.status-chip-btn:hover {
+  border-color: var(--primary-blue);
+  background: var(--primary-light);
+}
+.status-chip-btn.selected {
+  border-color: var(--primary-blue);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+.dot-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-green { background: #10b981; }
+.dot-amber { background: #f59e0b; }
+.dot-blue { background: #3b82f6; }
+.dot-purple { background: #8b5cf6; }
+
+/* الحقول والمدخلات */
+label{display:block;font-weight:800;font-size:.84rem;margin:10px 0 4px; color:#334155;}
+input,select,textarea{
+  width:100%;
+  padding:11px 13px;
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  background:#f8fafc;
+  font-size:.94rem;
+  font-weight:700;
+  color:#0f172a;
+  transition:border-color 0.18s, box-shadow 0.18s, background 0.18s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--primary-blue);
+  background:#ffffff;
+  box-shadow:0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.inq-box-highlight {
+  background: #eff6ff;
+  border: 1.5px solid #bfdbfe;
+  border-radius: 18px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.inq-row{display:flex;gap:8px;align-items:center;margin-top:4px}
+.inq-prefix{
+  background:var(--primary-blue);
+  color:#ffffff;
+  padding:11px 14px;
+  border-radius:12px;
+  font-weight:900;
+  font-size:0.9rem;
+  white-space:nowrap;
+  letter-spacing:0.5px;
+}
+
+.grid-2-col{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+@media(max-width:560px){.grid-2-col{grid-template-columns:1fr}}
+
+/* الأزرار */
+.btn{
+  width:100%;
+  padding:13px 16px;
+  background:linear-gradient(135deg, #2563eb, #1d4ed8);
+  color:#fff;
+  border:none;
+  border-radius:16px;
+  font-weight:800;
+  cursor:pointer;
+  margin-top:12px;
+  transition:transform 0.12s, box-shadow 0.18s;
+  box-shadow:0 6px 16px rgba(37, 99, 235, 0.22);
+  font-size:0.95rem;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.btn:hover{box-shadow:0 8px 20px rgba(37, 99, 235, 0.3);}
+.btn:active{transform:scale(0.99);}
+
+.btn-transfer {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.24);
+}
+
+.btn2{
+  width:auto;
+  padding:11px 14px;
+  background:#f8fafc;
+  color:#334155;
+  border:1.5px solid var(--border);
+  border-radius:16px;
+  font-weight:800;
+  cursor:pointer;
+  transition:all 0.18s;
+  font-size:0.9rem;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.btn2:hover{background:#eff6ff;border-color:var(--primary-blue);color:var(--primary-blue);}
+
+/* الجداول */
 .table-container-scroll {
-  max-height: 460px;
+  max-height: 440px;
   overflow-y: auto;
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: #fff;
 }
 .table-container-scroll thead th {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--primary-light);
-  color: var(--primary-dark);
+  background: #f1f5f9;
+  color: #1e293b;
 }
-
-label{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px; color:#334155;}
-input,select,textarea{
-  width:100%;
-  padding:11px 12px;
-  border:1.5px solid var(--border);
-  border-radius:12px;
-  background:#f8fafc;
-  font-size:.96rem;
-  color:#0f172a;
-  transition:border-color 0.18s, box-shadow 0.18s, background 0.18s;
-}
-input:focus,select:focus,textarea:focus{
-  outline:none;
-  border-color:var(--accent-blue);
-  background:#ffffff;
-  box-shadow:0 0 0 3px rgba(2, 132, 199, 0.14);
-}
-
-.btn{
-  width:100%;
-  padding:12px 14px;
-  background:var(--primary-dark);
-  color:#fff;
-  border:none;
-  border-radius:12px;
-  font-weight:800;
-  cursor:pointer;
-  margin-top:12px;
-  transition:background 0.2s, transform 0.12s;
-  box-shadow:0 4px 12px rgba(3, 105, 161, 0.18);
-  font-size:0.95rem;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-}
-.btn:hover{background:var(--accent-blue);}
-.btn:active{transform:scale(0.99);}
-
-.btn2{
-  width:auto;
-  padding:10px 14px;
-  background:#fff;
-  color:var(--primary-dark);
-  border:1.5px solid var(--border);
-  border-radius:12px;
-  font-weight:800;
-  cursor:pointer;
-  transition:all 0.18s;
-  font-size:0.92rem;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-}
-.btn2:hover{background:var(--primary-light);border-color:var(--accent-blue);}
 
 table{width:100%;border-collapse:collapse}
-th,td{padding:10px 10px;border-bottom:1px solid var(--border);text-align:right;font-size:.88rem;vertical-align:middle;}
+th,td{padding:11px 10px;border-bottom:1px solid #f1f5f9;text-align:right;font-size:.86rem;vertical-align:middle;}
 html[dir="ltr"] th, html[dir="ltr"] td {text-align:left;}
-th{background:var(--primary-light);color:var(--primary-dark);font-weight:800;white-space:nowrap;}
+th{font-weight:800;white-space:nowrap;}
 tbody tr:hover{background:#f8fafc;}
 
-.badge{padding:4px 10px;border-radius:8px;font-size:.8rem;font-weight:800;display:inline-block;}
-.run{background:#e0f2fe;color:#075985}
+.badge{padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:800;display:inline-block;}
+.run{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
+.wait-badge{background:#fef3c7;color:#92400e;border:1px solid #fde68a;}
+.done-badge{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0;}
 
 .act{
   border:none;
-  padding:7px 9px;
-  border-radius:8px;
+  padding:7px 10px;
+  border-radius:10px;
   color:#fff;
   cursor:pointer;
-  font-weight:bold;
-  font-size:0.82rem;
+  font-weight:800;
+  font-size:0.8rem;
   white-space:nowrap;
-  transition:opacity 0.15s;
   display:inline-flex;
   align-items:center;
   gap:4px;
 }
-.act:hover{opacity:0.92;}
-.edit{background:#0284c7}
-.del{background:#dc2626}
-.wa-mini{background:#25D366}
+.edit{background:#2563eb}
+.del{background:#ef4444}
+.wa-mini{background:#22c55e}
 .pr-mini{background:#059669}
 
-.inq-row{display:flex;gap:8px;align-items:center;margin-top:8px}
-.inq-prefix{
-  background:var(--primary-light);
-  color:var(--primary-dark);
-  padding:11px 15px;
-  border-radius:12px;
-  font-weight:800;
-  border:1.5px solid var(--border);
-  font-size:0.95rem;
-  white-space:nowrap;
-}
-
-.grid-2-col{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
-@media(max-width:560px){.grid-2-col{grid-template-columns:1fr}}
-
+/* بطاقات بنود الأسعار في صفحة العميل */
 .service-item-box{
   background:#f8fafc;
   border:1.5px solid var(--border);
-  border-radius:14px;
+  border-radius:16px;
   padding:12px;
   margin-top:10px;
 }
 .service-item-title{
   font-weight:800;
-  color:var(--primary-dark);
-  font-size:0.92rem;
+  color:#0f172a;
+  font-size:0.88rem;
   margin-bottom:6px;
   display:flex;
   align-items:center;
   justify-content:space-between;
 }
+.service-item-title i { color: var(--primary-blue); }
 .service-pair-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:10px;
 }
-.service-pair-grid label{margin-top:2px;font-size:0.82rem;}
+.service-pair-grid label{margin-top:2px;font-size:0.8rem;}
 
 .total-highlight-box{
-  background:linear-gradient(135deg,#e0f2fe,#f0f9ff);
-  border:2px solid var(--accent-blue);
-  border-radius:14px;
+  background:linear-gradient(135deg,#0f172a,#1e3a8a);
+  border-radius:18px;
   padding:14px 16px;
   margin-top:14px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
+  color:#ffffff;
 }
-.total-highlight-box span{font-weight:800;color:var(--primary-dark);font-size:0.98rem;}
+.total-highlight-box span{font-weight:800;color:#e2e8f0;font-size:0.95rem;}
 .total-highlight-box input{
-  width:170px;
+  width:160px;
   max-width:55%;
   text-align:center;
   font-weight:900;
   font-size:1.15rem;
-  color:#0369a1;
-  background:#ffffff;
-  border:1.5px solid #0284c7;
+  color:#38bdf8;
+  background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25);
 }
 
-.insp-totals-box{
-  background:var(--primary-light);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:14px;
-  margin-top:14px;
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-  gap:10px;
-  text-align:center;
-  font-weight:800;
-  color:var(--primary-dark);
-}
-.insp-totals-box b{display:block;font-size:1.22rem;color:#0f172a;margin-top:2px;}
+.insp-actions-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.insp-actions-bar button{flex:1;min-width:130px;margin-top:0}
 
-.insp-actions-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.insp-actions-bar button{flex:1;min-width:140px;margin-top:0}
-
-.status-summary-pill{
-  background:#ffffff;
-  border:1.5px solid var(--border);
-  color:var(--primary-dark);
-  padding:6px 12px;
-  border-radius:12px;
-  font-size:0.86rem;
-  font-weight:800;
+/* إشعار Toast أنيق */
+.toast-msg {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  z-index: 9999;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  border-right: 4px solid #38bdf8;
+  animation: fadePageIn 0.2s ease;
 }
 
-@media print{header,.topbar-nav,.no-print{display:none!important}}
+@media print{.modern-header,.segmented-nav-wrapper,.no-print{display:none!important}}
 </style>
 </head>
 <body>
 
 <div id="appContainer">
-<header>
-  <div class="banner-ac-graphics" aria-hidden="true">
-    <svg class="ac-motif ac-motif-split-left" viewBox="0 0 150 92" xmlns="http://www.w3.org/2000/svg">
-      <rect x="8" y="6" width="134" height="38" rx="9" fill="#ffffff" stroke="#0369a1" stroke-width="2.8"/>
-      <rect x="18" y="14" width="76" height="8" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-      <line x1="18" y1="35" x2="132" y2="35" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="122" cy="19" r="3.5" fill="#0ea5e9"/>
-      <path d="M28 50 Q23 63 29 76" fill="none" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M55 50 Q50 66 56 82" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M82 50 Q77 63 83 76" fill="none" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M109 50 Q104 66 110 82" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>
+<!-- الهيدر العلوي المطور بشعار TECHNICAL_24 -->
+<header class="modern-header">
+  <div class="header-inner">
+    <!-- الصف العلوي: المشرف + الساعة + اللغة -->
+    <div class="header-meta-bar">
+      <div class="supervisor-pill">
+        <span class="verified-dot"><i class="fa-solid fa-check"></i></span>
+        <span><span id="txtLoginLabel">دخول :</span> ESLAM MARZOUK</span>
+        <span class="supervisor-role-tag" id="txtSupervisorRole">مشرف القسم</span>
+      </div>
 
-    <svg class="ac-motif ac-motif-duct-top" viewBox="0 0 150 48" xmlns="http://www.w3.org/2000/svg">
-      <rect x="6" y="10" width="138" height="22" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>
-      <line x1="36" y1="10" x2="36" y2="32" stroke="#0284c7" stroke-width="2"/>
-      <line x1="75" y1="10" x2="75" y2="32" stroke="#0284c7" stroke-width="2"/>
-      <line x1="114" y1="10" x2="114" y2="32" stroke="#0284c7" stroke-width="2"/>
-      <path d="M22 36 L18 45 M75 36 L75 45 M128 36 L132 45" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-    </svg>
-
-    <svg class="ac-motif ac-motif-outdoor-bottom" viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg">
-      <rect x="6" y="6" width="88" height="54" rx="7" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>
-      <circle cx="38" cy="33" r="18" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5"/>
-      <path d="M38 18 L43 30 L33 30 Z M38 48 L43 36 L33 36 Z M23 33 L35 28 L35 38 Z M53 33 L41 28 L41 38 Z" fill="#0284c7"/>
-      <circle cx="38" cy="33" r="4.5" fill="#0369a1"/>
-      <line x1="63" y1="17" x2="85" y2="17" stroke="#0369a1" stroke-width="2.2"/>
-      <line x1="63" y1="26" x2="85" y2="26" stroke="#0369a1" stroke-width="2.2"/>
-      <line x1="63" y1="35" x2="85" y2="35" stroke="#0369a1" stroke-width="2.2"/>
-      <line x1="63" y1="44" x2="85" y2="44" stroke="#0369a1" stroke-width="2.2"/>
-    </svg>
-
-    <svg class="ac-motif ac-motif-central-right" viewBox="0 0 112 64" xmlns="http://www.w3.org/2000/svg">
-      <rect x="8" y="14" width="96" height="42" rx="6" fill="#ffffff" stroke="#0369a1" stroke-width="2.4"/>
-      <rect x="24" y="4" width="64" height="10" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
-      <circle cx="34" cy="35" r="11" fill="none" stroke="#0284c7" stroke-width="2.2"/>
-      <circle cx="78" cy="35" r="11" fill="none" stroke="#0284c7" stroke-width="2.2"/>
-      <circle cx="34" cy="35" r="3" fill="#0369a1"/>
-      <circle cx="78" cy="35" r="3" fill="#0369a1"/>
-    </svg>
-
-    <svg class="ac-motif ac-motif-flake-right" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-      <line x1="36" y1="6" x2="36" y2="66" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-      <line x1="6" y1="36" x2="66" y2="36" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-      <line x1="15" y1="15" x2="57" y2="57" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
-      <line x1="57" y1="15" x2="15" y2="57" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="36" cy="36" r="7" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
-    </svg>
-  </div>
-
-  <div class="header-top-row">
-    <div class="header-right-cluster">
-      <div class="online-status-badge">
-        <div><span id="txtLoginLabel">دخول :</span> ESLAM MARZOUK <span style="display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; background:#0284c7; color:#fff; border-radius:50%; font-size:10px; margin-right:3px;">✓</span></div>
-        <div id="txtSupervisorRole" style="font-size:0.74rem; color:#ffffff; font-weight:bold;">مشرف القسم</div>
+      <div class="meta-tools-group">
+        <div class="date-clock-pill" id="liveClockDisplay">
+          <i class="fa-regular fa-clock"></i>
+          <span id="clockText">12:00:00</span>
+        </div>
+        <select id="appLangSelect" class="lang-mini-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="ur">اردو</option>
+          <option value="hi">हिन्दी</option>
+          <option value="bn">বাংলা</option>
+          <option value="fr">Français</option>
+        </select>
       </div>
     </div>
-    <div class="header-left-area">
-      <select id="appLangSelect" class="lang-mini-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
-        <option value="ar">العربية</option>
-        <option value="en">English</option>
-        <option value="ur">اردو</option>
-        <option value="hi">हिन्दी</option>
-        <option value="bn">বাংলা</option>
-        <option value="fr">Français</option>
-      </select>
-      <div class="live-clock" id="liveClockDisplay">
-        <i class="fa-regular fa-clock"></i> <span id="clockText">12:00:00</span>
+
+    <!-- الصف الأوسط: الهوية + شعار سيارة TECHNICAL_24 -->
+    <div class="brand-hero-row">
+      <div class="brand-identity-box">
+        <div class="brand-icon-squircle">
+          <i class="fa-solid fa-snowflake"></i>
+        </div>
+        <div class="brand-title-wrap">
+          <h1 id="headerMainTitle">TECHNICAL_24 <span>_قسم المكيف SP3</span></h1>
+          <p>نظام المعاينة الميدانية وإدارة العملاء</p>
+        </div>
+      </div>
+
+      <div class="car-logo-card" aria-label="شعار سيارة TECHNICAL_24">
+        <svg viewBox="0 0 210 78" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="18" width="44" height="6" rx="3" fill="#0284c7"/>
+          <rect x="0" y="31" width="48" height="6" rx="3" fill="#0284c7"/>
+          <rect x="8" y="44" width="40" height="6" rx="3" fill="#0284c7"/>
+          <path d="M54 10 H142 V36 H156 L176 20 L198 40 V56 H184 A18 18 0 0 0 148 56 H92 A18 18 0 0 0 56 56 H42 V48 H54 Z" fill="#0369a1"/>
+          <polygon points="158,25 174,25 188,38 158,38" fill="#ffffff"/>
+          <g transform="translate(82, 13)">
+            <path d="M8 14 L22 4 L26 8 L14 18 L18 22 L30 12 L34 16 L20 26 L12 18 Z" fill="#84cc16"/>
+            <circle cx="8" cy="14" r="5" fill="#84cc16"/>
+            <circle cx="32" cy="14" r="5" fill="#84cc16"/>
+            <path d="M4 22 L14 14 L22 22 L12 30 Z" fill="#ffffff"/>
+          </g>
+          <text x="102" y="48" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="11.5">TECHNICAL_24</text>
+          <circle cx="74" cy="57" r="14" fill="#0369a1"/>
+          <circle cx="74" cy="57" r="6.5" fill="#ffffff"/>
+          <circle cx="166" cy="57" r="14" fill="#0369a1"/>
+          <circle cx="166" cy="57" r="6.5" fill="#ffffff"/>
+        </svg>
       </div>
     </div>
-  </div>
-
-  <div class="header-center-title">
-    <i class="fa-solid fa-snowflake"></i> <span id="headerMainTitle">TECHNICAL_24 _قسم المكيف SP3</span>
-  </div>
-
-  <div class="banner-car-logo" aria-label="شعار سيارة TECHNICAL_24">
-    <svg viewBox="0 0 210 78" xmlns="http://www.w3.org/2000/svg">
-      <rect x="4" y="18" width="44" height="6" rx="3" fill="#0284c7"/>
-      <rect x="0" y="31" width="48" height="6" rx="3" fill="#0284c7"/>
-      <rect x="8" y="44" width="40" height="6" rx="3" fill="#0284c7"/>
-      <path d="M54 10 H142 V36 H156 L176 20 L198 40 V56 H184 A18 18 0 0 0 148 56 H92 A18 18 0 0 0 56 56 H42 V48 H54 Z" fill="#0369a1"/>
-      <polygon points="158,25 174,25 188,38 158,38" fill="#ffffff"/>
-      <g transform="translate(82, 13)">
-        <path d="M8 14 L22 4 L26 8 L14 18 L18 22 L30 12 L34 16 L20 26 L12 18 Z" fill="#84cc16"/>
-        <circle cx="8" cy="14" r="5" fill="#84cc16"/>
-        <circle cx="32" cy="14" r="5" fill="#84cc16"/>
-        <path d="M4 22 L14 14 L22 22 L12 30 Z" fill="#ffffff"/>
-      </g>
-      <text x="102" y="48" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="11.5">TECHNICAL_24</text>
-      <circle cx="74" cy="57" r="14" fill="#0369a1"/>
-      <circle cx="74" cy="57" r="6.5" fill="#ffffff"/>
-      <circle cx="166" cy="57" r="14" fill="#0369a1"/>
-      <circle cx="166" cy="57" r="6.5" fill="#ffffff"/>
-    </svg>
   </div>
 </header>
 
-<!-- شريط التنقل بين الصفحات -->
-<div class="topbar-nav no-print">
-  <div class="nav-tabs-group">
-    <button type="button" class="nav-tab-btn active" id="tabBtnInspection" onclick="switchMainTab('inspection')">
-      <i class="fa-solid fa-clipboard-check"></i>
-      <span>صفحة المعاينة</span>
+<!-- شريط التنقل المدمج العصري -->
+<div class="segmented-nav-wrapper no-print">
+  <div class="segmented-nav">
+    <button type="button" class="seg-btn active" id="tabBtnInspection" onclick="switchMainTab('inspection')">
+      <span>📷</span>
+      <span>نظام المعاينة</span>
     </button>
-    <button type="button" class="nav-tab-btn" id="tabBtnClient" onclick="switchMainTab('client')">
-      <i class="fa-solid fa-user-plus"></i>
-      <span>تسجيل عميل جديد</span>
+    <button type="button" class="seg-btn" id="tabBtnClient" onclick="switchMainTab('client')">
+      <span>😎</span>
+      <span>تسجيل عميل</span>
+      <span class="count-pill-amber" id="clientsCountBadge">0</span>
     </button>
   </div>
-  <span class="badge run">SP3</span>
 </div>
 
 <!-- ==================== صفحة المعاينة ==================== -->
 <section id="p8" class="page active">
-  <div class="banner">
-    <span><i class="fa-solid fa-clipboard-list"></i> صفحة المعاينة</span>
-    <span class="status-summary-pill" id="inspStatusHeaderBadge">الحالة: تم الاتفاق ✅️</span>
-  </div>
-
   <div class="grid">
+    <!-- العمود الأيمن: نموذج التسجيل + الحالة -->
     <div class="card no-print">
-      <h3><i class="fa-solid fa-pen-to-square"></i> تسجيل معاينة جديدة</h3>
+      <div class="card-header-flex">
+        <h3><i class="fa-solid fa-pen-to-square"></i> تسجيل معاينة جديدة</h3>
+        <span class="badge run" id="inspSelectedTypeBadge">منزل</span>
+      </div>
+
       <form id="inspForm" onsubmit="handleInspSubmit(event)">
         <input type="hidden" id="editInspItemIndex" value="-1">
 
-        <label>رقم الطلب INQ</label>
-        <div class="inq-row">
-          <span class="inq-prefix">INQ</span>
-          <input type="tel" inputmode="numeric" id="inspInq" placeholder="أدخل رقم INQ" style="direction: ltr; text-align: right; flex: 1;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        <!-- خانة INQ المميزة (أرقام فقط وفارغة افتراضياً) -->
+        <div class="inq-box-highlight">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label style="margin:0;color:#1e3a8a;">رقم الطلب INQ</label>
+            <span class="badge run" style="font-size:0.7rem;">أرقام فقط</span>
+          </div>
+          <div class="inq-row">
+            <span class="inq-prefix">INQ:</span>
+            <input type="tel" inputmode="numeric" id="inspInq" placeholder="أدخل رقم INQ..." style="direction:ltr; text-align:right; flex:1; background:#fff;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
         </div>
 
         <div class="grid-2-col">
@@ -587,16 +766,17 @@ tbody tr:hover{background:#f8fafc;}
             </select>
           </div>
           <div>
-            <label>الحالة</label>
+            <label>جميع الحالات</label>
             <select id="inspStatusSelect" onchange="onInspStatusChange()">
               <option value="تم الاتفاق ✅️">تم الاتفاق ✅️</option>
-              <option value="جاري التنفيذ 🔃">جاري التنفيذ 🔃</option>
+              <option value="مكتمل ✅️">مكتمل ✅️</option>
               <option value="معلق">معلق</option>
+              <option value="جاري التنفيذ 🔃">جاري التنفيذ 🔃</option>
+              <option value="منفذ">منفذ</option>
               <option value="تم حصر الاعداد ✅️">تم حصر الاعداد ✅️</option>
               <option value="لم يتم الاتفاق ❌️">لم يتم الاتفاق ❌️</option>
               <option value="العميل لايرغب ❌️">العميل لايرغب ❌️</option>
               <option value="تم الاتفاق بالموعد المحدد ✔️">تم الاتفاق بالموعد المحدد ✔️</option>
-              <option value="منفذ">منفذ</option>
             </select>
           </div>
         </div>
@@ -637,19 +817,45 @@ tbody tr:hover{background:#f8fafc;}
         <div class="grid-2-col">
           <div>
             <label id="inspDuctLabel">عدد الدكت</label>
-            <input type="number" inputmode="numeric" id="inspDuct" min="0" step="1" placeholder="" oninput="if(this.value < 0) this.value = 0;">
-          </div>
-          <div>
-            <label id="inspSplitLabel">عدد الاسبليت</label>
-            <input type="number" inputmode="numeric" id="inspSplit" min="0" step="1" placeholder="" oninput="if(this.value < 0) this.value = 0;">
-          </div>
-          <div>
-            <label id="inspOutdoorLabel">عدد غسيل ماكينة خارجية</label>
-            <input type="number" inputmode="numeric" id="inspOutdoor" min="0" step="1" placeholder="" oninput="if(this.value < 0) this.value = 0;">
+            <input type="number" inputmode="numeric" id="inspDuct" min="0" step="1" placeholder="0" oninput="if(this.value < 0) this.value = 0;">
           </div>
           <div>
             <label id="inspVentLabel">فتحة تهوية</label>
-            <input type="number" inputmode="numeric" id="inspVent" min="0" step="1" placeholder="" oninput="if(this.value < 0) this.value = 0;">
+            <input type="number" inputmode="numeric" id="inspVent" min="0" step="1" placeholder="0" oninput="if(this.value < 0) this.value = 0;">
+          </div>
+          <div>
+            <label id="inspSplitLabel">عدد الاسبليت</label>
+            <input type="number" inputmode="numeric" id="inspSplit" min="0" step="1" placeholder="0" oninput="if(this.value < 0) this.value = 0;">
+          </div>
+          <div>
+            <label id="inspOutdoorLabel">عدد غسيل ماكينة خارجية</label>
+            <input type="number" inputmode="numeric" id="inspOutdoor" min="0" step="1" placeholder="0" oninput="if(this.value < 0) this.value = 0;">
+          </div>
+        </div>
+
+        <!-- بطاقة الاختيار السريع للحالة (مكتمل / معلق / جاري التنفيذ / منفذ) -->
+        <div class="status-quick-card">
+          <div class="status-quick-header">
+            <span class="title">حالة المعاينة <small style="color:#64748b;font-weight:600;">(اختيار سريع)</small></span>
+            <span class="status-pill-current" id="inspStatusHeaderBadge">تم الاتفاق ✅️</span>
+          </div>
+          <div class="status-pills-grid">
+            <button type="button" class="status-chip-btn" data-quick-status="مكتمل ✅️" onclick="quickSetInspStatus('مكتمل ✅️')">
+              <span class="dot-indicator dot-green"></span>
+              <span>مكتمل</span>
+            </button>
+            <button type="button" class="status-chip-btn" data-quick-status="معلق" onclick="quickSetInspStatus('معلق')">
+              <span class="dot-indicator dot-amber"></span>
+              <span>معلق</span>
+            </button>
+            <button type="button" class="status-chip-btn" data-quick-status="جاري التنفيذ 🔃" onclick="quickSetInspStatus('جاري التنفيذ 🔃')">
+              <span class="dot-indicator dot-blue"></span>
+              <span>جاري التنفيذ</span>
+            </button>
+            <button type="button" class="status-chip-btn" data-quick-status="منفذ" onclick="quickSetInspStatus('منفذ')">
+              <span class="dot-indicator dot-purple"></span>
+              <span>منفذ</span>
+            </button>
           </div>
         </div>
 
@@ -658,66 +864,82 @@ tbody tr:hover{background:#f8fafc;}
       </form>
     </div>
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; border-bottom:2px solid var(--primary-light); padding-bottom:8px; flex-wrap:wrap;">
-        <h3 style="margin:0; border:none; padding:0;"><i class="fa-solid fa-table"></i> بنود المعاينة والتوتل الإجمالي</h3>
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <span id="inspSelectedTypeBadge" class="badge run">منزل</span>
+    <!-- العمود الأيسر: البطاقة الكحلية للتجميع التلقائي + جدول البنود + الإجراءات -->
+    <div>
+      <!-- البطاقة الكحلية الداكنة للتجميع التلقائي للأعداد -->
+      <div class="navy-summary-hero">
+        <div class="navy-hero-top">
+          <div class="navy-hero-text">
+            <span>التجميع التلقائي للأعداد</span>
+            <h2>إجمالي الوحدات والبنود</h2>
+          </div>
+          <div class="navy-counter-box">
+            <b id="inspGrandTotal">0</b>
+            <small>وحدة / بند</small>
+          </div>
+        </div>
+        <div class="navy-sub-grid">
+          <div class="navy-sub-item">
+            <span id="inspTotDuctLabel">الدكت</span>
+            <b id="inspTotalDuct">0</b>
+          </div>
+          <div class="navy-sub-item">
+            <span id="inspTotVentLabel">فتحة تهوية</span>
+            <b id="inspTotalVent">0</b>
+          </div>
+          <div class="navy-sub-item">
+            <span id="inspTotSplitLabel">اسبليت</span>
+            <b id="inspTotalSplit">0</b>
+          </div>
+          <div class="navy-sub-item">
+            <span id="inspTotOutdoorLabel">غسيل خارجية</span>
+            <b id="inspTotalOutdoor">0</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-flex">
+          <h3><i class="fa-solid fa-table-list"></i> بنود المعاينة المسجلة</h3>
           <span id="inspSelectedStatusBadge" class="badge run">تم الاتفاق ✅️</span>
         </div>
-      </div>
 
-      <div class="table-container-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>الدور / الغرفة</th>
-              <th id="inspThNote">ملاحظة</th>
-              <th id="inspThDuct">عدد الدكت</th>
-              <th id="inspThSplit">عدد الاسبليت</th>
-              <th id="inspThOutdoor">عدد غسيل ماكينة خارجية</th>
-              <th id="inspThVent">فتحة تهوية</th>
-              <th class="no-print">إجراءات</th>
-            </tr>
-          </thead>
-          <tbody id="inspBody"></tbody>
-        </table>
-      </div>
+        <div class="table-container-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الدور / الغرفة</th>
+                <th id="inspThNote">ملاحظة</th>
+                <th id="inspThDuct">الدكت</th>
+                <th id="inspThVent">تهوية</th>
+                <th id="inspThSplit">اسبليت</th>
+                <th id="inspThOutdoor">خارجية</th>
+                <th class="no-print">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="inspBody"></tbody>
+          </table>
+        </div>
 
-      <div class="insp-totals-box">
-        <div>
-          <span id="inspTotDuctLabel">إجمالي عدد الدكت</span>
-          <b id="inspTotalDuct">0</b>
-        </div>
-        <div>
-          <span id="inspTotSplitLabel">إجمالي عدد الاسبليت</span>
-          <b id="inspTotalSplit">0</b>
-        </div>
-        <div>
-          <span id="inspTotOutdoorLabel">إجمالي غسيل ماكينة خارجية</span>
-          <b id="inspTotalOutdoor">0</b>
-        </div>
-        <div>
-          <span id="inspTotVentLabel">إجمالي فتحة تهوية</span>
-          <b id="inspTotalVent">0</b>
-        </div>
-        <div>
-          <span id="inspGrandTotalLabel">التوتل الإجمالي للأعداد</span>
-          <b id="inspGrandTotal">0</b>
-        </div>
-      </div>
+        <!-- زر التحويل المباشر للصفحة الثانية (عميل جديد في مرحلة الانتظار) -->
+        <button class="btn btn-transfer no-print" type="button" onclick="transferInspectionToClient()">
+          <i class="fa-solid fa-user-check"></i>
+          <span>تحويل إلى عميل جديد (مرحلة الانتظار)</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
 
-      <div class="insp-actions-bar no-print">
-        <button class="btn" type="button" style="background: var(--green);" onclick="printInspectionSheet()">
-          <i class="fa-solid fa-print"></i> طباعة الورقة
-        </button>
-        <button class="btn" type="button" style="background: #25D366;" onclick="sendInspectionToWhatsApp()">
-          <i class="fa-brands fa-whatsapp"></i> إرسال واتساب
-        </button>
-        <button class="btn" type="button" style="background: #dc2626;" onclick="clearAllInspectionItems()">
-          <i class="fa-solid fa-trash"></i> مسح الكل
-        </button>
+        <div class="insp-actions-bar no-print">
+          <button class="btn" type="button" style="background: #0f172a;" onclick="printInspectionSheet()">
+            <i class="fa-solid fa-print"></i> طباعة المعاينة
+          </button>
+          <button class="btn" type="button" style="background: #22c55e;" onclick="sendInspectionToWhatsApp()">
+            <i class="fa-brands fa-whatsapp"></i> إرسال واتساب
+          </button>
+          <button class="btn" type="button" style="background: #ef4444;" onclick="clearAllInspectionItems()">
+            <i class="fa-solid fa-trash"></i> مسح الكل
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -725,31 +947,32 @@ tbody tr:hover{background:#f8fafc;}
 
 <!-- ==================== صفحة تسجيل عميل جديد ==================== -->
 <section id="pClient" class="page">
-  <div class="banner">
-    <span><i class="fa-solid fa-user-plus"></i> تسجيل عميل جديد</span>
-    <span class="status-summary-pill" id="clientLiveTimeBadge">الساعة الآن: --:--</span>
-  </div>
-
   <div class="grid">
     <div class="card no-print">
-      <h3 id="clientFormHeading"><i class="fa-solid fa-file-invoice-dollar"></i> بيانات العميل والخدمة</h3>
+      <div class="card-header-flex">
+        <h3 id="clientFormHeading"><i class="fa-solid fa-file-invoice-dollar"></i> بيانات العميل والخدمة</h3>
+        <span class="badge run" id="clientLiveTimeBadge">الساعة الآن: --:--</span>
+      </div>
+
       <form id="clientForm" onsubmit="handleClientSubmit(event)">
         <input type="hidden" id="editClientIndex" value="-1">
         <input type="hidden" id="clientRecordedTime" value="">
 
-        <label>INQ</label>
-        <div class="inq-row">
-          <span class="inq-prefix">INQ</span>
-          <input type="tel" inputmode="numeric" id="clientInq" placeholder="" style="direction:ltr; text-align:right; flex:1;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        <div class="inq-box-highlight">
+          <label style="margin:0;color:#1e3a8a;">رقم الطلب INQ</label>
+          <div class="inq-row">
+            <span class="inq-prefix">INQ:</span>
+            <input type="tel" inputmode="numeric" id="clientInq" placeholder="أدخل رقم INQ" style="direction:ltr; text-align:right; flex:1; background:#fff;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
         </div>
 
         <label>اسم العميل</label>
-        <input type="text" id="clientName" placeholder="" required>
+        <input type="text" id="clientName" placeholder="اسم العميل" required>
 
         <label>رقم الجوال</label>
-        <input type="tel" inputmode="numeric" id="clientPhone" placeholder="" style="direction:ltr; text-align:right;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        <input type="tel" inputmode="numeric" id="clientPhone" placeholder="05xxxxxxxx" style="direction:ltr; text-align:right;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 
-        <label style="margin-top:14px; color:var(--primary-dark); font-size:0.95rem;">تفاصيل الخدمة</label>
+        <label style="margin-top:14px; color:#1e3a8a; font-size:0.95rem;">تفاصيل الخدمة والأعداد</label>
 
         <!-- 1. عدد الدكت والسعر -->
         <div class="service-item-box">
@@ -760,11 +983,11 @@ tbody tr:hover{background:#f8fafc;}
           <div class="service-pair-grid">
             <div>
               <label>عدد الدكت</label>
-              <input type="number" inputmode="decimal" id="srvDuctCount" min="0" step="any" placeholder="" oninput="calcClientTotal()">
+              <input type="number" inputmode="decimal" id="srvDuctCount" min="0" step="any" placeholder="0" oninput="calcClientTotal()">
             </div>
             <div>
               <label>السعر</label>
-              <input type="number" inputmode="decimal" id="srvDuctPrice" min="0" step="any" placeholder="" oninput="calcClientTotal()">
+              <input type="number" inputmode="decimal" id="srvDuctPrice" min="0" step="any" placeholder="0.00" oninput="calcClientTotal()">
             </div>
           </div>
         </div>
@@ -778,11 +1001,11 @@ tbody tr:hover{background:#f8fafc;}
           <div class="service-pair-grid">
             <div>
               <label>عدد فتحات تهوية</label>
-              <input type="number" inputmode="decimal" id="srvVentCount" min="0" step="any" placeholder="" oninput="calcClientTotal()">
+              <input type="number" inputmode="decimal" id="srvVentCount" min="0" step="any" placeholder="0" oninput="calcClientTotal()">
             </div>
             <div>
               <label>السعر</label>
-              <input type="number" inputmode="decimal" id="srvVentPrice" min="0" step="any" placeholder="" oninput="calcClientTotal()">
+              <input type="number" inputmode="decimal" id="srvVentPrice" min="0" step="any" placeholder="0.00" oninput="calcClientTotal()">
             </div>
           </div>
         </div>
@@ -796,11 +1019,11 @@ tbody tr:hover{background:#f8fafc;}
           <div class="service-pair-grid">
             <div>
               <label>عدد اسبليت</label>
-              <input type="number" inputmode="decimal" id="srvSplitCount" min="0" step="any" placeholder="" oninput="calcClientTotal()">
+              <input type="number" inputmode="decimal" id="srvSplitCount" min="0" step="any" placeholder="0" oninput="calcClientTotal()">
             </div>
             <div>
               <label>السعر</label>
-              <input type="number" inputmode="decimal" id="srvSplitPrice" min="0" step="any" placeholder="" oninput="calcClientTotal()">
+              <input type="number" inputmode="decimal" id="srvSplitPrice" min="0" step="any" placeholder="0.00" oninput="calcClientTotal()">
             </div>
           </div>
         </div>
@@ -814,11 +1037,11 @@ tbody tr:hover{background:#f8fafc;}
           <div class="service-pair-grid">
             <div>
               <label>عدد غسيل ماكينة</label>
-              <input type="number" inputmode="decimal" id="srvMachineCount" min="0" step="any" placeholder="" oninput="calcClientTotal()">
+              <input type="number" inputmode="decimal" id="srvMachineCount" min="0" step="any" placeholder="0" oninput="calcClientTotal()">
             </div>
             <div>
               <label>السعر</label>
-              <input type="number" inputmode="decimal" id="srvMachinePrice" min="0" step="any" placeholder="" oninput="calcClientTotal()">
+              <input type="number" inputmode="decimal" id="srvMachinePrice" min="0" step="any" placeholder="0.00" oninput="calcClientTotal()">
             </div>
           </div>
         </div>
@@ -833,6 +1056,7 @@ tbody tr:hover{background:#f8fafc;}
           <div>
             <label>حالة الخدمة</label>
             <select id="clientServiceStatus">
+              <option value="في مرحلة الانتظار ⏳">في مرحلة الانتظار ⏳</option>
               <option value="مكتمل ✅️">مكتمل ✅️</option>
               <option value="قيد التنفيذ 🔃">قيد التنفيذ 🔃</option>
               <option value="معلق ❌️">معلق ❌️</option>
@@ -857,7 +1081,10 @@ tbody tr:hover{background:#f8fafc;}
     </div>
 
     <div class="card">
-      <h3><i class="fa-solid fa-users"></i> العملاء المسجلون</h3>
+      <div class="card-header-flex">
+        <h3><i class="fa-solid fa-users"></i> العملاء المسجلون</h3>
+        <span class="badge wait-badge" id="pendingClientsSummary">انتظار: 0</span>
+      </div>
       <div class="table-container-scroll">
         <table>
           <thead>
@@ -881,6 +1108,16 @@ tbody tr:hover{background:#f8fafc;}
 
 <script>
 const $ = id => document.getElementById(id);
+
+function showAppToast(msg) {
+  const existing = document.querySelector('.toast-msg');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.className = 'toast-msg';
+  div.innerText = msg;
+  document.body.appendChild(div);
+  setTimeout(() => { if (div.parentNode) div.remove(); }, 3000);
+}
 
 function getCurrentLang() {
   return localStorage.getItem('TECHNICAL_24_insp_lang') || 'ar';
@@ -992,7 +1229,7 @@ function switchMainTab(tabName) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ==================== حالة المعاينة (محفوظة بالكامل دون مساس بالبيانات السابقة) ==================== */
+/* ==================== حالة المعاينة (نفس هيكل ومفاتيح localStorage) ==================== */
 let inspectionState = JSON.parse(localStorage.getItem('tc24_sp3_inspection_p8')) || {
   inq: '',
   siteType: 'منزل',
@@ -1013,6 +1250,13 @@ function saveInspectionState() {
   localStorage.setItem('tc24_sp3_inspection_p8', JSON.stringify(inspectionState));
 }
 
+function quickSetInspStatus(statusVal) {
+  if ($('inspStatusSelect')) {
+    $('inspStatusSelect').value = statusVal;
+  }
+  onInspStatusChange();
+}
+
 function onInspStatusChange() {
   const st = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
   inspectionState.status = st;
@@ -1023,8 +1267,12 @@ function onInspStatusChange() {
 function syncInspStatusBadges() {
   const st = inspectionState.status || 'تم الاتفاق ✅️';
   if ($('inspStatusSelect')) $('inspStatusSelect').value = st;
-  if ($('inspStatusHeaderBadge')) $('inspStatusHeaderBadge').innerText = `الحالة: ${st}`;
+  if ($('inspStatusHeaderBadge')) $('inspStatusHeaderBadge').innerText = st;
   if ($('inspSelectedStatusBadge')) $('inspSelectedStatusBadge').innerText = st;
+
+  document.querySelectorAll('.status-chip-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.getAttribute('data-quick-status') === st);
+  });
 }
 
 const defaultInspRoomOptions = [
@@ -1082,14 +1330,14 @@ function switchInspFields(preferredRoomValue) {
     if ($('inspOutdoorLabel')) $('inspOutdoorLabel').innerText = 'عدد غسيل ماكينة خارجية';
     if ($('inspVentLabel')) $('inspVentLabel').innerText = 'فتحة تهوية';
     if ($('inspThNote')) $('inspThNote').innerText = 'وصف';
-    if ($('inspThDuct')) $('inspThDuct').innerText = 'عدد مجري الدكت';
-    if ($('inspThSplit')) $('inspThSplit').innerText = 'غسيل الاسبليت';
-    if ($('inspThOutdoor')) $('inspThOutdoor').innerText = 'عدد غسيل ماكينة خارجية';
-    if ($('inspThVent')) $('inspThVent').innerText = 'فتحة تهوية';
-    if ($('inspTotDuctLabel')) $('inspTotDuctLabel').innerText = 'إجمالي عدد مجري الدكت';
-    if ($('inspTotSplitLabel')) $('inspTotSplitLabel').innerText = 'إجمالي غسيل الاسبليت';
-    if ($('inspTotOutdoorLabel')) $('inspTotOutdoorLabel').innerText = 'إجمالي غسيل ماكينة خارجية';
-    if ($('inspTotVentLabel')) $('inspTotVentLabel').innerText = 'إجمالي فتحة تهوية';
+    if ($('inspThDuct')) $('inspThDuct').innerText = 'مجري الدكت';
+    if ($('inspThSplit')) $('inspThSplit').innerText = 'غسيل اسبليت';
+    if ($('inspThOutdoor')) $('inspThOutdoor').innerText = 'خارجية';
+    if ($('inspThVent')) $('inspThVent').innerText = 'تهوية';
+    if ($('inspTotDuctLabel')) $('inspTotDuctLabel').innerText = 'مجري الدكت';
+    if ($('inspTotSplitLabel')) $('inspTotSplitLabel').innerText = 'غسيل اسبليت';
+    if ($('inspTotOutdoorLabel')) $('inspTotOutdoorLabel').innerText = 'غسيل خارجية';
+    if ($('inspTotVentLabel')) $('inspTotVentLabel').innerText = 'فتحة تهوية';
   } else {
     if ($('inspNoteLabel')) $('inspNoteLabel').innerText = 'ملاحظة';
     if ($('inspDuctLabel')) $('inspDuctLabel').innerText = 'عدد الدكت';
@@ -1097,14 +1345,14 @@ function switchInspFields(preferredRoomValue) {
     if ($('inspOutdoorLabel')) $('inspOutdoorLabel').innerText = 'عدد غسيل ماكينة خارجية';
     if ($('inspVentLabel')) $('inspVentLabel').innerText = 'فتحة تهوية';
     if ($('inspThNote')) $('inspThNote').innerText = 'ملاحظة';
-    if ($('inspThDuct')) $('inspThDuct').innerText = 'عدد الدكت';
-    if ($('inspThSplit')) $('inspThSplit').innerText = 'عدد الاسبليت';
-    if ($('inspThOutdoor')) $('inspThOutdoor').innerText = 'عدد غسيل ماكينة خارجية';
-    if ($('inspThVent')) $('inspThVent').innerText = 'فتحة تهوية';
-    if ($('inspTotDuctLabel')) $('inspTotDuctLabel').innerText = 'إجمالي عدد الدكت';
-    if ($('inspTotSplitLabel')) $('inspTotSplitLabel').innerText = 'إجمالي عدد الاسبليت';
-    if ($('inspTotOutdoorLabel')) $('inspTotOutdoorLabel').innerText = 'إجمالي غسيل ماكينة خارجية';
-    if ($('inspTotVentLabel')) $('inspTotVentLabel').innerText = 'إجمالي فتحة تهوية';
+    if ($('inspThDuct')) $('inspThDuct').innerText = 'الدكت';
+    if ($('inspThSplit')) $('inspThSplit').innerText = 'اسبليت';
+    if ($('inspThOutdoor')) $('inspThOutdoor').innerText = 'خارجية';
+    if ($('inspThVent')) $('inspThVent').innerText = 'تهوية';
+    if ($('inspTotDuctLabel')) $('inspTotDuctLabel').innerText = 'الدكت';
+    if ($('inspTotSplitLabel')) $('inspTotSplitLabel').innerText = 'اسبليت';
+    if ($('inspTotOutdoorLabel')) $('inspTotOutdoorLabel').innerText = 'غسيل خارجية';
+    if ($('inspTotVentLabel')) $('inspTotVentLabel').innerText = 'فتحة تهوية';
   }
 }
 
@@ -1159,8 +1407,10 @@ function handleInspSubmit(e) {
   let idx = parseInt($('editInspItemIndex').value, 10);
   if (idx > -1 && inspectionState.items[idx]) {
     inspectionState.items[idx] = itemObj;
+    showAppToast('تم تحديث البند بنجاح ✅');
   } else {
     inspectionState.items.push(itemObj);
+    showAppToast('تمت إضافة البند للمعاينة ✅');
   }
 
   saveInspectionState();
@@ -1195,26 +1445,24 @@ function editInspectionItem(idx) {
 }
 
 function deleteInspectionItem(idx) {
-  if (confirm('هل أنت متأكد من حذف هذا البند من المعاينة؟')) {
-    inspectionState.items.splice(idx, 1);
-    let editIdx = parseInt($('editInspItemIndex').value, 10);
-    if (editIdx === idx) resetInspForm();
-    saveInspectionState();
-    renderInspection();
-  }
+  inspectionState.items.splice(idx, 1);
+  let editIdx = parseInt($('editInspItemIndex').value, 10);
+  if (editIdx === idx) resetInspForm();
+  saveInspectionState();
+  renderInspection();
+  showAppToast('تم حذف البند');
 }
 
 function clearAllInspectionItems() {
   if (!inspectionState.items.length && !(inspectionState.inq && inspectionState.inq.trim())) return;
-  if (confirm('هل أنت متأكد من مسح جميع بنود المعاينة ورقم INQ؟')) {
-    let currentType = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
-    let currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
-    inspectionState = { inq: '', siteType: currentType, status: currentStatus, items: [] };
-    if ($('inspInq')) $('inspInq').value = '';
-    resetInspForm();
-    saveInspectionState();
-    renderInspection();
-  }
+  let currentType = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
+  let currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
+  inspectionState = { inq: '', siteType: currentType, status: currentStatus, items: [] };
+  if ($('inspInq')) $('inspInq').value = '';
+  resetInspForm();
+  saveInspectionState();
+  renderInspection();
+  showAppToast('تم تفريغ جميع بيانات المعاينة');
 }
 
 function calcInspectionTotals() {
@@ -1250,9 +1498,9 @@ function renderInspection() {
       <td>${locText}</td>
       <td>${it.note ? it.note : '-'}</td>
       <td><b>${d}</b></td>
+      <td><b>${vent}</b></td>
       <td><b>${sp}</b></td>
       <td><b>${out}</b></td>
-      <td><b>${vent}</b></td>
       <td class="no-print">
         <div style="display:flex; gap:4px; flex-wrap:nowrap;">
           <button class="act edit" onclick="editInspectionItem(${idx})">تعديل</button>
@@ -1263,7 +1511,7 @@ function renderInspection() {
   });
 
   if ($('inspBody')) {
-    $('inspBody').innerHTML = html || `<tr><td colspan="8" style="text-align:center">لا توجد بيانات بعد</td></tr>`;
+    $('inspBody').innerHTML = html || `<tr><td colspan="8" style="text-align:center;color:#64748b;">لا توجد بنود مضافة بعد</td></tr>`;
   }
 
   let tots = calcInspectionTotals();
@@ -1280,6 +1528,44 @@ if ($('inspInq')) {
     inspectionState.inq = this.value.trim();
     saveInspectionState();
   });
+}
+
+/* ==================== التحويل المباشر من المعاينة إلى عميل جديد في مرحلة الانتظار ==================== */
+function transferInspectionToClient() {
+  const tots = calcInspectionTotals();
+  const inqVal = (inspectionState.inq || '').trim();
+
+  if (!inqVal && tots.grandTotal === 0) {
+    showAppToast('⚠️ أدخل رقم INQ أو أضف بنداً واحداً على الأقل قبل التحويل');
+    return;
+  }
+
+  // إضافة مباشرة إلى قائمة العملاء بحالة "في مرحلة الانتظار ⏳" مع تعبئة نموذج العميل أيضاً
+  const newClientRecord = {
+    inq: inqVal,
+    name: inqVal ? `عميل INQ #${inqVal}` : 'عميل معاينة جديد',
+    phone: '',
+    ductCount: tots.tDuct,
+    ductPrice: 0,
+    ventCount: tots.tVent,
+    ventPrice: 0,
+    splitCount: tots.tSplit,
+    splitPrice: 0,
+    machineCount: tots.tOutdoor,
+    machinePrice: 0,
+    total: 0,
+    status: 'في مرحلة الانتظار ⏳',
+    payment: 'كاش',
+    date: formatTodayDateInput(),
+    time: formatNowShortTime()
+  };
+
+  clientsList.unshift(newClientRecord);
+  saveClientsList();
+
+  // فتح التعديل على هذا العميل في الصفحة الثانية لتكملة اسمه أو أسعاره عند الحاجة
+  editClientRecord(0);
+  showAppToast('✅ تم تحويل المعاينة إلى عميل جديد (في مرحلة الانتظار)');
 }
 
 function buildInspectionSummaryText() {
@@ -1338,7 +1624,7 @@ function buildInspectionSummaryText() {
 
 function sendInspectionToWhatsApp() {
   if (!inspectionState.items.length) {
-    alert('الرجاء إضافة بند واحد على الأقل قبل الإرسال للواتساب');
+    showAppToast('⚠️ الرجاء إضافة بند واحد على الأقل قبل الإرسال للواتساب');
     return;
   }
   let msg = buildInspectionSummaryText();
@@ -1347,7 +1633,7 @@ function sendInspectionToWhatsApp() {
 
 function printInspectionSheet() {
   if (!inspectionState.items.length) {
-    alert('الرجاء إضافة بند واحد على الأقل قبل الطباعة');
+    showAppToast('⚠️ الرجاء إضافة بند واحد على الأقل قبل الطباعة');
     return;
   }
   let tots = calcInspectionTotals();
@@ -1384,14 +1670,14 @@ function printInspectionSheet() {
   w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة عميل - ${inqDisplay}</title></head>
     <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
       <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
-        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">معاينة عميل</p>
+        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">TECHNICAL_24 | معاينة عميل (${currentType})</p>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:14px;">
           <div>
             <div>التاريخ: ${new Date().toLocaleDateString('ar-SA')}</div>
             <div style="margin-top:8px;">الوقت: ${timeNowStr}</div>
             <div style="margin-top:8px;">الحالة: ${currentStatus}</div>
           </div>
-          <div style="text-align:left;">${inqDisplay}</div>
+          <div style="text-align:left;font-size:1.05rem;">${inqDisplay}</div>
         </div>
         <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
           <thead>
@@ -1422,7 +1708,7 @@ function printInspectionSheet() {
   setTimeout(function(){ w.print(); w.close(); }, 400);
 }
 
-/* ==================== صفحة تسجيل عميل جديد ==================== */
+/* ==================== صفحة تسجيل عميل جديد (نفس هيكل ومفتاح localStorage) ==================== */
 let clientsList = JSON.parse(localStorage.getItem('tc24_sp3_clients_list')) || [];
 if (!Array.isArray(clientsList)) clientsList = [];
 
@@ -1469,7 +1755,7 @@ function resetClientForm() {
    'srvMachineCount', 'srvMachinePrice'].forEach(id => {
     if ($(id)) $(id).value = '';
   });
-  if ($('clientServiceStatus')) $('clientServiceStatus').value = 'مكتمل ✅️';
+  if ($('clientServiceStatus')) $('clientServiceStatus').value = 'في مرحلة الانتظار ⏳';
   if ($('clientPaymentMethod')) $('clientPaymentMethod').value = 'كاش';
   if ($('clientServiceDate')) $('clientServiceDate').value = formatTodayDateInput();
   calcClientTotal();
@@ -1495,7 +1781,7 @@ function handleClientSubmit(e) {
     machineCount: calc.mCnt,
     machinePrice: calc.mPrc,
     total: calc.grand,
-    status: $('clientServiceStatus').value || 'مكتمل ✅️',
+    status: $('clientServiceStatus').value || 'في مرحلة الانتظار ⏳',
     payment: $('clientPaymentMethod').value || 'كاش',
     date: $('clientServiceDate').value || formatTodayDateInput(),
     time: recordedTime
@@ -1503,13 +1789,24 @@ function handleClientSubmit(e) {
 
   if (existingIdx > -1 && clientsList[existingIdx]) {
     clientsList[existingIdx] = record;
+    showAppToast('تم حفظ تعديلات العميل ✅');
   } else {
     clientsList.unshift(record);
+    showAppToast('تم تسجيل العميل بنجاح ✅');
   }
 
   saveClientsList();
   resetClientForm();
   renderClients();
+}
+
+function quickCompleteClient(idx) {
+  const c = clientsList[idx];
+  if (!c) return;
+  c.status = 'مكتمل ✅️';
+  saveClientsList();
+  renderClients();
+  showAppToast(`تم تحويل حالة العميل (${c.name}) إلى مكتمل ✅️`);
 }
 
 function editClientRecord(idx) {
@@ -1529,7 +1826,7 @@ function editClientRecord(idx) {
   $('srvSplitPrice').value = c.splitPrice || '';
   $('srvMachineCount').value = c.machineCount || '';
   $('srvMachinePrice').value = c.machinePrice || '';
-  $('clientServiceStatus').value = c.status || 'مكتمل ✅️';
+  $('clientServiceStatus').value = c.status || 'في مرحلة الانتظار ⏳';
   $('clientPaymentMethod').value = c.payment || 'كاش';
   $('clientServiceDate').value = c.date || formatTodayDateInput();
   $('btnSaveClient').innerHTML = '<i class="fa-solid fa-check"></i> حفظ التعديل';
@@ -1538,11 +1835,10 @@ function editClientRecord(idx) {
 }
 
 function deleteClientRecord(idx) {
-  if (confirm('هل أنت متأكد من حذف بيانات هذا العميل؟')) {
-    clientsList.splice(idx, 1);
-    saveClientsList();
-    renderClients();
-  }
+  clientsList.splice(idx, 1);
+  saveClientsList();
+  renderClients();
+  showAppToast('تم حذف سجل العميل');
 }
 
 function buildClientWhatsAppText(c) {
@@ -1609,7 +1905,7 @@ function printClientRecord(idx) {
   w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة عميل - ${c.name || '-'}</title></head>
     <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
       <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
-        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">فاتورة عميل</p>
+        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">TECHNICAL_24 | فاتورة عميل</p>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:16px;">
           <div>
             <div>التاريخ: ${c.date || new Date().toLocaleDateString('ar-SA')}</div>
@@ -1646,29 +1942,40 @@ function printClientRecord(idx) {
 }
 
 function renderClients() {
+  const pendingCount = clientsList.filter(c => (c.status || '').includes('الانتظار')).length;
+  if ($('clientsCountBadge')) $('clientsCountBadge').innerText = pendingCount || clientsList.length;
+  if ($('pendingClientsSummary')) $('pendingClientsSummary').innerText = `في الانتظار: ${pendingCount} | الكل: ${clientsList.length}`;
+
   if (!$('clientsBody')) return;
   if (!clientsList.length) {
-    $('clientsBody').innerHTML = `<tr><td colspan="7" style="text-align:center">لا توجد بيانات بعد</td></tr>`;
+    $('clientsBody').innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">لا توجد بيانات عملاء بعد</td></tr>`;
     return;
   }
-  $('clientsBody').innerHTML = clientsList.map((c, idx) => `
+  $('clientsBody').innerHTML = clientsList.map((c, idx) => {
+    const isWaiting = (c.status || '').includes('الانتظار');
+    return `
     <tr>
       <td>${idx + 1}</td>
       <td><b>${c.name || '-'}</b><br><span class="badge run">INQ: ${c.inq || '-'}</span></td>
       <td style="direction:ltr;text-align:right;">${c.phone || '-'}</td>
       <td><b>${(parseFloat(c.total) || 0).toFixed(2)}</b></td>
-      <td><div>${c.status || '-'}</div><small style="color:#475569;font-weight:bold;">${c.payment || '-'}</small></td>
+      <td>
+        <span class="badge ${isWaiting ? 'wait-badge' : 'done-badge'}">${c.status || '-'}</span>
+        <div><small style="color:#475569;font-weight:bold;">${c.payment || '-'}</small></div>
+      </td>
       <td><div>${c.date || '-'}</div><small style="color:#475569;">${c.time || ''}</small></td>
       <td class="no-print">
         <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${isWaiting ? `<button class="act pr-mini" onclick="quickCompleteClient(${idx})" title="تحويل إلى مكتمل">اكتمال ✓</button>` : ''}
           <button class="act edit" onclick="editClientRecord(${idx})">تعديل</button>
           <button class="act del" onclick="deleteClientRecord(${idx})">حذف</button>
-          <button class="act pr-mini" onclick="printClientRecord(${idx})"><i class="fa-solid fa-print"></i></button>
-          <button class="act wa-mini" onclick="sendClientToWhatsApp(${idx})"><i class="fa-brands fa-whatsapp"></i></button>
+          <button class="act pr-mini" onclick="printClientRecord(${idx})" title="طباعة"><i class="fa-solid fa-print"></i></button>
+          <button class="act wa-mini" onclick="sendClientToWhatsApp(${idx})" title="واتساب"><i class="fa-brands fa-whatsapp"></i></button>
         </div>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -1688,3 +1995,4 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+```
