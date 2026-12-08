@@ -1663,14 +1663,14 @@ function sendInspectionToWhatsApp() {
   window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank');
 }
 
-/* طباعة المعاينة: تظهر فقط الخدمات المسجلة فعلياً دون الأصفار غير المستخدمة */
+/* طباعة المعاينة: تصميم موحد نظيف بدون شعار الشاحنة */
 function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw) {
   if (!items || !items.length) {
     showAppToast('⚠️ لا توجد بنود للطباعة');
     return;
   }
   const tots = getTotalsFromItems(items);
-  const inqDisplay = inqRaw ? ('INQ: ' + inqRaw) : '-';
+  const inqDisplay = inqRaw ? ('INQ #' + inqRaw) : '-';
   const currentType = siteTypeRaw || 'منزل';
   const currentStatus = statusRaw || 'تم الاتفاق ✅️';
   const isOffice = currentType === 'مكاتب';
@@ -1683,65 +1683,155 @@ function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, tim
     { key: 'outdoor', total: tots.tOutdoor, label: 'عدد غسيل ماكينة خارجية', totLabel: 'إجمالي غسيل ماكينة خارجية' }
   ].filter(s => s.total > 0);
 
-  const dateDisplay = dateRaw || new Date().toLocaleDateString('ar-SA');
+  const dateDisplay = dateRaw || formatTodayDateInput();
   const timeNowStr = timeRaw || formatNowShortTime();
 
   const serviceHeadersHtml = activeServices.map(s =>
-    `<th style="padding:9px;border:1px solid #bae6fd;">${s.label}</th>`
+    `<th>${s.label}</th>`
   ).join('');
 
   let rowsHtml = items.map((it, idx) => {
     const cellsHtml = activeServices.map(s => {
       const val = parseInt(it[s.key], 10) || 0;
-      return `<td style="padding:9px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${val > 0 ? val : '-'}</td>`;
+      return `<td class="num-cell">${val > 0 ? val : '-'}</td>`;
     }).join('');
 
     return `
       <tr>
-        <td style="padding:9px;border:1px solid #bae6fd;text-align:center;">${idx + 1}</td>
-        <td style="padding:9px;border:1px solid #bae6fd;">${formatFloorRoom(it)}</td>
-        <td style="padding:9px;border:1px solid #bae6fd;">${it.note ? it.note : '-'}</td>
+        <td class="num-cell">${idx + 1}</td>
+        <td>${formatFloorRoom(it)}</td>
+        <td>${it.note ? it.note : '-'}</td>
         ${cellsHtml}
       </tr>
     `;
   }).join('');
 
   const totalsLinesHtml = activeServices.map(s =>
-    `<div style="margin-bottom:6px;">${s.totLabel}: ${s.total}</div>`
+    `<div class="sub-tot-row"><span>${s.totLabel}:</span><b>${s.total}</b></div>`
   ).join('');
 
-  let w = window.open('', '_blank', 'width=860,height=740');
+  let w = window.open('', '_blank', 'width=860,height=780');
   if (!w) { window.print(); return; }
-  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة - ${inqDisplay}</title></head>
-    <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
-      <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
-        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">معاينة عميل (${currentType})</p>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:14px;">
-          <div>
-            <div>التاريخ: ${dateDisplay}</div>
-            <div style="margin-top:8px;">الوقت: ${timeNowStr}</div>
-            <div style="margin-top:8px;">الحالة: ${currentStatus}</div>
-          </div>
-          <div style="text-align:left;font-size:1.05rem;">${inqDisplay}</div>
+  w.document.write(`<!DOCTYPE html>
+  <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة - ${inqDisplay}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', Tahoma, Arial, sans-serif; }
+    body { background: #ffffff; color: #0f172a; padding: 26px 22px; }
+    .sheet { max-width: 780px; margin: 0 auto; }
+    .main-title { text-align: center; font-size: 1.55rem; font-weight: 900; color: #0f172a; margin-bottom: 18px; }
+    .meta-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-weight: 800;
+      font-size: 0.96rem;
+      line-height: 1.85;
+    }
+    .meta-right { text-align: right; }
+    .meta-left { text-align: left; font-weight: 900; }
+    .info-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      line-height: 2;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border-radius: 10px; overflow: hidden; }
+    thead th {
+      background: #0f3d62;
+      color: #ffffff;
+      padding: 11px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid #0f3d62;
+    }
+    tbody td {
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.93rem;
+      font-weight: 700;
+      text-align: right;
+    }
+    tbody tr:nth-child(even) td { background: #f8fafc; }
+    .num-cell { text-align: center !important; font-weight: 800; }
+    .total-box {
+      background: #0f3d62;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 16px 22px;
+      margin-bottom: 24px;
+    }
+    .sub-tot-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+    .grand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      border-top: 1px solid rgba(255,255,255,0.22);
+      padding-top: 10px;
+      margin-top: 6px;
+    }
+    .footer-sign {
+      text-align: right;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #0f172a;
+      padding-top: 8px;
+    }
+    @media print { body { padding: 10px; } }
+  </style></head>
+  <body>
+    <div class="sheet">
+      <div class="main-title">معاينة عميل (${currentType})</div>
+      <div class="meta-box">
+        <div class="meta-right">
+          <div>التاريخ: ${dateDisplay}</div>
+          <div>الوقت: ${timeNowStr}</div>
         </div>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
-          <thead>
-            <tr style="background:#e0f2fe;color:#0369a1;">
-              <th style="padding:9px;border:1px solid #bae6fd;">#</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">الدور</th>
-              <th style="padding:9px;border:1px solid #bae6fd;">${thNoteText}</th>
-              ${serviceHeadersHtml}
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px;font-weight:bold;color:#0369a1;">
-          ${totalsLinesHtml}
-          <div style="font-size:1.1rem;border-top:1px solid #bae6fd;padding-top:8px;margin-top:8px;">التوتل الإجمالي للأعداد: ${tots.grandTotal}</div>
-        </div>
-        <div style="margin-top:35px;text-align:left;font-weight:bold;font-size:1.1rem;border-top:1px dashed #0369a1;padding-top:15px;">تم بواسطة: ESLAM MARZOUK</div>
+        <div class="meta-left">${inqDisplay}</div>
       </div>
-    </body></html>`);
+      <div class="info-card">
+        <div>نوع الموقع: ${currentType}</div>
+        <div>حالة المعاينة: ${currentStatus}</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الدور</th>
+            <th>${thNoteText}</th>
+            ${serviceHeadersHtml}
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="total-box">
+        ${totalsLinesHtml}
+        <div class="grand-row">
+          <span>التوتل الإجمالي للأعداد</span>
+          <span>${tots.grandTotal}</span>
+        </div>
+      </div>
+      <div class="footer-sign">تم بواسطة: ESLAM MARZOUK</div>
+    </div>
+  </body></html>`);
   w.document.close();
   w.focus();
   setTimeout(function(){ w.print(); w.close(); }, 400);
@@ -1938,64 +2028,171 @@ function sendClientToWhatsApp(idx) {
   window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildClientWhatsAppText(c)), '_blank');
 }
 
-/* طباعة فاتورة العميل: عرض الخدمات المسجلة فقط مع ترتيب الجدول */
+/* طباعة فاتورة العميل: بنفس تصميم الصورة المرفقة بدون شاحنة */
 function printClientRecord(idx) {
   const c = clientsList[idx];
   if (!c) return;
-  const printTime = formatNowShortTime();
+  const printTime = c.time || formatNowShortTime();
+  const dateDisplay = c.date || formatTodayDateInput();
+  const inqDisplay = c.inq ? ('INQ #' + c.inq) : '-';
   const stDisplay = normalizeStatusValue(c.status);
+  const isCompleted = stDisplay.includes('مكتمل');
   const services = getRecordedClientServices(c);
 
   const rows = services.map((s, i) => `
     <tr>
-      <td style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;font-weight:bold;">${i + 1}</td>
-      <td style="padding:9px 10px;border:1px solid #bae6fd;font-weight:bold;">${s.name}</td>
-      <td style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">${s.count}</td>
-      <td style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">${s.price.toFixed(2)}</td>
-      <td style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;font-weight:bold;color:#0369a1;">${s.sub.toFixed(2)}</td>
+      <td class="num-cell">${i + 1}</td>
+      <td class="srv-cell">${s.name}</td>
+      <td class="num-cell">${s.count}</td>
+      <td class="num-cell">${s.price.toFixed(2)}</td>
+      <td class="num-cell total-cell">${s.sub.toFixed(2)}</td>
     </tr>
   `);
 
-  let w = window.open('', '_blank', 'width=860,height=740');
+  let w = window.open('', '_blank', 'width=860,height=820');
   if (!w) {
     window.print();
     return;
   }
-  w.document.write(`<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة عميل - ${c.name || '-'}</title></head>
-    <body style="font-family:Tahoma;padding:30px;color:#1e293b;">
-      <div style="max-width:800px;margin:auto;border:2px solid #0369a1;border-radius:12px;padding:25px;">
-        <p style="text-align:center;font-weight:bold;color:#0369a1;font-size:1.15rem;margin-bottom:16px;">فاتورة عميل</p>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;background:#e0f2fe;padding:10px 14px;border-radius:8px;color:#0369a1;font-weight:bold;margin-bottom:16px;">
-          <div>
-            <div>التاريخ: ${c.date || new Date().toLocaleDateString('ar-SA')}</div>
-            <div style="margin-top:8px;">الوقت: ${printTime}</div>
-          </div>
-          <div style="text-align:left;">INQ: ${c.inq || '-'}</div>
+  w.document.write(`<!DOCTYPE html>
+  <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة عميل - ${c.name || '-'}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', Tahoma, Arial, sans-serif; }
+    body { background: #ffffff; color: #0f172a; padding: 26px 22px; }
+    .invoice-sheet { max-width: 780px; margin: 0 auto; }
+    .invoice-title {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 18px;
+    }
+    .meta-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.85;
+    }
+    .meta-right { text-align: right; }
+    .meta-left { text-align: left; font-weight: 900; }
+    .client-box {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      line-height: 2;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: ${isCompleted ? '#dcfce7' : '#fef3c7'};
+      color: ${isCompleted ? '#15803d' : '#92400e'};
+      border: 1px solid ${isCompleted ? '#86efac' : '#fde68a'};
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    thead th {
+      background: #0f3d62;
+      color: #ffffff;
+      padding: 11px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid #0f3d62;
+    }
+    tbody td {
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+    tbody tr:nth-child(even) td { background: #f8fafc; }
+    .srv-cell { text-align: right; font-weight: 800; }
+    .num-cell { text-align: center; font-weight: 800; }
+    .total-cell { color: #0f3d62; font-weight: 900; }
+    .grand-box {
+      background: #0f3d62;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+    .sign-footer {
+      text-align: right;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #0f172a;
+      padding-top: 6px;
+    }
+    @media print { body { padding: 10px; } }
+  </style></head>
+  <body>
+    <div class="invoice-sheet">
+      <div class="invoice-title">فاتورة عميل</div>
+
+      <div class="meta-box">
+        <div class="meta-right">
+          <div>التاريخ: ${dateDisplay}</div>
+          <div>الوقت: ${printTime}</div>
         </div>
-        <div style="margin-bottom:16px;line-height:1.9;font-weight:bold;">
-          <div>اسم العميل: ${c.name || '-'}</div>
-          <div>رقم الجوال: ${c.phone || '-'}</div>
-          <div>حالة الخدمة: ${stDisplay}</div>
-          <div>طريقة الدفع: ${c.payment || '-'}</div>
-        </div>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
-          <thead>
-            <tr style="background:#e0f2fe;color:#0369a1;">
-              <th style="padding:9px 10px;border:1px solid #bae6fd;width:48px;">#</th>
-              <th style="padding:9px 10px;border:1px solid #bae6fd;">الخدمة</th>
-              <th style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">العدد</th>
-              <th style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">السعر الفردي</th>
-              <th style="padding:9px 10px;border:1px solid #bae6fd;text-align:center;">الإجمالي</th>
-            </tr>
-          </thead>
-          <tbody>${rows.join('') || `<tr><td colspan="5" style="padding:10px;border:1px solid #bae6fd;text-align:center;">لا توجد خدمات مسجلة</td></tr>`}</tbody>
-        </table>
-        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:14px;font-weight:bold;color:#0369a1;font-size:1.1rem;">
-          إجمالي السعر: ${(parseFloat(c.total) || 0).toFixed(2)}
-        </div>
-        <div style="margin-top:35px;text-align:left;font-weight:bold;font-size:1.1rem;border-top:1px dashed #0369a1;padding-top:15px;">تم بواسطة: ESLAM MARZOUK</div>
+        <div class="meta-left">${inqDisplay}</div>
       </div>
-    </body></html>`);
+
+      <div class="client-box">
+        <div>اسم العميل: ${c.name || '-'}</div>
+        <div>رقم الجوال: ${c.phone || '-'}</div>
+        <div>حالة الخدمة: <span class="status-pill">${stDisplay}</span></div>
+        <div>طريقة الدفع: ${c.payment || '-'}</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الخدمة</th>
+            <th>العدد</th>
+            <th>السعر الفردي</th>
+            <th>الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.join('') || `<tr><td colspan="5" class="num-cell">لا توجد خدمات مسجلة</td></tr>`}
+        </tbody>
+      </table>
+
+      <div class="grand-box">
+        <span>إجمالي السعر</span>
+        <span>${(parseFloat(c.total) || 0).toFixed(2)}</span>
+      </div>
+
+      <div class="sign-footer">تم بواسطة: ESLAM MARZOUK</div>
+    </div>
+  </body></html>`);
   w.document.close();
   w.focus();
   setTimeout(function(){ w.print(); w.close(); }, 400);
