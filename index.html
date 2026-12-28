@@ -518,7 +518,7 @@ tbody tr:hover{background:#f8fafc;}
   display:flex;
   flex-direction:column;
   gap:5px;
-  width:136px;
+  width:144px;
 }
 
 .act{
@@ -627,7 +627,7 @@ tbody tr:hover{background:#f8fafc;}
   position:fixed;
   left:-99999px;
   top:0;
-  width:800px;
+  width:780px;
   background:#ffffff;
   z-index:-1;
   pointer-events:none;
@@ -760,6 +760,9 @@ tbody tr:hover{background:#f8fafc;}
             <input type="tel" inputmode="numeric" id="inspInq" placeholder="أدخل رقم INQ..." style="direction:ltr; text-align:right; flex:1; background:#fff;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
           </div>
         </div>
+
+        <label>رقم الجوال (للمعاينة والواتساب)</label>
+        <input type="tel" inputmode="numeric" id="inspPhone" placeholder="05xxxxxxxx" style="direction:ltr; text-align:right;" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 
         <div class="grid-2-col">
           <div>
@@ -1138,7 +1141,7 @@ function showAppToast(msg) {
   div.className = 'toast-msg';
   div.innerText = msg;
   document.body.appendChild(div);
-  setTimeout(() => { if (div.parentNode) div.remove(); }, 3400);
+  setTimeout(() => { if (div.parentNode) div.remove(); }, 3600);
 }
 
 function getCurrentLang() {
@@ -1261,16 +1264,25 @@ function normalizePhoneForWhatsApp(phone) {
   return digits;
 }
 
+function openWhatsAppURL(url) {
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) {
+    window.location.href = url;
+  }
+}
+
 /* ==================== حالة المعاينة ==================== */
 let inspectionState = safeReadJSON(STORAGE_KEYS.inspection, STORAGE_KEYS.inspectionBackup, {
   inq: '',
+  phone: '',
   siteType: 'منزل',
   status: 'تم الاتفاق ✅️',
   items: []
 });
 if (!inspectionState || !Array.isArray(inspectionState.items)) {
-  inspectionState = { inq: '', siteType: 'منزل', status: 'تم الاتفاق ✅️', items: [] };
+  inspectionState = { inq: '', phone: '', siteType: 'منزل', status: 'تم الاتفاق ✅️', items: [] };
 }
+if (!inspectionState.phone) inspectionState.phone = '';
 if (!inspectionState.siteType) {
   inspectionState.siteType = (inspectionState.items[0] && inspectionState.items[0].siteType) ? inspectionState.items[0].siteType : 'منزل';
 }
@@ -1304,6 +1316,7 @@ function getTotalsFromItems(items) {
 function saveCurrentInspectionToLog() {
   const tots = calcInspectionTotals();
   const inqVal = ($('inspInq') ? $('inspInq').value.trim() : '') || (inspectionState.inq || '').trim();
+  const phoneVal = ($('inspPhone') ? $('inspPhone').value.trim() : '') || (inspectionState.phone || '').trim();
   if (!inspectionState.items.length && !inqVal) {
     showAppToast('⚠️ أضف بنوداً أو رقم INQ أولاً لحفظ المعاينة في السجل');
     return;
@@ -1314,6 +1327,7 @@ function saveCurrentInspectionToLog() {
   const logEntry = {
     id: Date.now(),
     inq: inqVal,
+    phone: phoneVal,
     siteType: currentType,
     status: currentStatus,
     items: JSON.parse(JSON.stringify(inspectionState.items)),
@@ -1335,8 +1349,9 @@ function saveCurrentInspectionToLog() {
 
   saveInspectionLogs();
 
-  inspectionState = { inq: '', siteType: currentType, status: currentStatus, items: [] };
+  inspectionState = { inq: '', phone: '', siteType: currentType, status: currentStatus, items: [] };
   if ($('inspInq')) $('inspInq').value = '';
+  if ($('inspPhone')) $('inspPhone').value = '';
   resetInspFormInputsOnly();
   saveInspectionState();
 
@@ -1350,6 +1365,7 @@ function editInspectionLogEntry(idx) {
   if (!entry) return;
   inspectionState = {
     inq: entry.inq || '',
+    phone: entry.phone || '',
     siteType: entry.siteType || 'منزل',
     status: entry.status || 'تم الاتفاق ✅️',
     items: JSON.parse(JSON.stringify(entry.items || []))
@@ -1373,16 +1389,16 @@ function deleteInspectionLogEntry(idx) {
 function printInspectionLogEntry(idx) {
   const entry = inspectionLogs[idx];
   if (!entry) return;
-  printInspectionData(entry.items || [], entry.inq, entry.siteType, entry.status, entry.date, entry.time);
+  printInspectionData(entry.items || [], entry.inq, entry.siteType, entry.status, entry.date, entry.time, entry.phone);
 }
 
 function sendInspectionLogImageToWhatsApp(idx) {
   const entry = inspectionLogs[idx];
   if (!entry) return;
-  const html = buildInspectionPrintHTML(entry.items || [], entry.inq, entry.siteType, entry.status, entry.date, entry.time);
+  const html = buildInspectionPrintHTML(entry.items || [], entry.inq, entry.siteType, entry.status, entry.date, entry.time, entry.phone);
   const fileName = `inspection_${entry.inq || idx + 1}.png`;
   const caption = `معاينة (${entry.siteType || 'منزل'}) - INQ #${entry.inq || '-'}`;
-  sharePrintImageToWhatsApp(html, fileName, '', caption);
+  sharePrintImageToWhatsApp(html, fileName, entry.phone || '', caption);
 }
 
 function renderInspectionLogs() {
@@ -1403,6 +1419,7 @@ function renderInspectionLogs() {
         <td>
           <b>INQ: ${entry.inq || '-'}</b>
           <div><small style="color:#475569;font-weight:700;">${entry.siteType || 'منزل'} (${(entry.items || []).length} بنود)</small></div>
+          ${entry.phone ? `<div><small style="color:#0369a1;font-weight:700;" dir="ltr">${entry.phone}</small></div>` : ''}
         </td>
         <td><span class="badge run">${entry.status || '-'}</span></td>
         <td><b>${tots.grandTotal}</b></td>
@@ -1488,6 +1505,7 @@ function formatFloorRoom(item) {
 function handleInspSubmit(e) {
   e.preventDefault();
   let inqVal = $('inspInq') ? $('inspInq').value.trim() : '';
+  let phoneVal = $('inspPhone') ? $('inspPhone').value.trim() : '';
   let siteType = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
   let statusVal = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
   let floorVal = $('inspFloorSelect') ? $('inspFloorSelect').value.trim() : '';
@@ -1498,6 +1516,7 @@ function handleInspSubmit(e) {
   let ventVal = Math.max(0, parseInt($('inspVent').value, 10) || 0);
 
   inspectionState.inq = inqVal;
+  inspectionState.phone = phoneVal;
   inspectionState.siteType = siteType;
   inspectionState.status = statusVal;
 
@@ -1531,6 +1550,7 @@ function editInspectionItem(idx) {
   let item = inspectionState.items[idx];
   if (!item) return;
   if ($('inspInq')) $('inspInq').value = inspectionState.inq || '';
+  if ($('inspPhone')) $('inspPhone').value = inspectionState.phone || '';
   if ($('inspStatusSelect')) {
     $('inspStatusSelect').value = item.status || inspectionState.status || 'تم الاتفاق ✅️';
     inspectionState.status = $('inspStatusSelect').value;
@@ -1569,6 +1589,9 @@ function calcInspectionTotals() {
 function renderInspection() {
   if ($('inspInq') && document.activeElement !== $('inspInq')) {
     $('inspInq').value = inspectionState.inq || '';
+  }
+  if ($('inspPhone') && document.activeElement !== $('inspPhone')) {
+    $('inspPhone').value = inspectionState.phone || '';
   }
   if ($('inspSiteType') && inspectionState.siteType) {
     $('inspSiteType').value = inspectionState.siteType;
@@ -1625,16 +1648,26 @@ if ($('inspInq')) {
   });
 }
 
+if ($('inspPhone')) {
+  $('inspPhone').addEventListener('input', function() {
+    this.value = this.value.replace(/[^0-9]/g, '');
+    inspectionState.phone = this.value.trim();
+    saveInspectionState();
+  });
+}
+
 /* ==================== التحويل من المعاينة إلى عميل جديد (مع حفظ المعاينة في السجل) ==================== */
 function transferInspectionToClient() {
   let tots = calcInspectionTotals();
   let inqVal = ($('inspInq') ? $('inspInq').value.trim() : '') || (inspectionState.inq || '').trim();
+  let phoneVal = ($('inspPhone') ? $('inspPhone').value.trim() : '') || (inspectionState.phone || '').trim();
   let fromLog = null;
 
   if (!inspectionState.items.length && !inqVal && inspectionLogs.length > 0) {
     fromLog = inspectionLogs[0];
     tots = getTotalsFromItems(fromLog.items || []);
     inqVal = (fromLog.inq || '').trim();
+    phoneVal = (fromLog.phone || phoneVal || '').trim();
   }
 
   if (!inqVal && tots.grandTotal === 0 && !fromLog) {
@@ -1645,11 +1678,11 @@ function transferInspectionToClient() {
   const currentType = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
   const currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : (inspectionState.status || 'تم الاتفاق ✅️');
 
-  // حفظ نسخة المعاينة في السجل قبل التحويل لضمان عدم ضياعها
   if (inspectionState.items.length) {
     const logEntry = {
       id: Date.now(),
       inq: inqVal,
+      phone: phoneVal,
       siteType: currentType,
       status: currentStatus,
       items: JSON.parse(JSON.stringify(inspectionState.items)),
@@ -1667,7 +1700,7 @@ function transferInspectionToClient() {
   const newClientRecord = {
     inq: inqVal,
     name: inqVal ? `عميل INQ #${inqVal}` : 'عميل معاينة جديد',
-    phone: '',
+    phone: phoneVal,
     ductCount: tots.tDuct,
     ductPrice: 0,
     ventCount: tots.tVent,
@@ -1692,6 +1725,7 @@ function transferInspectionToClient() {
 
 function buildInspectionSummaryText() {
   let inqVal = ($('inspInq') ? $('inspInq').value.trim() : '') || (inspectionState.inq || '').trim();
+  let phoneVal = ($('inspPhone') ? $('inspPhone').value.trim() : '') || (inspectionState.phone || '').trim();
   let currentType = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
   let currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : (inspectionState.status || 'تم الاتفاق ✅️');
   let tots = calcInspectionTotals();
@@ -1702,6 +1736,7 @@ function buildInspectionSummaryText() {
   let lines = [
     `معاينه (${currentType})`,
     `INQ: ${inqVal}`,
+    ...(phoneVal ? [`الجوال: ${phoneVal}`] : []),
     `الحالة: ${currentStatus}`,
     `التاريخ: ${dateStr}`,
     `الوقت: ${timeStr}`,
@@ -1742,11 +1777,14 @@ function sendInspectionToWhatsApp() {
     showAppToast('⚠️ الرجاء إضافة بند واحد على الأقل قبل الإرسال للواتساب');
     return;
   }
-  let msg = buildInspectionSummaryText();
-  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank');
+  const phoneVal = ($('inspPhone') ? $('inspPhone').value.trim() : '') || (inspectionState.phone || '').trim();
+  const phone = normalizePhoneForWhatsApp(phoneVal);
+  const msg = encodeURIComponent(buildInspectionSummaryText());
+  const url = phone ? `https://api.whatsapp.com/send?phone=${phone}&text=${msg}` : `https://api.whatsapp.com/send?text=${msg}`;
+  openWhatsAppURL(url);
 }
 
-function buildInspectionPrintHTML(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw) {
+function buildInspectionPrintHTML(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw, phoneRaw) {
   const tots = getTotalsFromItems(items);
   const inqDisplay = inqRaw ? ('INQ #' + inqRaw) : '-';
   const currentType = siteTypeRaw || 'منزل';
@@ -1782,7 +1820,6 @@ function buildInspectionPrintHTML(items, inqRaw, siteTypeRaw, statusRaw, dateRaw
 
   return `<!DOCTYPE html>
   <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة - ${inqDisplay}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -1821,6 +1858,7 @@ function buildInspectionPrintHTML(items, inqRaw, siteTypeRaw, statusRaw, dateRaw
         <div class="title-underline"><span class="u-navy"></span><span class="u-blue"></span><span class="u-green"></span></div>
         <div class="meta-lines">
           <div>رقم المعاينة: ${inqDisplay}</div>
+          ${phoneRaw ? `<div>رقم الجوال: <span dir="ltr">${phoneRaw}</span></div>` : ''}
           <div>التاريخ: ${dateDisplay}</div>
           <div>الوقت: ${timeNowStr}</div>
         </div>
@@ -1848,18 +1886,19 @@ function sendCurrentInspectionPrintImageToWhatsApp() {
     return;
   }
   const inqVal = ($('inspInq') ? $('inspInq').value.trim() : '') || (inspectionState.inq || '').trim();
+  const phoneVal = ($('inspPhone') ? $('inspPhone').value.trim() : '') || (inspectionState.phone || '').trim();
   const siteType = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
   const statusVal = $('inspStatusSelect') ? $('inspStatusSelect').value : (inspectionState.status || 'تم الاتفاق ✅️');
-  const html = buildInspectionPrintHTML(inspectionState.items, inqVal, siteType, statusVal, formatTodayDateInput(), formatNowShortTime());
-  sharePrintImageToWhatsApp(html, `inspection_${inqVal || 'current'}.png`, '', `معاينة (${siteType}) - INQ #${inqVal || '-'}`);
+  const html = buildInspectionPrintHTML(inspectionState.items, inqVal, siteType, statusVal, formatTodayDateInput(), formatNowShortTime(), phoneVal);
+  sharePrintImageToWhatsApp(html, `inspection_${inqVal || 'current'}.png`, phoneVal, `معاينة (${siteType}) - INQ #${inqVal || '-'}`);
 }
 
-function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw) {
+function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw, phoneRaw) {
   if (!items || !items.length) {
     showAppToast('⚠️ لا توجد بنود للطباعة');
     return;
   }
-  const html = buildInspectionPrintHTML(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw);
+  const html = buildInspectionPrintHTML(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw, phoneRaw);
   let w = window.open('', '_blank', 'width=860,height=780');
   if (!w) { window.print(); return; }
   w.document.write(html);
@@ -2051,7 +2090,7 @@ function sendClientToWhatsApp(idx) {
   const phone = normalizePhoneForWhatsApp(c.phone);
   const text = encodeURIComponent(buildClientWhatsAppText(c));
   const url = phone ? `https://api.whatsapp.com/send?phone=${phone}&text=${text}` : `https://api.whatsapp.com/send?text=${text}`;
-  window.open(url, '_blank');
+  openWhatsAppURL(url);
 }
 
 function buildClientInvoiceHTML(c) {
@@ -2075,7 +2114,6 @@ function buildClientInvoiceHTML(c) {
 
   return `<!DOCTYPE html>
   <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة عميل - ${c.name || '-'}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -2145,8 +2183,13 @@ function buildClientInvoiceHTML(c) {
 
 async function sharePrintImageToWhatsApp(htmlDoc, fileName, phoneRaw, captionText) {
   const host = $('printImageRenderHost');
+  const phone = normalizePhoneForWhatsApp(phoneRaw);
+  const waFallbackUrl = phone
+    ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(captionText + '\n(تم حفظ صورة الطباعة على جهازك لإرفاقها)')}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(captionText + '\n(تم حفظ صورة الطباعة على جهازك لإرفاقها)')}`;
+
   if (!host || typeof html2canvas === 'undefined') {
-    showAppToast('⚠️ تعذر تحميل مولد الصور حالياً');
+    openWhatsAppURL(waFallbackUrl);
     return;
   }
   showAppToast('⏳ جاري تجهيز صورة الطباعة...');
@@ -2156,31 +2199,42 @@ async function sharePrintImageToWhatsApp(htmlDoc, fileName, phoneRaw, captionTex
   const styleText = styleMatch ? styleMatch[1] : '';
   const bodyText = bodyMatch ? bodyMatch[1] : htmlDoc;
 
-  host.innerHTML = `<style>${styleText}</style><div style="background:#fff;width:780px;">${bodyText}</div>`;
-  await new Promise(r => setTimeout(r, 120));
+  host.innerHTML = `<style>${styleText}</style><div style="background:#fff;width:760px;">${bodyText}</div>`;
+  await new Promise(r => setTimeout(r, 140));
 
   try {
     const canvas = await html2canvas(host.firstElementChild || host, {
-      scale: 2,
+      scale: 1.8,
       useCORS: true,
+      allowTaint: true,
       backgroundColor: '#ffffff'
     });
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 0.95));
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 0.92));
     host.innerHTML = '';
     if (!blob) throw new Error('blob failed');
 
     const file = new File([blob], fileName, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-      await navigator.share({
-        files: [file],
-        title: captionText,
-        text: captionText
-      });
-      showAppToast('✅ تم إرسال صورة الطباعة');
-      return;
+    const canShareFiles = typeof navigator.share === 'function' &&
+      (!navigator.canShare || navigator.canShare({ files: [file] }));
+
+    if (canShareFiles) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: captionText,
+          text: captionText
+        });
+        showAppToast('✅ تم إرسال صورة الطباعة');
+        return;
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') {
+          showAppToast('تم إلغاء المشاركة');
+          return;
+        }
+      }
     }
 
-    // بديل موثوق: تحميل الصورة ثم فتح واتساب
+    // حفظ الصورة محلياً ثم فتح واتساب مباشرة كبديل مضمون
     const dlUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = dlUrl;
@@ -2190,15 +2244,12 @@ async function sharePrintImageToWhatsApp(htmlDoc, fileName, phoneRaw, captionTex
     a.remove();
     setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
 
-    const phone = normalizePhoneForWhatsApp(phoneRaw);
-    const waUrl = phone
-      ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(captionText + '\n(تم حفظ صورة الطباعة على جهازك لإرفاقها)')}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(captionText + '\n(تم حفظ صورة الطباعة على جهازك لإرفاقها)')}`;
-    window.open(waUrl, '_blank');
-    showAppToast('📥 تم حفظ صورة الطباعة وفتح واتساب');
-  } catch (err) {
+    showAppToast('📥 تم حفظ الصورة، جاري فتح واتساب...');
+    setTimeout(() => openWhatsAppURL(waFallbackUrl), 350);
+  } catch (_) {
     host.innerHTML = '';
-    showAppToast('⚠️ تعذر مشاركة الصورة مباشرة');
+    showAppToast('⚠️ تعذر توليد الصورة، جاري فتح واتساب...');
+    openWhatsAppURL(waFallbackUrl);
   }
 }
 
@@ -2254,7 +2305,6 @@ function importBackupFile(event) {
     try {
       const data = JSON.parse(String(reader.result || '{}'));
       if (Array.isArray(data.clientsList)) {
-        // دمج بدون حذف السجلات الحالية
         const seen = new Set(clientsList.map(c => `${c.inq}|${c.name}|${c.date}|${c.time}`));
         data.clientsList.forEach(c => {
           const key = `${c.inq}|${c.name}|${c.date}|${c.time}`;
