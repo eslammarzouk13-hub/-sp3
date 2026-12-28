@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
   --bg: #f1f5f9;
@@ -517,7 +518,7 @@ tbody tr:hover{background:#f8fafc;}
   display:flex;
   flex-direction:column;
   gap:5px;
-  width:96px;
+  width:136px;
 }
 
 .act{
@@ -529,7 +530,7 @@ tbody tr:hover{background:#f8fafc;}
   color:#fff;
   cursor:pointer;
   font-weight:800;
-  font-size:0.78rem;
+  font-size:0.76rem;
   white-space:nowrap;
   display:inline-flex;
   align-items:center;
@@ -539,6 +540,7 @@ tbody tr:hover{background:#f8fafc;}
 .edit{background:#2563eb}
 .del{background:#ef4444}
 .wa-mini{background:#22c55e}
+.wa-img{background:#15803d}
 .pr-mini{background:#059669}
 
 /* بطاقات بنود الأسعار في صفحة العميل */
@@ -609,6 +611,28 @@ tbody tr:hover{background:#f8fafc;}
 .insp-actions-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .insp-actions-bar button{flex:1;min-width:140px;margin-top:0}
 
+.backup-bar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.backup-bar button{
+  flex:1;
+  min-width:130px;
+}
+
+/* حاوية توليد صورة الطباعة المخفية */
+#printImageRenderHost{
+  position:fixed;
+  left:-99999px;
+  top:0;
+  width:800px;
+  background:#ffffff;
+  z-index:-1;
+  pointer-events:none;
+}
+
 /* إشعار Toast أنيق */
 .toast-msg {
   position: fixed;
@@ -633,6 +657,8 @@ tbody tr:hover{background:#f8fafc;}
 </style>
 </head>
 <body>
+
+<div id="printImageRenderHost"></div>
 
 <div id="appContainer">
 <!-- الهيدر العلوي المطور بشعار TECHNICAL_24 -->
@@ -868,13 +894,16 @@ tbody tr:hover{background:#f8fafc;}
 
         <button class="btn btn-transfer no-print" type="button" onclick="transferInspectionToClient()">
           <i class="fa-solid fa-user-check"></i>
-          <span>تحويل إلى عميل جديد (مرحلة الانتظار)</span>
+          <span>تحويل إلى عميل جديد (مع حفظ المعاينة)</span>
           <i class="fa-solid fa-arrow-left"></i>
         </button>
 
         <div class="insp-actions-bar no-print">
           <button class="btn" type="button" style="background: #22c55e;" onclick="sendInspectionToWhatsApp()">
             <i class="fa-brands fa-whatsapp"></i> إرسال واتساب
+          </button>
+          <button class="btn" type="button" style="background: #15803d;" onclick="sendCurrentInspectionPrintImageToWhatsApp()">
+            <i class="fa-solid fa-image"></i> إرسال صورة الطباعة واتساب
           </button>
         </div>
       </div>
@@ -900,6 +929,12 @@ tbody tr:hover{background:#f8fafc;}
             </thead>
             <tbody id="inspLogsBody"></tbody>
           </table>
+        </div>
+
+        <div class="backup-bar">
+          <button type="button" class="btn2" onclick="exportAllBackup()"><i class="fa-solid fa-download"></i> تصدير نسخة احتياطية</button>
+          <button type="button" class="btn2" onclick="triggerImportBackup()"><i class="fa-solid fa-upload"></i> استيراد نسخة احتياطية</button>
+          <input type="file" id="backupFileInput" accept="application/json" style="display:none;" onchange="importBackupFile(event)">
         </div>
       </div>
     </div>
@@ -935,7 +970,6 @@ tbody tr:hover{background:#f8fafc;}
 
         <label style="margin-top:14px; color:#1e3a8a; font-size:0.95rem;">تفاصيل الخدمة والأعداد</label>
 
-        <!-- 1. عدد الدكت والسعر -->
         <div class="service-item-box">
           <div class="service-item-title">
             <span><i class="fa-solid fa-wind"></i> عدد الدكت والسعر</span>
@@ -953,7 +987,6 @@ tbody tr:hover{background:#f8fafc;}
           </div>
         </div>
 
-        <!-- 2. عدد فتحات تهوية والسعر -->
         <div class="service-item-box">
           <div class="service-item-title">
             <span><i class="fa-solid fa-fan"></i> عدد فتحات تهوية والسعر</span>
@@ -971,7 +1004,6 @@ tbody tr:hover{background:#f8fafc;}
           </div>
         </div>
 
-        <!-- 3. عدد اسبليت والسعر -->
         <div class="service-item-box">
           <div class="service-item-title">
             <span><i class="fa-solid fa-snowflake"></i> عدد اسبليت والسعر</span>
@@ -989,7 +1021,6 @@ tbody tr:hover{background:#f8fafc;}
           </div>
         </div>
 
-        <!-- 4. عدد غسيل ماكينة والسعر -->
         <div class="service-item-box">
           <div class="service-item-title">
             <span><i class="fa-solid fa-spray-can-sparkles"></i> عدد غسيل ماكينة والسعر</span>
@@ -1007,13 +1038,11 @@ tbody tr:hover{background:#f8fafc;}
           </div>
         </div>
 
-        <!-- إجمالي السعر -->
         <div class="total-highlight-box">
           <span><i class="fa-solid fa-calculator"></i> إجمالي السعر</span>
           <input type="text" id="clientTotalPrice" readonly value="0.00">
         </div>
 
-        <!-- خانة تحديث الحالة -->
         <div class="status-update-box">
           <label><i class="fa-solid fa-arrows-rotate"></i> تحديث الحالة</label>
           <select id="clientServiceStatus">
@@ -1074,6 +1103,34 @@ tbody tr:hover{background:#f8fafc;}
 <script>
 const $ = id => document.getElementById(id);
 
+const STORAGE_KEYS = {
+  inspection: 'tc24_sp3_inspection_p8',
+  inspectionBackup: 'tc24_sp3_inspection_p8_backup',
+  logs: 'tc24_sp3_inspection_logs',
+  logsBackup: 'tc24_sp3_inspection_logs_backup',
+  clients: 'tc24_sp3_clients_list',
+  clientsBackup: 'tc24_sp3_clients_list_backup',
+  lang: 'TECHNICAL_24_insp_lang'
+};
+
+function safeReadJSON(key, backupKey, fallback) {
+  for (const k of [key, backupKey]) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (parsed !== null && parsed !== undefined) return parsed;
+    } catch (_) {}
+  }
+  return fallback;
+}
+
+function safeWriteJSON(key, backupKey, value) {
+  const serialized = JSON.stringify(value);
+  localStorage.setItem(key, serialized);
+  try { localStorage.setItem(backupKey, serialized); } catch (_) {}
+}
+
 function showAppToast(msg) {
   const existing = document.querySelector('.toast-msg');
   if (existing) existing.remove();
@@ -1081,11 +1138,11 @@ function showAppToast(msg) {
   div.className = 'toast-msg';
   div.innerText = msg;
   document.body.appendChild(div);
-  setTimeout(() => { if (div.parentNode) div.remove(); }, 3000);
+  setTimeout(() => { if (div.parentNode) div.remove(); }, 3400);
 }
 
 function getCurrentLang() {
-  return localStorage.getItem('TECHNICAL_24_insp_lang') || 'ar';
+  return localStorage.getItem(STORAGE_KEYS.lang) || 'ar';
 }
 
 const translations = {
@@ -1137,7 +1194,7 @@ function changeLanguage(lang) {
   let t = translations[lang] || translations['ar'];
   document.getElementById('htmlRoot').setAttribute('lang', lang);
   document.getElementById('htmlRoot').setAttribute('dir', (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr');
-  localStorage.setItem('TECHNICAL_24_insp_lang', lang);
+  localStorage.setItem(STORAGE_KEYS.lang, lang);
   for (let key in t) {
     let el = document.getElementById(key);
     if (el) el.innerText = t[key];
@@ -1196,13 +1253,21 @@ function switchMainTab(tabName) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function normalizePhoneForWhatsApp(phone) {
+  const digits = String(phone || '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('966')) return digits;
+  if (digits.startsWith('05') && digits.length === 10) return '966' + digits.slice(1);
+  return digits;
+}
+
 /* ==================== حالة المعاينة ==================== */
-let inspectionState = JSON.parse(localStorage.getItem('tc24_sp3_inspection_p8')) || {
+let inspectionState = safeReadJSON(STORAGE_KEYS.inspection, STORAGE_KEYS.inspectionBackup, {
   inq: '',
   siteType: 'منزل',
   status: 'تم الاتفاق ✅️',
   items: []
-};
+});
 if (!inspectionState || !Array.isArray(inspectionState.items)) {
   inspectionState = { inq: '', siteType: 'منزل', status: 'تم الاتفاق ✅️', items: [] };
 }
@@ -1214,15 +1279,15 @@ if (!inspectionState.status) {
 }
 
 function saveInspectionState() {
-  localStorage.setItem('tc24_sp3_inspection_p8', JSON.stringify(inspectionState));
+  safeWriteJSON(STORAGE_KEYS.inspection, STORAGE_KEYS.inspectionBackup, inspectionState);
 }
 
 /* ==================== سجل بيانات المعاينة ==================== */
-let inspectionLogs = JSON.parse(localStorage.getItem('tc24_sp3_inspection_logs')) || [];
+let inspectionLogs = safeReadJSON(STORAGE_KEYS.logs, STORAGE_KEYS.logsBackup, []);
 if (!Array.isArray(inspectionLogs)) inspectionLogs = [];
 
 function saveInspectionLogs() {
-  localStorage.setItem('tc24_sp3_inspection_logs', JSON.stringify(inspectionLogs));
+  safeWriteJSON(STORAGE_KEYS.logs, STORAGE_KEYS.logsBackup, inspectionLogs);
 }
 
 function getTotalsFromItems(items) {
@@ -1296,6 +1361,9 @@ function editInspectionLogEntry(idx) {
 }
 
 function deleteInspectionLogEntry(idx) {
+  const entry = inspectionLogs[idx];
+  if (!entry) return;
+  if (!confirm(`هل أنت متأكد من حذف معاينة INQ: ${entry.inq || '-'} من السجل؟`)) return;
   inspectionLogs.splice(idx, 1);
   saveInspectionLogs();
   renderInspectionLogs();
@@ -1306,6 +1374,15 @@ function printInspectionLogEntry(idx) {
   const entry = inspectionLogs[idx];
   if (!entry) return;
   printInspectionData(entry.items || [], entry.inq, entry.siteType, entry.status, entry.date, entry.time);
+}
+
+function sendInspectionLogImageToWhatsApp(idx) {
+  const entry = inspectionLogs[idx];
+  if (!entry) return;
+  const html = buildInspectionPrintHTML(entry.items || [], entry.inq, entry.siteType, entry.status, entry.date, entry.time);
+  const fileName = `inspection_${entry.inq || idx + 1}.png`;
+  const caption = `معاينة (${entry.siteType || 'منزل'}) - INQ #${entry.inq || '-'}`;
+  sharePrintImageToWhatsApp(html, fileName, '', caption);
 }
 
 function renderInspectionLogs() {
@@ -1333,6 +1410,7 @@ function renderInspectionLogs() {
         <td>
           <div style="display:flex;gap:4px;flex-wrap:wrap;">
             <button class="act pr-mini" style="width:auto;" onclick="printInspectionLogEntry(${idx})" title="طباعة"><i class="fa-solid fa-print"></i> طباعة</button>
+            <button class="act wa-img" style="width:auto;" onclick="sendInspectionLogImageToWhatsApp(${idx})" title="إرسال صورة واتساب"><i class="fa-solid fa-image"></i> صورة</button>
             <button class="act edit" style="width:auto;" onclick="editInspectionLogEntry(${idx})" title="تعديل">تعديل</button>
             <button class="act del" style="width:auto;" onclick="deleteInspectionLogEntry(${idx})" title="حذف">حذف</button>
           </div>
@@ -1475,6 +1553,7 @@ function editInspectionItem(idx) {
 }
 
 function deleteInspectionItem(idx) {
+  if (!confirm('هل أنت متأكد من حذف هذا البند؟')) return;
   inspectionState.items.splice(idx, 1);
   let editIdx = parseInt($('editInspItemIndex').value, 10);
   if (editIdx === idx) resetInspFormInputsOnly();
@@ -1546,7 +1625,7 @@ if ($('inspInq')) {
   });
 }
 
-/* ==================== التحويل المباشر من المعاينة إلى عميل جديد في مرحلة الانتظار ==================== */
+/* ==================== التحويل من المعاينة إلى عميل جديد (مع حفظ المعاينة في السجل) ==================== */
 function transferInspectionToClient() {
   let tots = calcInspectionTotals();
   let inqVal = ($('inspInq') ? $('inspInq').value.trim() : '') || (inspectionState.inq || '').trim();
@@ -1561,6 +1640,28 @@ function transferInspectionToClient() {
   if (!inqVal && tots.grandTotal === 0 && !fromLog) {
     showAppToast('⚠️ أضف بنداً أو رقم INQ أولاً قبل التحويل');
     return;
+  }
+
+  const currentType = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
+  const currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : (inspectionState.status || 'تم الاتفاق ✅️');
+
+  // حفظ نسخة المعاينة في السجل قبل التحويل لضمان عدم ضياعها
+  if (inspectionState.items.length) {
+    const logEntry = {
+      id: Date.now(),
+      inq: inqVal,
+      siteType: currentType,
+      status: currentStatus,
+      items: JSON.parse(JSON.stringify(inspectionState.items)),
+      totals: tots,
+      date: formatTodayDateInput(),
+      time: formatNowShortTime()
+    };
+    const existingIdx = inqVal ? inspectionLogs.findIndex(l => l.inq === inqVal) : -1;
+    if (existingIdx > -1) inspectionLogs[existingIdx] = logEntry;
+    else inspectionLogs.unshift(logEntry);
+    saveInspectionLogs();
+    renderInspectionLogs();
   }
 
   const newClientRecord = {
@@ -1585,26 +1686,8 @@ function transferInspectionToClient() {
   clientsList.unshift(newClientRecord);
   saveClientsList();
 
-  if (inqVal) {
-    inspectionLogs = inspectionLogs.filter(l => l.inq !== inqVal);
-    saveInspectionLogs();
-    renderInspectionLogs();
-  } else if (fromLog) {
-    inspectionLogs.shift();
-    saveInspectionLogs();
-    renderInspectionLogs();
-  }
-
-  const currentType = $('inspSiteType') ? $('inspSiteType').value : 'منزل';
-  const currentStatus = $('inspStatusSelect') ? $('inspStatusSelect').value : 'تم الاتفاق ✅️';
-  inspectionState = { inq: '', siteType: currentType, status: currentStatus, items: [] };
-  if ($('inspInq')) $('inspInq').value = '';
-  resetInspFormInputsOnly();
-  saveInspectionState();
-  renderInspection();
-
   editClientRecord(0);
-  showAppToast('✅ تم تحويل المعاينة لصفحة العميل (انتظار ⏳️)');
+  showAppToast('✅ تم التحويل لصفحة العميل مع الاحتفاظ بالمعاينة في السجل');
 }
 
 function buildInspectionSummaryText() {
@@ -1663,12 +1746,7 @@ function sendInspectionToWhatsApp() {
   window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank');
 }
 
-/* طباعة المعاينة: بدون الصندوق الغامق وإظهار إجمالي الأعداد فقط في الجانب الأيمن */
-function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw) {
-  if (!items || !items.length) {
-    showAppToast('⚠️ لا توجد بنود للطباعة');
-    return;
-  }
+function buildInspectionPrintHTML(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw) {
   const tots = getTotalsFromItems(items);
   const inqDisplay = inqRaw ? ('INQ #' + inqRaw) : '-';
   const currentType = siteTypeRaw || 'منزل';
@@ -1685,15 +1763,13 @@ function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, tim
 
   const dateDisplay = dateRaw || formatTodayDateInput();
   const timeNowStr = timeRaw || formatNowShortTime();
-
   const serviceHeadersHtml = activeServices.map(s => `<th>${s.label}</th>`).join('');
 
-  let rowsHtml = items.map((it, idx) => {
+  const rowsHtml = items.map((it, idx) => {
     const cellsHtml = activeServices.map(s => {
       const val = parseInt(it[s.key], 10) || 0;
       return `<td class="num-cell">${val > 0 ? val : '-'}</td>`;
     }).join('');
-
     return `
       <tr>
         <td class="num-cell">${idx + 1}</td>
@@ -1704,9 +1780,7 @@ function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, tim
     `;
   }).join('');
 
-  let w = window.open('', '_blank', 'width=860,height=780');
-  if (!w) { window.print(); return; }
-  w.document.write(`<!DOCTYPE html>
+  return `<!DOCTYPE html>
   <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>معاينة - ${inqDisplay}</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -1723,105 +1797,34 @@ function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, tim
     body { background: #ffffff !important; color: #0f172a !important; padding: 18px 20px; }
     .sheet { max-width: 760px; margin: 0 auto; }
     .header-top { text-align: right; margin-bottom: 18px; }
-    .main-title {
-      font-size: 1.75rem;
-      font-weight: 900;
-      color: #0b2d48 !important;
-      display: inline-block;
-      margin-bottom: 4px;
-    }
-    .title-underline {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
+    .main-title { font-size: 1.75rem; font-weight: 900; color: #0b2d48 !important; display: inline-block; margin-bottom: 4px; }
+    .title-underline { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
     .u-navy { width: 52px; height: 4px; background: #0b2d48 !important; border-radius: 2px; }
     .u-blue { width: 14px; height: 4px; background: #0284c7 !important; border-radius: 2px; }
     .u-green { width: 10px; height: 4px; background: #22c55e !important; border-radius: 2px; }
-    .meta-lines {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #1e293b !important;
-      line-height: 1.75;
-    }
-    .info-card {
-      background: #f1f5f9 !important;
-      border: 1.5px solid #cbd5e1 !important;
-      border-radius: 14px;
-      padding: 16px 20px;
-      margin-bottom: 22px;
-    }
-    .info-card h4 {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #0b2d48 !important;
-      margin-bottom: 8px;
-    }
-    .info-list {
-      list-style: disc inside;
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: #1e293b !important;
-      line-height: 1.9;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    thead th {
-      background: #0b2d48 !important;
-      color: #ffffff !important;
-      padding: 12px 10px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      text-align: center;
-      border: 1px solid #0b2d48 !important;
-    }
-    tbody td {
-      padding: 11px 10px;
-      border: 1px solid #cbd5e1 !important;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: #0f172a !important;
-      text-align: right;
-      background: #ffffff !important;
-    }
+    .meta-lines { font-size: 0.98rem; font-weight: 800; color: #1e293b !important; line-height: 1.75; }
+    .info-card { background: #f1f5f9 !important; border: 1.5px solid #cbd5e1 !important; border-radius: 14px; padding: 16px 20px; margin-bottom: 22px; }
+    .info-card h4 { font-size: 1.05rem; font-weight: 900; color: #0b2d48 !important; margin-bottom: 8px; }
+    .info-list { list-style: disc inside; font-size: 0.96rem; font-weight: 800; color: #1e293b !important; line-height: 1.9; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border-radius: 8px; overflow: hidden; }
+    thead th { background: #0b2d48 !important; color: #ffffff !important; padding: 12px 10px; font-size: 0.92rem; font-weight: 800; text-align: center; border: 1px solid #0b2d48 !important; }
+    tbody td { padding: 11px 10px; border: 1px solid #cbd5e1 !important; font-size: 0.94rem; font-weight: 700; color: #0f172a !important; text-align: right; background: #ffffff !important; }
     tbody tr:nth-child(even) td { background: #f8fafc !important; }
     .num-cell { text-align: center !important; font-weight: 800; }
-    .total-right-line {
-      text-align: right;
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: #0b2d48 !important;
-      margin-bottom: 18px;
-    }
-    .footer-sign {
-      text-align: right;
-      font-weight: 900;
-      font-size: 1rem;
-      color: #0f172a !important;
-    }
+    .total-right-line { text-align: right; font-size: 1.25rem; font-weight: 900; color: #0b2d48 !important; margin-bottom: 18px; }
+    .footer-sign { text-align: right; font-weight: 900; font-size: 1rem; color: #0f172a !important; }
   </style></head>
   <body>
     <div class="sheet">
       <div class="header-top">
         <div class="main-title">معاينة عميل (${currentType})</div>
-        <div class="title-underline">
-          <span class="u-navy"></span>
-          <span class="u-blue"></span>
-          <span class="u-green"></span>
-        </div>
+        <div class="title-underline"><span class="u-navy"></span><span class="u-blue"></span><span class="u-green"></span></div>
         <div class="meta-lines">
           <div>رقم المعاينة: ${inqDisplay}</div>
           <div>التاريخ: ${dateDisplay}</div>
           <div>الوقت: ${timeNowStr}</div>
         </div>
       </div>
-
       <div class="info-card">
         <h4>بيانات الموقع والمعاينة</h4>
         <ul class="info-list">
@@ -1829,35 +1832,48 @@ function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, tim
           <li>حالة المعاينة: ${currentStatus}</li>
         </ul>
       </div>
-
       <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>الدور</th>
-            <th>${thNoteText}</th>
-            ${serviceHeadersHtml}
-          </tr>
-        </thead>
+        <thead><tr><th>#</th><th>الدور</th><th>${thNoteText}</th>${serviceHeadersHtml}</tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
-
       <div class="total-right-line">إجمالي الأعداد: ${tots.grandTotal}</div>
-
       <div class="footer-sign">تم بواسطة: ESLAM MARZOUK</div>
     </div>
-  </body></html>`);
+  </body></html>`;
+}
+
+function sendCurrentInspectionPrintImageToWhatsApp() {
+  if (!inspectionState.items.length) {
+    showAppToast('⚠️ أضف بنداً واحداً على الأقل لإرسال صورة الطباعة');
+    return;
+  }
+  const inqVal = ($('inspInq') ? $('inspInq').value.trim() : '') || (inspectionState.inq || '').trim();
+  const siteType = $('inspSiteType') ? $('inspSiteType').value : (inspectionState.siteType || 'منزل');
+  const statusVal = $('inspStatusSelect') ? $('inspStatusSelect').value : (inspectionState.status || 'تم الاتفاق ✅️');
+  const html = buildInspectionPrintHTML(inspectionState.items, inqVal, siteType, statusVal, formatTodayDateInput(), formatNowShortTime());
+  sharePrintImageToWhatsApp(html, `inspection_${inqVal || 'current'}.png`, '', `معاينة (${siteType}) - INQ #${inqVal || '-'}`);
+}
+
+function printInspectionData(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw) {
+  if (!items || !items.length) {
+    showAppToast('⚠️ لا توجد بنود للطباعة');
+    return;
+  }
+  const html = buildInspectionPrintHTML(items, inqRaw, siteTypeRaw, statusRaw, dateRaw, timeRaw);
+  let w = window.open('', '_blank', 'width=860,height=780');
+  if (!w) { window.print(); return; }
+  w.document.write(html);
   w.document.close();
   w.focus();
   setTimeout(function(){ w.print(); w.close(); }, 500);
 }
 
 /* ==================== صفحة تسجيل عميل جديد ==================== */
-let clientsList = JSON.parse(localStorage.getItem('tc24_sp3_clients_list')) || [];
+let clientsList = safeReadJSON(STORAGE_KEYS.clients, STORAGE_KEYS.clientsBackup, []);
 if (!Array.isArray(clientsList)) clientsList = [];
 
 function saveClientsList() {
-  localStorage.setItem('tc24_sp3_clients_list', JSON.stringify(clientsList));
+  safeWriteJSON(STORAGE_KEYS.clients, STORAGE_KEYS.clientsBackup, clientsList);
 }
 
 function normalizeStatusValue(st) {
@@ -1893,10 +1909,7 @@ function calcClientTotal() {
   if ($('subTotalMachineDisp')) $('subTotalMachineDisp').innerText = subM.toFixed(2);
   if ($('clientTotalPrice')) $('clientTotalPrice').value = grand.toFixed(2);
 
-  return {
-    subD, subV, subS, subM, grand,
-    dCnt, dPrc, vCnt, vPrc, sCnt, sPrc, mCnt, mPrc
-  };
+  return { subD, subV, subS, subM, grand, dCnt, dPrc, vCnt, vPrc, sCnt, sPrc, mCnt, mPrc };
 }
 
 function resetClientFormInputsOnly() {
@@ -1983,6 +1996,9 @@ function editClientRecord(idx) {
 }
 
 function deleteClientRecord(idx) {
+  const c = clientsList[idx];
+  if (!c) return;
+  if (!confirm(`هل أنت متأكد من حذف العميل "${c.name || '-'}"؟ لا يمكن التراجع بعد الحذف.`)) return;
   clientsList.splice(idx, 1);
   saveClientsList();
   renderClients();
@@ -1993,24 +2009,16 @@ function getRecordedClientServices(c) {
   const list = [];
   const dCnt = parseFloat(c.ductCount) || 0;
   const dPrc = parseFloat(c.ductPrice) || 0;
-  if (dCnt > 0 || dPrc > 0) {
-    list.push({ name: 'عدد الدكت', count: dCnt, price: dPrc, sub: dCnt * dPrc });
-  }
+  if (dCnt > 0 || dPrc > 0) list.push({ name: 'عدد الدكت', count: dCnt, price: dPrc, sub: dCnt * dPrc });
   const vCnt = parseFloat(c.ventCount) || 0;
   const vPrc = parseFloat(c.ventPrice) || 0;
-  if (vCnt > 0 || vPrc > 0) {
-    list.push({ name: 'عدد فتحات تهوية', count: vCnt, price: vPrc, sub: vCnt * vPrc });
-  }
+  if (vCnt > 0 || vPrc > 0) list.push({ name: 'عدد فتحات تهوية', count: vCnt, price: vPrc, sub: vCnt * vPrc });
   const sCnt = parseFloat(c.splitCount) || 0;
   const sPrc = parseFloat(c.splitPrice) || 0;
-  if (sCnt > 0 || sPrc > 0) {
-    list.push({ name: 'عدد اسبليت', count: sCnt, price: sPrc, sub: sCnt * sPrc });
-  }
+  if (sCnt > 0 || sPrc > 0) list.push({ name: 'عدد اسبليت', count: sCnt, price: sPrc, sub: sCnt * sPrc });
   const mCnt = parseFloat(c.machineCount) || 0;
   const mPrc = parseFloat(c.machinePrice) || 0;
-  if (mCnt > 0 || mPrc > 0) {
-    list.push({ name: 'عدد غسيل ماكينة', count: mCnt, price: mPrc, sub: mCnt * mPrc });
-  }
+  if (mCnt > 0 || mPrc > 0) list.push({ name: 'عدد غسيل ماكينة', count: mCnt, price: mPrc, sub: mCnt * mPrc });
   return list;
 }
 
@@ -2040,13 +2048,13 @@ function buildClientWhatsAppText(c) {
 function sendClientToWhatsApp(idx) {
   const c = clientsList[idx];
   if (!c) return;
-  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(buildClientWhatsAppText(c)), '_blank');
+  const phone = normalizePhoneForWhatsApp(c.phone);
+  const text = encodeURIComponent(buildClientWhatsAppText(c));
+  const url = phone ? `https://api.whatsapp.com/send?phone=${phone}&text=${text}` : `https://api.whatsapp.com/send?text=${text}`;
+  window.open(url, '_blank');
 }
 
-/* طباعة فاتورة العميل */
-function printClientRecord(idx) {
-  const c = clientsList[idx];
-  if (!c) return;
+function buildClientInvoiceHTML(c) {
   const printTime = c.time || formatNowShortTime();
   const dateDisplay = c.date || formatTodayDateInput();
   const inqDisplay = c.inq ? ('INQ #' + c.inq) : '-';
@@ -2065,12 +2073,7 @@ function printClientRecord(idx) {
     </tr>
   `);
 
-  let w = window.open('', '_blank', 'width=860,height=840');
-  if (!w) {
-    window.print();
-    return;
-  }
-  w.document.write(`<!DOCTYPE html>
+  return `<!DOCTYPE html>
   <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة عميل - ${c.name || '-'}</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -2086,146 +2089,39 @@ function printClientRecord(idx) {
     @page { size: A4; margin: 12mm; }
     body { background: #ffffff !important; color: #0f172a !important; padding: 22px 24px; }
     .invoice-sheet { max-width: 740px; margin: 0 auto; }
-
-    .header-block {
-      text-align: right;
-      margin-bottom: 20px;
-    }
-    .invoice-title {
-      font-size: 1.9rem;
-      font-weight: 900;
-      color: #0b2d48 !important;
-      line-height: 1.2;
-      margin-bottom: 6px;
-    }
-    .title-bars {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 14px;
-    }
+    .header-block { text-align: right; margin-bottom: 20px; }
+    .invoice-title { font-size: 1.9rem; font-weight: 900; color: #0b2d48 !important; line-height: 1.2; margin-bottom: 6px; }
+    .title-bars { display: flex; align-items: center; gap: 4px; margin-bottom: 14px; }
     .bar-navy { width: 58px; height: 4px; background: #0b2d48 !important; border-radius: 2px; }
     .bar-blue { width: 14px; height: 4px; background: #0284c7 !important; border-radius: 2px; }
     .bar-green { width: 10px; height: 4px; background: #22c55e !important; border-radius: 2px; }
-
-    .meta-details {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #1e293b !important;
-      line-height: 1.8;
-    }
-
-    .client-card {
-      background: #f1f5f9 !important;
-      border: 1.5px solid #cbd5e1 !important;
-      border-radius: 16px;
-      padding: 18px 22px;
-      margin-bottom: 24px;
-      text-align: right;
-    }
-    .client-card-title {
-      font-size: 1.1rem;
-      font-weight: 900;
-      color: #0b2d48 !important;
-      margin-bottom: 10px;
-    }
-    .client-list {
-      list-style: disc inside;
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #1e293b !important;
-      line-height: 2;
-    }
-    .status-green {
-      color: ${isCompleted ? '#16a34a' : '#d97706'} !important;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .check-circle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: ${isCompleted ? '#22c55e' : '#f59e0b'} !important;
-      color: #ffffff !important;
-      font-size: 11px;
-      font-weight: 900;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 24px;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    thead th {
-      background: #0b2d48 !important;
-      color: #ffffff !important;
-      padding: 12px 10px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      text-align: center;
-      border: 1px solid #0b2d48 !important;
-    }
-    tbody td {
-      padding: 12px 10px;
-      border: 1px solid #cbd5e1 !important;
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #0f172a !important;
-      background: #ffffff !important;
-    }
+    .meta-details { font-size: 1rem; font-weight: 800; color: #1e293b !important; line-height: 1.8; }
+    .client-card { background: #f1f5f9 !important; border: 1.5px solid #cbd5e1 !important; border-radius: 16px; padding: 18px 22px; margin-bottom: 24px; text-align: right; }
+    .client-card-title { font-size: 1.1rem; font-weight: 900; color: #0b2d48 !important; margin-bottom: 10px; }
+    .client-list { list-style: disc inside; font-size: 0.98rem; font-weight: 800; color: #1e293b !important; line-height: 2; }
+    .status-green { color: ${isCompleted ? '#16a34a' : '#d97706'} !important; font-weight: 900; display: inline-flex; align-items: center; gap: 6px; }
+    .check-circle { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: ${isCompleted ? '#22c55e' : '#f59e0b'} !important; color: #ffffff !important; font-size: 11px; font-weight: 900; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 24px; border-radius: 8px; overflow: hidden; }
+    thead th { background: #0b2d48 !important; color: #ffffff !important; padding: 12px 10px; font-size: 0.95rem; font-weight: 800; text-align: center; border: 1px solid #0b2d48 !important; }
+    tbody td { padding: 12px 10px; border: 1px solid #cbd5e1 !important; font-size: 0.96rem; font-weight: 700; color: #0f172a !important; background: #ffffff !important; }
     tbody tr:nth-child(even) td { background: #f8fafc !important; }
     .srv-cell { text-align: right; font-weight: 800; padding-right: 16px; }
     .num-cell { text-align: center; font-weight: 800; }
-
-    .grand-wrapper {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 34px;
-    }
-    .grand-box {
-      background: #0b2d48 !important;
-      color: #ffffff !important;
-      border-radius: 10px;
-      padding: 14px 26px;
-      font-size: 1.3rem;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      border-left: 5px solid #0284c7 !important;
-    }
-
-    .sign-footer {
-      text-align: right;
-      font-weight: 900;
-      font-size: 1rem;
-      color: #0f172a !important;
-      padding-top: 8px;
-    }
+    .grand-wrapper { display: flex; justify-content: flex-end; margin-bottom: 34px; }
+    .grand-box { background: #0b2d48 !important; color: #ffffff !important; border-radius: 10px; padding: 14px 26px; font-size: 1.3rem; font-weight: 900; display: inline-flex; align-items: center; gap: 14px; border-left: 5px solid #0284c7 !important; }
+    .sign-footer { text-align: right; font-weight: 900; font-size: 1rem; color: #0f172a !important; padding-top: 8px; }
   </style></head>
   <body>
     <div class="invoice-sheet">
       <div class="header-block">
         <div class="invoice-title">فاتورة عميل</div>
-        <div class="title-bars">
-          <span class="bar-navy"></span>
-          <span class="bar-blue"></span>
-          <span class="bar-green"></span>
-        </div>
+        <div class="title-bars"><span class="bar-navy"></span><span class="bar-blue"></span><span class="bar-green"></span></div>
         <div class="meta-details">
           <div>رقم الفاتورة: ${inqDisplay}</div>
           <div>التاريخ: ${dateDisplay}</div>
           <div>الوقت: ${printTime}</div>
         </div>
       </div>
-
       <div class="client-card">
         <div class="client-card-title">بيانات العميل والخدمة</div>
         <ul class="client-list">
@@ -2235,35 +2131,155 @@ function printClientRecord(idx) {
           <li>طريقة الدفع: ${c.payment || '-'}</li>
         </ul>
       </div>
-
       <table>
-        <thead>
-          <tr>
-            <th style="width:46px;">#</th>
-            <th>الخدمة</th>
-            <th>العدد</th>
-            <th>السعر الفردي</th>
-            <th>الإجمالي</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.join('') || `<tr><td colspan="5" class="num-cell">لا توجد خدمات مسجلة</td></tr>`}
-        </tbody>
+        <thead><tr><th style="width:46px;">#</th><th>الخدمة</th><th>العدد</th><th>السعر الفردي</th><th>الإجمالي</th></tr></thead>
+        <tbody>${rows.join('') || `<tr><td colspan="5" class="num-cell">لا توجد خدمات مسجلة</td></tr>`}</tbody>
       </table>
-
       <div class="grand-wrapper">
-        <div class="grand-box">
-          <span>إجمالي السعر:</span>
-          <span>${(parseFloat(c.total) || 0).toFixed(2)}</span>
-        </div>
+        <div class="grand-box"><span>إجمالي السعر:</span><span>${(parseFloat(c.total) || 0).toFixed(2)}</span></div>
       </div>
-
       <div class="sign-footer">تم بواسطة: ESLAM MARZOUK</div>
     </div>
-  </body></html>`);
+  </body></html>`;
+}
+
+async function sharePrintImageToWhatsApp(htmlDoc, fileName, phoneRaw, captionText) {
+  const host = $('printImageRenderHost');
+  if (!host || typeof html2canvas === 'undefined') {
+    showAppToast('⚠️ تعذر تحميل مولد الصور حالياً');
+    return;
+  }
+  showAppToast('⏳ جاري تجهيز صورة الطباعة...');
+
+  const styleMatch = htmlDoc.match(/<style>([\s\S]*?)<\/style>/i);
+  const bodyMatch = htmlDoc.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  const styleText = styleMatch ? styleMatch[1] : '';
+  const bodyText = bodyMatch ? bodyMatch[1] : htmlDoc;
+
+  host.innerHTML = `<style>${styleText}</style><div style="background:#fff;width:780px;">${bodyText}</div>`;
+  await new Promise(r => setTimeout(r, 120));
+
+  try {
+    const canvas = await html2canvas(host.firstElementChild || host, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff'
+    });
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 0.95));
+    host.innerHTML = '';
+    if (!blob) throw new Error('blob failed');
+
+    const file = new File([blob], fileName, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      await navigator.share({
+        files: [file],
+        title: captionText,
+        text: captionText
+      });
+      showAppToast('✅ تم إرسال صورة الطباعة');
+      return;
+    }
+
+    // بديل موثوق: تحميل الصورة ثم فتح واتساب
+    const dlUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = dlUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
+
+    const phone = normalizePhoneForWhatsApp(phoneRaw);
+    const waUrl = phone
+      ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(captionText + '\n(تم حفظ صورة الطباعة على جهازك لإرفاقها)')}`
+      : `https://api.whatsapp.com/send?text=${encodeURIComponent(captionText + '\n(تم حفظ صورة الطباعة على جهازك لإرفاقها)')}`;
+    window.open(waUrl, '_blank');
+    showAppToast('📥 تم حفظ صورة الطباعة وفتح واتساب');
+  } catch (err) {
+    host.innerHTML = '';
+    showAppToast('⚠️ تعذر مشاركة الصورة مباشرة');
+  }
+}
+
+function sendClientPrintImageToWhatsApp(idx) {
+  const c = clientsList[idx];
+  if (!c) return;
+  const html = buildClientInvoiceHTML(c);
+  const caption = `فاتورة عميل: ${c.name || '-'} | INQ #${c.inq || '-'} | الإجمالي: ${(parseFloat(c.total) || 0).toFixed(2)}`;
+  sharePrintImageToWhatsApp(html, `invoice_${c.inq || idx + 1}.png`, c.phone, caption);
+}
+
+function printClientRecord(idx) {
+  const c = clientsList[idx];
+  if (!c) return;
+  const html = buildClientInvoiceHTML(c);
+  let w = window.open('', '_blank', 'width=860,height=840');
+  if (!w) { window.print(); return; }
+  w.document.write(html);
   w.document.close();
   w.focus();
   setTimeout(function(){ w.print(); w.close(); }, 500);
+}
+
+/* ==================== تصدير واستيراد نسخة احتياطية ==================== */
+function exportAllBackup() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    inspectionState,
+    inspectionLogs,
+    clientsList
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `TECHNICAL24_SP3_Backup_${formatTodayDateInput()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  showAppToast('✅ تم تصدير النسخة الاحتياطية');
+}
+
+function triggerImportBackup() {
+  if ($('backupFileInput')) $('backupFileInput').click();
+}
+
+function importBackupFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || '{}'));
+      if (Array.isArray(data.clientsList)) {
+        // دمج بدون حذف السجلات الحالية
+        const seen = new Set(clientsList.map(c => `${c.inq}|${c.name}|${c.date}|${c.time}`));
+        data.clientsList.forEach(c => {
+          const key = `${c.inq}|${c.name}|${c.date}|${c.time}`;
+          if (!seen.has(key)) { clientsList.push(c); seen.add(key); }
+        });
+        saveClientsList();
+      }
+      if (Array.isArray(data.inspectionLogs)) {
+        const seenLogs = new Set(inspectionLogs.map(l => `${l.inq}|${l.date}|${l.time}`));
+        data.inspectionLogs.forEach(l => {
+          const key = `${l.inq}|${l.date}|${l.time}`;
+          if (!seenLogs.has(key)) { inspectionLogs.push(l); seenLogs.add(key); }
+        });
+        saveInspectionLogs();
+      }
+      renderInspection();
+      renderInspectionLogs();
+      renderClients();
+      showAppToast('✅ تم دمج واستيراد النسخة الاحتياطية بنجاح');
+    } catch (_) {
+      showAppToast('❌ ملف النسخة الاحتياطية غير صالح');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
 }
 
 function renderClients() {
@@ -2295,9 +2311,10 @@ function renderClients() {
       <td class="no-print">
         <div class="client-actions-stack">
           <button class="act pr-mini" onclick="printClientRecord(${idx})" title="طباعة"><i class="fa-solid fa-print"></i> طباعة</button>
+          <button class="act wa-img" onclick="sendClientPrintImageToWhatsApp(${idx})" title="إرسال صورة الطباعة واتساب"><i class="fa-solid fa-image"></i> صورة واتساب</button>
+          <button class="act wa-mini" onclick="sendClientToWhatsApp(${idx})" title="واتساب نص"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
           <button class="act edit" onclick="editClientRecord(${idx})" title="تعديل"><i class="fa-solid fa-pen"></i> تعديل</button>
           <button class="act del" onclick="deleteClientRecord(${idx})" title="حذف"><i class="fa-solid fa-trash"></i> حذف</button>
-          <button class="act wa-mini" onclick="sendClientToWhatsApp(${idx})" title="واتساب"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
         </div>
       </td>
     </tr>
@@ -2306,7 +2323,7 @@ function renderClients() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  let savedLang = localStorage.getItem('TECHNICAL_24_insp_lang') || 'ar';
+  let savedLang = localStorage.getItem(STORAGE_KEYS.lang) || 'ar';
   if ($('appLangSelect')) {
     $('appLangSelect').value = savedLang;
     changeLanguage(savedLang);
