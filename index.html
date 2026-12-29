@@ -51,7 +51,6 @@
       font-family: 'Inter', 'Cairo', sans-serif;
     }
 
-    /* Reference-style report card (no green) */
     .report-card {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -64,9 +63,9 @@
       background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
       color: #ffffff;
       padding: 16px 20px;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
     }
 
@@ -79,6 +78,20 @@
       border-radius: 10px;
       font-size: 16px;
       letter-spacing: 0.5px;
+      justify-self: start;
+    }
+
+    .report-title-center {
+      font-size: 20px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .report-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-self: end;
     }
 
     .report-pill-inq {
@@ -193,16 +206,10 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <!-- Live 12h English Clock -->
         <div class="bg-white/15 border border-white/25 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2">
           <span>🕒</span>
           <span id="liveClockEn" class="num-en">--:--:-- AM</span>
         </div>
-
-        <button type="button" onclick="openInstallModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-white/25">
-          <span>📲</span>
-          <span>تثبيت / اختصار SP3</span>
-        </button>
       </div>
     </div>
 
@@ -292,10 +299,10 @@
           </div>
         </div>
 
-        <!-- Item Counts for Current Floor/Band -->
+        <!-- Item Counts for Current Floor -->
         <div class="rounded-2xl bg-sky-50/70 border border-sky-100 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-sky-900">حصر أعداد الدور / البند الحالي</h3>
+            <h3 class="text-sm font-extrabold text-sky-900">حصر أعداد الدور الحالي</h3>
             <button type="button" onclick="clearFloorInputs()" class="text-xs font-bold text-sky-700 hover:underline">تفريغ الأعداد</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -322,7 +329,7 @@
           </div>
 
           <button type="button" onclick="addFloorBand()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] transition text-white font-extrabold text-sm shadow">
-            ➕ إضافة الدور / البند للتجميع التلقائي
+            ➕ إضافة الدور للتجميع التلقائي
           </button>
         </div>
 
@@ -545,32 +552,6 @@
     </div>
   </div>
 
-  <!-- Install / Shortcut Guide Modal -->
-  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-sky-100 space-y-4">
-      <div class="flex items-center gap-3">
-        <div class="w-14 h-14 rounded-2xl ice-gradient text-white flex flex-col items-center justify-center shadow">
-          <span class="text-[10px]">❄️</span>
-          <span class="text-base font-extrabold leading-none">SP3</span>
-        </div>
-        <div>
-          <h3 class="text-lg font-extrabold text-sky-900">التثبيت وإنشاء اختصار SP3</h3>
-          <p class="text-xs text-slate-500">ثبّت التطبيق على الشاشة الرئيسية أو سطح المكتب</p>
-        </div>
-      </div>
-
-      <div class="space-y-2.5 text-sm text-slate-700 bg-sky-50/70 p-4 rounded-2xl border border-sky-100">
-        <p class="font-bold">• في Chrome (أندرويد / كمبيوتر): اضغط قائمة ⋮ ثم <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</p>
-        <p class="font-bold">• في Safari (آيفون): اضغط زر المشاركة ثم <strong>إضافة إلى الشاشة الرئيسية</strong>.</p>
-      </div>
-
-      <div class="flex gap-2.5">
-        <button id="nativeInstallBtn" type="button" onclick="triggerNativeInstall()" class="hidden flex-1 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">⬇️ تثبيت الآن</button>
-        <button type="button" onclick="closeInstallModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">حسناً</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Dedicated Print Area -->
   <div id="printArea" class="hidden"></div>
 
@@ -626,23 +607,6 @@
       }
     })();
 
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('nativeInstallBtn').classList.remove('hidden');
-    });
-
-    function openInstallModal() { document.getElementById('installModal').classList.remove('hidden'); }
-    function closeInstallModal() { document.getElementById('installModal').classList.add('hidden'); }
-    async function triggerNativeInstall() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      closeInstallModal();
-    }
-
     // =========================================================================
     // 2. English 12-Hour Clock & Date Helpers
     // =========================================================================
@@ -675,8 +639,8 @@
     // 3. State & Persistence
     // =========================================================================
     const STORAGE_KEYS = {
-      INSPECTIONS: 'sp3_inspections_v2',
-      REGISTRATIONS: 'sp3_registrations_v2'
+      INSPECTIONS: 'sp3_inspections_v3',
+      REGISTRATIONS: 'sp3_registrations_v3'
     };
 
     let inspections = loadStorage(STORAGE_KEYS.INSPECTIONS);
@@ -751,6 +715,14 @@
     // =========================================================================
     // 5. Page 1: Inspection Logic
     // =========================================================================
+    const INSPECTION_FIELDS = [
+      { key: 'duct', label: 'الدكت' },
+      { key: 'split', label: 'الاسبليت' },
+      { key: 'vents', label: 'فتحات التهويه' },
+      { key: 'wash', label: 'غسيل ماكينه خارجيه' },
+      { key: 'cassette', label: 'كاسيت المطبخ' }
+    ];
+
     function toggleLocationDrawer() {
       const drawer = document.getElementById('locationDrawer');
       const arrow = document.getElementById('insp-location-arrow');
@@ -772,7 +744,7 @@
     }
 
     function addFloorBand() {
-      const floor = document.getElementById('insp-floor').value || 'بند عام';
+      const floor = document.getElementById('insp-floor').value;
       const duct = parseInt(document.getElementById('floor-duct').value || '0', 10) || 0;
       const split = parseInt(document.getElementById('floor-split').value || '0', 10) || 0;
       const vents = parseInt(document.getElementById('floor-vents').value || '0', 10) || 0;
@@ -787,7 +759,7 @@
       currentFloorBands.push({ id: Date.now() + Math.random(), floor, duct, split, vents, wash, cassette });
       clearFloorInputs();
       renderFloorBands();
-      showToast('✅ تم إضافة ' + floor + ' للتجميع التلقائي');
+      showToast('✅ تم إضافة الدور للتجميع التلقائي');
     }
 
     function removeFloorBand(id) {
@@ -806,6 +778,12 @@
       }, { duct: 0, split: 0, vents: 0, wash: 0, cassette: 0 });
     }
 
+    function formatNonZeroInspectionParts(obj) {
+      return INSPECTION_FIELDS
+        .filter(f => Number(obj[f.key] || 0) > 0)
+        .map(f => `${f.label}: ${Number(obj[f.key])}`);
+    }
+
     function renderFloorBands() {
       const tbody = document.getElementById('floorBandsBody');
       const totals = computeInspectionTotals(currentFloorBands);
@@ -816,7 +794,7 @@
       document.getElementById('sum-vents').textContent = totals.vents;
       document.getElementById('sum-wash').textContent = totals.wash;
       document.getElementById('sum-cassette').textContent = totals.cassette;
-      document.getElementById('insp-total-units').textContent = totalUnits + ' Units';
+      document.getElementById('insp-total-units').textContent = totalUnits;
 
       if (!currentFloorBands.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">لم تتم إضافة أدوار بعد</td></tr>';
@@ -825,7 +803,7 @@
 
       tbody.innerHTML = currentFloorBands.map(b => `
         <tr>
-          <td class="py-2.5 px-3 font-bold text-sky-900">${escapeHtml(b.floor)}</td>
+          <td class="py-2.5 px-3 font-bold text-sky-900">${escapeHtml(b.floor || '-')}</td>
           <td class="py-2.5 px-2 text-center font-bold num-en">${b.duct}</td>
           <td class="py-2.5 px-2 text-center font-bold num-en">${b.split}</td>
           <td class="py-2.5 px-2 text-center font-bold num-en">${b.vents}</td>
@@ -856,7 +834,7 @@
       if (!bandsToSave.length && (directDuct + directSplit + directVents + directWash + directCassette > 0)) {
         bandsToSave.push({
           id: Date.now(),
-          floor: document.getElementById('insp-floor').value || 'بند عام',
+          floor: document.getElementById('insp-floor').value || '',
           duct: directDuct,
           split: directSplit,
           vents: directVents,
@@ -950,29 +928,30 @@
         return;
       }
 
-      list.innerHTML = inspections.map(rec => `
-        <div class="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-sky-900 text-base num-en">INQ: ${escapeHtml(rec.inq)}</span>
-              <span class="text-xs font-bold bg-white border border-sky-200 text-sky-800 px-2.5 py-0.5 rounded-full">${escapeHtml(rec.status)}</span>
-              ${rec.location ? `<span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full">📍 ${escapeHtml(rec.location)}</span>` : ''}
+      list.innerHTML = inspections.map(rec => {
+        const parts = formatNonZeroInspectionParts(rec.totals || {});
+        return `
+          <div class="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-sky-900 text-base num-en">INQ: ${escapeHtml(rec.inq)}</span>
+                <span class="text-xs font-bold bg-white border border-sky-200 text-sky-800 px-2.5 py-0.5 rounded-full">${escapeHtml(rec.status)}</span>
+                ${rec.location ? `<span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full">📍 ${escapeHtml(rec.location)}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-600 font-semibold num-en">
+                ${escapeHtml(rec.mobile)}  |  ${escapeHtml(rec.date)}  |  ${escapeHtml(rec.time)}
+              </div>
+              ${parts.length ? `<div class="text-xs text-sky-800 font-bold num-en">${parts.join(' | ')}</div>` : ''}
             </div>
-            <div class="text-xs text-slate-600 font-semibold num-en">
-              ${escapeHtml(rec.mobile)}  |  ${escapeHtml(rec.date)}  |  ${escapeHtml(rec.time)}
-            </div>
-            <div class="text-xs text-sky-800 font-bold">
-              دكت: ${rec.totals.duct} | اسبليت: ${rec.totals.split} | تهويه: ${rec.totals.vents} | غسيل: ${rec.totals.wash} | كاسيت: ${rec.totals.cassette}
+            <div class="flex flex-wrap gap-1.5 shrink-0">
+              <button type="button" onclick="editInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
+              <button type="button" onclick="printInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
+              <button type="button" onclick="shareInspectionImage('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">📲 واتس</button>
+              <button type="button" onclick="deleteInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
             </div>
           </div>
-          <div class="flex flex-wrap gap-1.5 shrink-0">
-            <button type="button" onclick="editInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
-            <button type="button" onclick="printInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
-            <button type="button" onclick="shareInspectionImage('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">📲 واتس</button>
-            <button type="button" onclick="deleteInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -1144,28 +1123,37 @@
     }
 
     // =========================================================================
-    // 7. Reference-Style Table Print Layouts (No Green, English Date/Time)
+    // 7. Print Layouts (Registered items only, no zeros)
     // =========================================================================
     function printInspection(id) {
       const rec = inspections.find(r => r.id === id);
       if (!rec) return;
       const area = document.getElementById('printArea');
 
-      const bandRows = (rec.bands || []).map(b => `
-        <tr>
-          <th>${escapeHtml(b.floor)}</th>
-          <td class="num-en">دكت: ${b.duct} | اسبليت: ${b.split} | تهويه: ${b.vents} | غسيل: ${b.wash} | كاسيت: ${b.cassette}</td>
-        </tr>
-      `).join('');
+      const bandRows = (rec.bands || [])
+        .map(b => {
+          const parts = formatNonZeroInspectionParts(b);
+          if (!parts.length) return '';
+          return `
+            <tr>
+              <th>${escapeHtml(b.floor || 'المعاينة')}</th>
+              <td class="num-en">${parts.join(' | ')}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const totalParts = formatNonZeroInspectionParts(rec.totals || {});
+      const totalRow = totalParts.length
+        ? `<tr><th>الإجمالي التلقائي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;">${totalParts.join(' | ')}</td></tr>`
+        : '';
 
       area.innerHTML = `
         <div dir="rtl" class="report-card">
           <div class="report-header">
-            <div class="flex items-center gap-3">
-              <span class="report-badge-sp3">SP3</span>
-              <span style="font-size:19px;font-weight:900;">معاينه عميل جديد</span>
-            </div>
-            <div class="flex items-center gap-2">
+            <span class="report-badge-sp3">SP3</span>
+            <div class="report-title-center">معاينه عميل</div>
+            <div class="report-pills">
               <span class="report-pill-status">${escapeHtml(rec.status)}</span>
               <span class="report-pill-inq num-en">INQ: ${escapeHtml(rec.inq)}</span>
             </div>
@@ -1180,15 +1168,10 @@
               <tbody>
                 <tr><th>رقم INQ</th><td class="num-en">${escapeHtml(rec.inq)}</td></tr>
                 <tr><th>رقم الجوال</th><td class="num-en">${escapeHtml(rec.mobile)}</td></tr>
-                <tr><th>الموقع</th><td>${escapeHtml(rec.location || '-')}</td></tr>
+                ${rec.location ? `<tr><th>الموقع</th><td>${escapeHtml(rec.location)}</td></tr>` : ''}
                 <tr><th>الحالة</th><td>${escapeHtml(rec.status)}</td></tr>
                 ${bandRows}
-                <tr>
-                  <th>الإجمالي التلقائي</th>
-                  <td class="num-en" style="background:#f0f9ff;color:#0369a1;">
-                    دكت: ${rec.totals.duct} | اسبليت: ${rec.totals.split} | تهويه: ${rec.totals.vents} | غسيل: ${rec.totals.wash} | كاسيت: ${rec.totals.cassette}
-                  </td>
-                </tr>
+                ${totalRow}
               </tbody>
             </table>
           </div>
@@ -1208,7 +1191,7 @@
       const area = document.getElementById('printArea');
 
       const serviceRows = (rec.items || [])
-        .filter(i => i.qty > 0 && i.price > 0)
+        .filter(i => Number(i.qty) > 0 && Number(i.price) > 0)
         .map(i => `
           <tr>
             <th>${escapeHtml(i.label)}</th>
@@ -1220,14 +1203,16 @@
         ? `<tr><th>طريقة الدفع</th><td>${escapeHtml(rec.payment)}</td></tr>`
         : '';
 
+      const totalRow = Number(rec.grandTotal || 0) > 0
+        ? `<tr><th>الإجمالي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;">${Number(rec.grandTotal).toFixed(2)} SAR</td></tr>`
+        : '';
+
       area.innerHTML = `
         <div dir="rtl" class="report-card">
           <div class="report-header">
-            <div class="flex items-center gap-3">
-              <span class="report-badge-sp3">SP3</span>
-              <span style="font-size:20px;font-weight:900;">SP3</span>
-            </div>
-            <div class="flex items-center gap-2">
+            <span class="report-badge-sp3">SP3</span>
+            <div class="report-title-center">تفاصيل الخدمه</div>
+            <div class="report-pills">
               <span class="report-pill-status">${escapeHtml(rec.status)}</span>
               <span class="report-pill-inq num-en">INQ: ${escapeHtml(rec.inq)}</span>
             </div>
@@ -1246,10 +1231,7 @@
                 <tr><th>الحالة</th><td>${escapeHtml(rec.status)}</td></tr>
                 ${paymentRow}
                 ${serviceRows}
-                <tr>
-                  <th>الإجمالي</th>
-                  <td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;">${Number(rec.grandTotal || 0).toFixed(2)} SAR</td>
-                </tr>
+                ${totalRow}
               </tbody>
             </table>
           </div>
@@ -1264,7 +1246,7 @@
     }
 
     // =========================================================================
-    // 8. Offline Canvas Table Image Export for WhatsApp (No Green, English Date/Time)
+    // 8. Offline Canvas Table Image Export for WhatsApp
     // =========================================================================
     function renderCanvasTableCard(title, badgeText, metaLine, rows, footerRight) {
       const labelColW = 310;
@@ -1289,7 +1271,6 @@
       ctx.lineWidth = 3;
       ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
-      // Header
       const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
       grad.addColorStop(0, '#0369a1');
       grad.addColorStop(1, '#0284c7');
@@ -1304,15 +1285,14 @@
       ctx.fillText('SP3', canvas.width - 96, 70);
 
       ctx.font = 'bold 30px Cairo, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(title, canvas.width - 168, 70);
+      ctx.textAlign = 'center';
+      ctx.fillText(title, canvas.width / 2, 70);
 
       ctx.fillStyle = '#f0f9ff';
       ctx.font = 'bold 20px Arial, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(badgeText, 36, 68);
 
-      // Meta row (English Date & Time)
       ctx.fillStyle = '#f0f9ff';
       ctx.fillRect(12, topH, canvas.width - 24, metaH);
       ctx.fillStyle = '#0369a1';
@@ -1320,7 +1300,6 @@
       ctx.textAlign = 'center';
       ctx.fillText(metaLine, canvas.width / 2, topH + 33);
 
-      // Table rows
       let y = topH + metaH + 18;
       rows.forEach((r) => {
         ctx.fillStyle = r.highlight ? '#f0f9ff' : '#ffffff';
@@ -1349,7 +1328,6 @@
         y += rowH;
       });
 
-      // Footer
       ctx.fillStyle = '#f8fbff';
       ctx.fillRect(12, canvas.height - footerH - 10, canvas.width - 24, footerH);
       ctx.strokeStyle = '#dbeafe';
@@ -1398,23 +1376,27 @@
     function shareInspectionImage(id) {
       const rec = inspections.find(r => r.id === id);
       if (!rec) return;
+
+      const bandRows = (rec.bands || [])
+        .map(b => {
+          const parts = formatNonZeroInspectionParts(b);
+          if (!parts.length) return null;
+          return { label: b.floor || 'المعاينة', value: parts.join(' | ') };
+        })
+        .filter(Boolean);
+
+      const totalParts = formatNonZeroInspectionParts(rec.totals || {});
       const rows = [
         { label: 'رقم INQ', value: rec.inq },
         { label: 'رقم الجوال', value: rec.mobile },
-        { label: 'الموقع', value: rec.location || '-' },
+        ...(rec.location ? [{ label: 'الموقع', value: rec.location }] : []),
         { label: 'الحالة', value: rec.status },
-        ...(rec.bands || []).map(b => ({
-          label: b.floor,
-          value: `Duct ${b.duct} | Split ${b.split} | Vents ${b.vents} | Wash ${b.wash} | Cassette ${b.cassette}`
-        })),
-        {
-          label: 'الإجمالي التلقائي',
-          value: `Duct ${rec.totals.duct} | Split ${rec.totals.split} | Vents ${rec.totals.vents} | Wash ${rec.totals.wash} | Cassette ${rec.totals.cassette}`,
-          highlight: true
-        }
+        ...bandRows,
+        ...(totalParts.length ? [{ label: 'الإجمالي التلقائي', value: totalParts.join(' | '), highlight: true }] : [])
       ];
+
       const canvas = renderCanvasTableCard(
-        'معاينه عميل جديد',
+        'معاينه عميل',
         rec.status,
         `Date: ${rec.date}  |  Time: ${rec.time}`,
         rows,
@@ -1426,7 +1408,7 @@
     function shareRegistrationImage(id) {
       const rec = registrations.find(r => r.id === id);
       if (!rec) return;
-      const activeItems = (rec.items || []).filter(i => i.qty > 0 && i.price > 0);
+      const activeItems = (rec.items || []).filter(i => Number(i.qty) > 0 && Number(i.price) > 0);
       const rows = [
         { label: 'INQ', value: rec.inq },
         { label: 'اسم العميل', value: rec.name },
@@ -1437,14 +1419,14 @@
           label: i.label,
           value: `Qty ${i.qty} | Unit ${Number(i.price).toFixed(2)} | VAT 15%: ${Number(i.total).toFixed(2)} SAR`
         })),
-        {
+        ...(Number(rec.grandTotal || 0) > 0 ? [{
           label: 'الإجمالي',
-          value: `${Number(rec.grandTotal || 0).toFixed(2)} SAR`,
+          value: `${Number(rec.grandTotal).toFixed(2)} SAR`,
           highlight: true
-        }
+        }] : [])
       ];
       const canvas = renderCanvasTableCard(
-        'SP3',
+        'تفاصيل الخدمه',
         rec.status,
         `Date: ${rec.date}  |  Time: ${rec.time}`,
         rows,
