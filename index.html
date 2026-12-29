@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -10,10 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="SP3" />
   <title>SP3 ❄️ للمكيفات - إدارة ومتابعة العملاء</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Arabic Font (Cairo + Inter fallback) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -24,16 +21,6 @@
         extend: {
           fontFamily: {
             sans: ['Cairo', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            sp3: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              600: '#0284c7',
-              700: '#0369a1',
-              800: '#075985',
-            }
           }
         }
       }
@@ -48,7 +35,6 @@
       overflow-x: hidden;
     }
 
-    /* Custom subtle glass & card depth */
     .card-surface {
       background: #ffffff;
       border: 1px solid #dbeafe;
@@ -59,7 +45,105 @@
       background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0ea5e9 100%);
     }
 
-    /* Toast slide-in animation */
+    .num-en {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+
+    /* Reference-style report card (no green) */
+    .report-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
+    }
+
+    .report-header {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .report-badge-sp3 {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .report-pill-inq {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .report-pill-status {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0c4a6e;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .report-table th,
+    .report-table td {
+      border: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .report-table th {
+      background: #f0f9ff;
+      color: #0369a1;
+      font-weight: 800;
+      width: 34%;
+      text-align: right;
+    }
+
+    .report-table td {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .report-footer {
+      background: #f8fbff;
+      border-top: 1px solid #dbeafe;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
     @keyframes toastIn {
       from { transform: translateY(-18px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
@@ -68,7 +152,6 @@
       animation: toastIn 0.28s ease-out forwards;
     }
 
-    /* Print styling: strictly separate inspection vs client registration */
     @media print {
       body * {
         visibility: hidden !important;
@@ -82,7 +165,7 @@
         inset: 0;
         width: 100%;
         background: #ffffff !important;
-        padding: 18px !important;
+        padding: 14px !important;
       }
       .no-print {
         display: none !important;
@@ -99,7 +182,6 @@
   <header class="ice-gradient text-white shadow-lg no-print">
     <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <!-- SP3 External-Style Badge Icon -->
         <div class="w-14 h-14 rounded-2xl bg-white text-sky-700 flex flex-col items-center justify-center shadow-md border-2 border-sky-200 select-none shrink-0">
           <span class="text-[10px] leading-none">❄️</span>
           <span class="text-lg font-extrabold tracking-tight leading-tight">SP3</span>
@@ -110,7 +192,13 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Live 12h English Clock -->
+        <div class="bg-white/15 border border-white/25 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2">
+          <span>🕒</span>
+          <span id="liveClockEn" class="num-en">--:--:-- AM</span>
+        </div>
+
         <button type="button" onclick="openInstallModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-white/25">
           <span>📲</span>
           <span>تثبيت / اختصار SP3</span>
@@ -146,7 +234,7 @@
             <h2 class="text-lg sm:text-xl font-extrabold text-sky-900">معاينة عميل جديد</h2>
             <p class="text-xs text-slate-500">أضف الأدوار والبنود ليتم التجميع التلقائي، ثم احفظ العميل في سجل المعاينة.</p>
           </div>
-          <span id="inspEditingBanner" class="hidden bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-xl">
+          <span id="inspEditingBanner" class="hidden bg-sky-100 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-xl">
             ✏️ وضع تعديل معاينة
           </span>
         </div>
@@ -155,11 +243,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم INQ (أرقام فقط)</label>
-            <input id="insp-inq" type="text" inputmode="numeric" placeholder="مثال: 1045" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input id="insp-inq" type="text" inputmode="numeric" placeholder="1045" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">جوال العميل (أرقام فقط)</label>
-            <input id="insp-mobile" type="text" inputmode="numeric" placeholder="05xxxxxxxx" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input id="insp-mobile" type="text" inputmode="numeric" placeholder="05xxxxxxxx" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">الحالة</label>
@@ -172,7 +260,7 @@
           </div>
         </div>
 
-        <!-- Hidden Location Drawer Trigger + Floor Selector -->
+        <!-- Hidden Location Drawer + Floor Selector -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">الموقع (اختياري - قائمة مخفية)</label>
@@ -181,7 +269,6 @@
               <span id="insp-location-arrow">▼</span>
             </button>
 
-            <!-- Hidden Expandable Location Drawer -->
             <div id="locationDrawer" class="hidden mt-2 p-3 rounded-2xl bg-sky-50 border border-sky-200 grid grid-cols-3 gap-2">
               <button type="button" onclick="selectLocation('مبني')" class="loc-opt py-2 px-2 rounded-xl bg-white hover:bg-sky-600 hover:text-white border border-sky-200 text-xs font-extrabold transition">مبني</button>
               <button type="button" onclick="selectLocation('فيلا')" class="loc-opt py-2 px-2 rounded-xl bg-white hover:bg-sky-600 hover:text-white border border-sky-200 text-xs font-extrabold transition">فيلا</button>
@@ -214,23 +301,23 @@
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">عدد الدكت</label>
-              <input id="floor-duct" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
+              <input id="floor-duct" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">عدد الاسبليت</label>
-              <input id="floor-split" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
+              <input id="floor-split" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">فتحات التهويه</label>
-              <input id="floor-vents" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
+              <input id="floor-vents" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">غسيل ماكينه خارجيه</label>
-              <input id="floor-wash" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
+              <input id="floor-wash" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
             </div>
             <div class="col-span-2 sm:col-span-1">
               <label class="block text-xs font-bold text-slate-700 mb-1">كاسيت المطبخ</label>
-              <input id="floor-cassette" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
+              <input id="floor-cassette" type="text" inputmode="numeric" placeholder="0" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-bold text-center" />
             </div>
           </div>
 
@@ -243,28 +330,28 @@
         <div class="rounded-2xl ice-gradient text-white p-4 shadow-md">
           <div class="flex items-center justify-between mb-3">
             <span class="text-sm font-extrabold">التجميع التلقائي لكل بند</span>
-            <span id="insp-total-units" class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">0 وحدة</span>
+            <span id="insp-total-units" class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold num-en">0</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
             <div class="bg-white/15 rounded-xl p-2.5">
               <div class="text-[11px] text-sky-100">الدكت</div>
-              <div id="sum-duct" class="text-lg font-extrabold">0</div>
+              <div id="sum-duct" class="text-lg font-extrabold num-en">0</div>
             </div>
             <div class="bg-white/15 rounded-xl p-2.5">
               <div class="text-[11px] text-sky-100">الاسبليت</div>
-              <div id="sum-split" class="text-lg font-extrabold">0</div>
+              <div id="sum-split" class="text-lg font-extrabold num-en">0</div>
             </div>
             <div class="bg-white/15 rounded-xl p-2.5">
               <div class="text-[11px] text-sky-100">فتحات التهويه</div>
-              <div id="sum-vents" class="text-lg font-extrabold">0</div>
+              <div id="sum-vents" class="text-lg font-extrabold num-en">0</div>
             </div>
             <div class="bg-white/15 rounded-xl p-2.5">
               <div class="text-[11px] text-sky-100">غسيل خارجيه</div>
-              <div id="sum-wash" class="text-lg font-extrabold">0</div>
+              <div id="sum-wash" class="text-lg font-extrabold num-en">0</div>
             </div>
             <div class="bg-white/15 rounded-xl p-2.5 col-span-2 sm:col-span-1">
               <div class="text-[11px] text-sky-100">كاسيت المطبخ</div>
-              <div id="sum-cassette" class="text-lg font-extrabold">0</div>
+              <div id="sum-cassette" class="text-lg font-extrabold num-en">0</div>
             </div>
           </div>
         </div>
@@ -291,9 +378,9 @@
           </table>
         </div>
 
-        <!-- Action Buttons: Save Client (keeps data safe) & New Form Reset -->
+        <!-- Action Buttons -->
         <div class="flex flex-col sm:flex-row gap-3">
-          <button type="button" onclick="saveInspection()" class="flex-1 py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white font-extrabold text-base shadow-md">
+          <button type="button" onclick="saveInspection()" class="flex-1 py-3.5 px-5 rounded-xl bg-sky-700 hover:bg-sky-800 active:scale-[0.99] transition text-white font-extrabold text-base shadow-md">
             💾 حفظ العميل في سجل المعاينة
           </button>
           <button type="button" onclick="resetInspectionForm(true)" class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
@@ -302,7 +389,7 @@
         </div>
       </div>
 
-      <!-- Saved Inspections Log (سجل المعاينة) -->
+      <!-- Saved Inspections Log -->
       <div class="card-surface rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-extrabold text-sky-900">📋 سجل المعاينة</h3>
@@ -320,7 +407,7 @@
             <h2 class="text-lg sm:text-xl font-extrabold text-sky-900">تسجيل عميل جديد</h2>
             <p class="text-xs text-slate-500">يتم احتساب ضريبة القيمة المضافة 15% تلقائياً مع دعم الكسور والهللات.</p>
           </div>
-          <span id="regEditingBanner" class="hidden bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-xl">
+          <span id="regEditingBanner" class="hidden bg-sky-100 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-xl">
             ✏️ وضع تعديل عميل
           </span>
         </div>
@@ -329,7 +416,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم INQ (أرقام فقط)</label>
-            <input id="reg-inq" type="text" inputmode="numeric" placeholder="مثال: 1045" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input id="reg-inq" type="text" inputmode="numeric" placeholder="1045" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">اسم العميل</label>
@@ -337,53 +424,49 @@
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم الجوال (أرقام فقط)</label>
-            <input id="reg-mobile" type="text" inputmode="numeric" placeholder="05xxxxxxxx" oninput="onlyDigits(this)" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input id="reg-mobile" type="text" inputmode="numeric" placeholder="05xxxxxxxx" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
         </div>
 
-        <!-- Services Pricing Table (Qty + Unit Price with decimals/halalas + 15% VAT) -->
+        <!-- Services Pricing Table -->
         <div class="rounded-2xl bg-sky-50/60 border border-sky-100 p-4 space-y-3">
           <h3 class="text-sm font-extrabold text-sky-900">تسجيل الخدمات والأسعار (شامل كسور وهللات + ضريبة 15%)</h3>
 
           <div class="space-y-3" id="servicesRows">
-            <!-- Duct -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-3 rounded-xl border border-sky-100">
               <div class="sm:col-span-3 font-extrabold text-sm text-sky-900">الدكت</div>
               <div class="grid grid-cols-2 gap-2 sm:col-span-5">
-                <input id="srv-duct-qty" type="number" min="0" step="1" placeholder="العدد" oninput="calcRegistrationTotals()" class="rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
-                <input id="srv-duct-price" type="number" min="0" step="0.01" placeholder="السعر الفردي" oninput="calcRegistrationTotals()" class="rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
+                <input id="srv-duct-qty" type="number" min="0" step="1" placeholder="العدد" oninput="calcRegistrationTotals()" class="num-en rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
+                <input id="srv-duct-price" type="number" min="0" step="0.01" placeholder="السعر الفردي" oninput="calcRegistrationTotals()" class="num-en rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
               </div>
-              <div id="srv-duct-total" class="sm:col-span-4 text-xs sm:text-sm font-extrabold text-sky-700 text-left sm:text-center">بالضريبة: 0.00</div>
+              <div id="srv-duct-total" class="sm:col-span-4 text-xs sm:text-sm font-extrabold text-sky-700 text-left sm:text-center num-en">0.00</div>
             </div>
 
-            <!-- Split -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-3 rounded-xl border border-sky-100">
               <div class="sm:col-span-3 font-extrabold text-sm text-sky-900">الاسبليت</div>
               <div class="grid grid-cols-2 gap-2 sm:col-span-5">
-                <input id="srv-split-qty" type="number" min="0" step="1" placeholder="العدد" oninput="calcRegistrationTotals()" class="rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
-                <input id="srv-split-price" type="number" min="0" step="0.01" placeholder="السعر الفردي" oninput="calcRegistrationTotals()" class="rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
+                <input id="srv-split-qty" type="number" min="0" step="1" placeholder="العدد" oninput="calcRegistrationTotals()" class="num-en rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
+                <input id="srv-split-price" type="number" min="0" step="0.01" placeholder="السعر الفردي" oninput="calcRegistrationTotals()" class="num-en rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
               </div>
-              <div id="srv-split-total" class="sm:col-span-4 text-xs sm:text-sm font-extrabold text-sky-700 text-left sm:text-center">بالضريبة: 0.00</div>
+              <div id="srv-split-total" class="sm:col-span-4 text-xs sm:text-sm font-extrabold text-sky-700 text-left sm:text-center num-en">0.00</div>
             </div>
 
-            <!-- Exterior Wash -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-3 rounded-xl border border-sky-100">
               <div class="sm:col-span-3 font-extrabold text-sm text-sky-900">غسيل ماكينه خارجيه</div>
               <div class="grid grid-cols-2 gap-2 sm:col-span-5">
-                <input id="srv-wash-qty" type="number" min="0" step="1" placeholder="العدد" oninput="calcRegistrationTotals()" class="rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
-                <input id="srv-wash-price" type="number" min="0" step="0.01" placeholder="السعر الفردي" oninput="calcRegistrationTotals()" class="rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
+                <input id="srv-wash-qty" type="number" min="0" step="1" placeholder="العدد" oninput="calcRegistrationTotals()" class="num-en rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
+                <input id="srv-wash-price" type="number" min="0" step="0.01" placeholder="السعر الفردي" oninput="calcRegistrationTotals()" class="num-en rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
               </div>
-              <div id="srv-wash-total" class="sm:col-span-4 text-xs sm:text-sm font-extrabold text-sky-700 text-left sm:text-center">بالضريبة: 0.00</div>
+              <div id="srv-wash-total" class="sm:col-span-4 text-xs sm:text-sm font-extrabold text-sky-700 text-left sm:text-center num-en">0.00</div>
             </div>
 
-            <!-- Vents -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-3 rounded-xl border border-sky-100">
               <div class="sm:col-span-3 font-extrabold text-sm text-sky-900">فتحات تهويه</div>
               <div class="grid grid-cols-2 gap-2 sm:col-span-5">
-                <input id="srv-vents-qty" type="number" min="0" step="1" placeholder="العدد" oninput="calcRegistrationTotals()" class="rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
-                <input id="srv-vents-price" type="number" min="0" step="0.01" placeholder="السعر الفردي" oninput="calcRegistrationTotals()" class="rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
+                <input id="srv-vents-qty" type="number" min="0" step="1" placeholder="العدد" oninput="calcRegistrationTotals()" class="num-en rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
+                <input id="srv-vents-price" type="number" min="0" step="0.01" placeholder="السعر الفردي" oninput="calcRegistrationTotals()" class="num-en rounded-lg border border-sky-200 px-2.5 py-2 text-sm font-bold text-center" />
               </div>
-              <div id="srv-vents-total" class="sm:col-span-4 text-xs sm:text-sm font-extrabold text-sky-700 text-left sm:text-center">بالضريبة: 0.00</div>
+              <div id="srv-vents-total" class="sm:col-span-4 text-xs sm:text-sm font-extrabold text-sky-700 text-left sm:text-center num-en">0.00</div>
             </div>
           </div>
         </div>
@@ -401,7 +484,7 @@
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">التاريخ (التقويم)</label>
-            <input id="reg-date" type="date" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold" />
+            <input id="reg-date" type="date" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold" />
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">طريقة الدفع (اختياري)</label>
@@ -417,18 +500,18 @@
         <!-- Total Summary Box -->
         <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1 text-xs sm:text-sm font-bold text-slate-600">
-            <div>المجموع قبل الضريبة: <span id="reg-subtotal" class="text-slate-900">0.00</span> ر.س</div>
-            <div>ضريبة القيمة المضافة (15%): <span id="reg-vat" class="text-sky-700">0.00</span> ر.س</div>
+            <div>المجموع قبل الضريبة: <span id="reg-subtotal" class="text-slate-900 num-en">0.00</span> SAR</div>
+            <div>ضريبة القيمة المضافة (15%): <span id="reg-vat" class="text-sky-700 num-en">0.00</span> SAR</div>
           </div>
           <div class="text-left">
             <div class="text-xs font-bold text-sky-800">إجمالي السعر بعد الضريبة</div>
-            <div id="reg-grand-total" class="text-2xl font-extrabold text-sky-900">0.00 ر.س</div>
+            <div id="reg-grand-total" class="text-2xl font-extrabold text-sky-900 num-en">0.00 SAR</div>
           </div>
         </div>
 
         <!-- Save & Reset Buttons -->
         <div class="flex flex-col sm:flex-row gap-3">
-          <button type="button" onclick="saveRegistration()" class="flex-1 py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white font-extrabold text-base shadow-md">
+          <button type="button" onclick="saveRegistration()" class="flex-1 py-3.5 px-5 rounded-xl bg-sky-700 hover:bg-sky-800 active:scale-[0.99] transition text-white font-extrabold text-base shadow-md">
             💾 حفظ العميل في سجل العملاء
           </button>
           <button type="button" onclick="resetRegistrationForm(true)" class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
@@ -437,7 +520,7 @@
         </div>
       </div>
 
-      <!-- Saved Clients Log (سجل العملاء) -->
+      <!-- Saved Clients Log -->
       <div class="card-surface rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-extrabold text-sky-900">👥 سجل العملاء</h3>
@@ -449,21 +532,21 @@
   </main>
 
   <!-- Quick Post-Save Action Modal -->
-  <div id="actionModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+  <div id="actionModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-sky-100 text-center space-y-4">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl">✅</div>
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-3xl">✅</div>
       <h3 id="modalTitle" class="text-xl font-extrabold text-slate-900">تم تسجيل الطلب</h3>
-      <p id="modalSubtitle" class="text-sm text-slate-500">يمكنك الآن طباعة البيانات أو إرسال صورة منسقة للواتساب.</p>
+      <p class="text-sm text-slate-500">يمكنك الآن طباعة البيانات أو إرسال صورة منسقة للواتساب.</p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="modalPrintBtn" type="button" class="py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">🖨️ طباعة</button>
-        <button id="modalWhatsappBtn" type="button" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">📲 صورة للواتس</button>
+        <button id="modalWhatsappBtn" type="button" class="py-3 rounded-xl bg-sky-800 hover:bg-sky-900 text-white font-extrabold text-sm">📲 صورة للواتس</button>
       </div>
       <button type="button" onclick="closeActionModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إغلاق</button>
     </div>
   </div>
 
   <!-- Install / Shortcut Guide Modal -->
-  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-sky-100 space-y-4">
       <div class="flex items-center gap-3">
         <div class="w-14 h-14 rounded-2xl ice-gradient text-white flex flex-col items-center justify-center shadow">
@@ -488,12 +571,12 @@
     </div>
   </div>
 
-  <!-- Dedicated Print Area (Hidden on screen, shown on print) -->
+  <!-- Dedicated Print Area -->
   <div id="printArea" class="hidden"></div>
 
   <script>
     // =========================================================================
-    // 1. PWA Manifest & Service Worker Fallback (SP3 Icon)
+    // 1. PWA Manifest & Service Worker (SP3 Icon)
     // =========================================================================
     (function setupPWA() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
@@ -561,11 +644,39 @@
     }
 
     // =========================================================================
-    // 2. State & Persistence (localStorage)
+    // 2. English 12-Hour Clock & Date Helpers
+    // =========================================================================
+    function formatEnglishDate(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatEnglishTime12h(dateObj = new Date(), includeSeconds = false) {
+      let hours = dateObj.getHours();
+      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+      const seconds = String(dateObj.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      if (hours === 0) hours = 12;
+      const hStr = String(hours).padStart(2, '0');
+      return includeSeconds ? `${hStr}:${minutes}:${seconds} ${ampm}` : `${hStr}:${minutes} ${ampm}`;
+    }
+
+    function updateLiveClock() {
+      const el = document.getElementById('liveClockEn');
+      if (el) el.textContent = formatEnglishTime12h(new Date(), true);
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    // =========================================================================
+    // 3. State & Persistence
     // =========================================================================
     const STORAGE_KEYS = {
-      INSPECTIONS: 'sp3_inspections_v1',
-      REGISTRATIONS: 'sp3_registrations_v1'
+      INSPECTIONS: 'sp3_inspections_v2',
+      REGISTRATIONS: 'sp3_registrations_v2'
     };
 
     let inspections = loadStorage(STORAGE_KEYS.INSPECTIONS);
@@ -593,7 +704,7 @@
     }
 
     // =========================================================================
-    // 3. UI Helpers (Digits, Toast, Tabs, Modals)
+    // 4. UI Helpers
     // =========================================================================
     function onlyDigits(input) {
       input.value = input.value.replace(/[^\d]/g, '');
@@ -637,15 +748,8 @@
       document.getElementById('actionModal').classList.add('hidden');
     }
 
-    function formatDateTimeNow() {
-      const now = new Date();
-      const date = now.toLocaleDateString('ar-SA', { year: 'numeric', month: '2-digit', day: '2-digit' });
-      const time = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-      return { date, time };
-    }
-
     // =========================================================================
-    // 4. Page 1: Inspection Logic (معاينة)
+    // 5. Page 1: Inspection Logic
     // =========================================================================
     function toggleLocationDrawer() {
       const drawer = document.getElementById('locationDrawer');
@@ -712,7 +816,7 @@
       document.getElementById('sum-vents').textContent = totals.vents;
       document.getElementById('sum-wash').textContent = totals.wash;
       document.getElementById('sum-cassette').textContent = totals.cassette;
-      document.getElementById('insp-total-units').textContent = totalUnits + ' وحدة';
+      document.getElementById('insp-total-units').textContent = totalUnits + ' Units';
 
       if (!currentFloorBands.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">لم تتم إضافة أدوار بعد</td></tr>';
@@ -722,11 +826,11 @@
       tbody.innerHTML = currentFloorBands.map(b => `
         <tr>
           <td class="py-2.5 px-3 font-bold text-sky-900">${escapeHtml(b.floor)}</td>
-          <td class="py-2.5 px-2 text-center font-bold">${b.duct}</td>
-          <td class="py-2.5 px-2 text-center font-bold">${b.split}</td>
-          <td class="py-2.5 px-2 text-center font-bold">${b.vents}</td>
-          <td class="py-2.5 px-2 text-center font-bold">${b.wash}</td>
-          <td class="py-2.5 px-2 text-center font-bold">${b.cassette}</td>
+          <td class="py-2.5 px-2 text-center font-bold num-en">${b.duct}</td>
+          <td class="py-2.5 px-2 text-center font-bold num-en">${b.split}</td>
+          <td class="py-2.5 px-2 text-center font-bold num-en">${b.vents}</td>
+          <td class="py-2.5 px-2 text-center font-bold num-en">${b.wash}</td>
+          <td class="py-2.5 px-2 text-center font-bold num-en">${b.cassette}</td>
           <td class="py-2.5 px-2 text-center">
             <button type="button" onclick="removeFloorBand(${b.id})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold">✕</button>
           </td>
@@ -742,7 +846,6 @@
         return;
       }
 
-      // If user typed numbers directly without clicking "+ إضافة الدور", include them safely
       const directDuct = parseInt(document.getElementById('floor-duct').value || '0', 10) || 0;
       const directSplit = parseInt(document.getElementById('floor-split').value || '0', 10) || 0;
       const directVents = parseInt(document.getElementById('floor-vents').value || '0', 10) || 0;
@@ -763,7 +866,9 @@
       }
 
       const totals = computeInspectionTotals(bandsToSave);
-      const { date, time } = formatDateTimeNow();
+      const now = new Date();
+      const date = formatEnglishDate(now);
+      const time = formatEnglishTime12h(now, false);
 
       const record = {
         id: editingInspectionId || ('insp_' + Date.now()),
@@ -788,7 +893,6 @@
       saveStorage(STORAGE_KEYS.INSPECTIONS, inspections);
       renderInspectionLog();
 
-      // Keep data safe on screen; user can click "تفريغ النموذج لعميل جديد" when ready
       showToast('✅ تم تسجيل الطلب وحفظه في سجل المعاينة');
       openActionModal(
         '✅ تم تسجيل الطلب',
@@ -850,12 +954,12 @@
         <div class="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-sky-900 text-base">INQ: ${escapeHtml(rec.inq)}</span>
+              <span class="font-extrabold text-sky-900 text-base num-en">INQ: ${escapeHtml(rec.inq)}</span>
               <span class="text-xs font-bold bg-white border border-sky-200 text-sky-800 px-2.5 py-0.5 rounded-full">${escapeHtml(rec.status)}</span>
               ${rec.location ? `<span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full">📍 ${escapeHtml(rec.location)}</span>` : ''}
             </div>
-            <div class="text-xs text-slate-600 font-semibold">
-              📱 ${escapeHtml(rec.mobile)} • 📅 ${escapeHtml(rec.date)} • 🕒 ${escapeHtml(rec.time)}
+            <div class="text-xs text-slate-600 font-semibold num-en">
+              ${escapeHtml(rec.mobile)}  |  ${escapeHtml(rec.date)}  |  ${escapeHtml(rec.time)}
             </div>
             <div class="text-xs text-sky-800 font-bold">
               دكت: ${rec.totals.duct} | اسبليت: ${rec.totals.split} | تهويه: ${rec.totals.vents} | غسيل: ${rec.totals.wash} | كاسيت: ${rec.totals.cassette}
@@ -864,7 +968,7 @@
           <div class="flex flex-wrap gap-1.5 shrink-0">
             <button type="button" onclick="editInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
             <button type="button" onclick="printInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
-            <button type="button" onclick="shareInspectionImage('${rec.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📲 واتس</button>
+            <button type="button" onclick="shareInspectionImage('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">📲 واتس</button>
             <button type="button" onclick="deleteInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
           </div>
         </div>
@@ -872,7 +976,7 @@
     }
 
     // =========================================================================
-    // 5. Page 2: Client Registration Logic (تسجيل عميل + 15% VAT)
+    // 6. Page 2: Client Registration Logic
     // =========================================================================
     const SERVICE_DEFS = [
       { key: 'duct', label: 'الدكت' },
@@ -898,7 +1002,7 @@
         vatTotal += lineVat;
         grandTotal += lineTotal;
 
-        document.getElementById(`srv-${srv.key}-total`).textContent = 'بالضريبة: ' + lineTotal.toFixed(2);
+        document.getElementById(`srv-${srv.key}-total`).textContent = 'VAT 15%: ' + lineTotal.toFixed(2);
         if (qty > 0 && price > 0) {
           items.push({ key: srv.key, label: srv.label, qty, price, vat: lineVat, total: lineTotal });
         }
@@ -906,7 +1010,7 @@
 
       document.getElementById('reg-subtotal').textContent = subtotal.toFixed(2);
       document.getElementById('reg-vat').textContent = vatTotal.toFixed(2);
-      document.getElementById('reg-grand-total').textContent = grandTotal.toFixed(2) + ' ر.س';
+      document.getElementById('reg-grand-total').textContent = grandTotal.toFixed(2) + ' SAR';
 
       return { subtotal, vatTotal, grandTotal, items };
     }
@@ -921,8 +1025,9 @@
       }
 
       const calc = calcRegistrationTotals();
-      const { time } = formatDateTimeNow();
-      const date = document.getElementById('reg-date').value || new Date().toISOString().slice(0, 10);
+      const now = new Date();
+      const time = formatEnglishTime12h(now, false);
+      const date = document.getElementById('reg-date').value || formatEnglishDate(now);
 
       const record = {
         id: editingRegistrationId || ('reg_' + Date.now()),
@@ -966,7 +1071,7 @@
       document.getElementById('reg-mobile').value = '';
       document.getElementById('reg-status').value = 'قيد التنفيذ';
       document.getElementById('reg-payment').value = '';
-      document.getElementById('reg-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('reg-date').value = formatEnglishDate(new Date());
       SERVICE_DEFS.forEach(srv => {
         document.getElementById(`srv-${srv.key}-qty`).value = '';
         document.getElementById(`srv-${srv.key}-price`).value = '';
@@ -985,7 +1090,7 @@
       document.getElementById('reg-mobile').value = rec.mobile;
       document.getElementById('reg-status').value = rec.status || 'قيد التنفيذ';
       document.getElementById('reg-payment').value = rec.payment || '';
-      document.getElementById('reg-date').value = rec.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('reg-date').value = rec.date || formatEnglishDate(new Date());
 
       SERVICE_DEFS.forEach(srv => {
         const found = (rec.items || []).find(i => i.key === srv.key);
@@ -1020,18 +1125,18 @@
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-extrabold text-sky-900 text-base">${escapeHtml(rec.name)}</span>
-              <span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full">INQ: ${escapeHtml(rec.inq)}</span>
+              <span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full num-en">INQ: ${escapeHtml(rec.inq)}</span>
               <span class="text-xs font-bold bg-white border border-sky-200 text-sky-800 px-2.5 py-0.5 rounded-full">${escapeHtml(rec.status)}</span>
             </div>
-            <div class="text-xs text-slate-600 font-semibold">
-              📱 ${escapeHtml(rec.mobile)} • 📅 ${escapeHtml(rec.date)} ${rec.payment ? '• 💳 ' + escapeHtml(rec.payment) : ''}
+            <div class="text-xs text-slate-600 font-semibold num-en">
+              ${escapeHtml(rec.mobile)}  |  ${escapeHtml(rec.date)}  |  ${escapeHtml(rec.time)} ${rec.payment ? ' | ' + escapeHtml(rec.payment) : ''}
             </div>
-            <div class="text-sm font-extrabold text-emerald-700">الإجمالي: ${Number(rec.grandTotal || 0).toFixed(2)} ر.س</div>
+            <div class="text-sm font-extrabold text-sky-800 num-en">Total: ${Number(rec.grandTotal || 0).toFixed(2)} SAR</div>
           </div>
           <div class="flex flex-wrap gap-1.5 shrink-0">
             <button type="button" onclick="editRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
             <button type="button" onclick="printRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
-            <button type="button" onclick="shareRegistrationImage('${rec.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📲 واتس</button>
+            <button type="button" onclick="shareRegistrationImage('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">📲 واتس</button>
             <button type="button" onclick="deleteRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
           </div>
         </div>
@@ -1039,64 +1144,58 @@
     }
 
     // =========================================================================
-    // 6. Dedicated Print Layouts (White + Very Light Blue)
+    // 7. Reference-Style Table Print Layouts (No Green, English Date/Time)
     // =========================================================================
     function printInspection(id) {
       const rec = inspections.find(r => r.id === id);
       if (!rec) return;
       const area = document.getElementById('printArea');
+
       const bandRows = (rec.bands || []).map(b => `
         <tr>
-          <td style="padding:8px;border:1px solid #bfdbfe;font-weight:700;">${escapeHtml(b.floor)}</td>
-          <td style="padding:8px;border:1px solid #bfdbfe;text-align:center;">${b.duct}</td>
-          <td style="padding:8px;border:1px solid #bfdbfe;text-align:center;">${b.split}</td>
-          <td style="padding:8px;border:1px solid #bfdbfe;text-align:center;">${b.vents}</td>
-          <td style="padding:8px;border:1px solid #bfdbfe;text-align:center;">${b.wash}</td>
-          <td style="padding:8px;border:1px solid #bfdbfe;text-align:center;">${b.cassette}</td>
+          <th>${escapeHtml(b.floor)}</th>
+          <td class="num-en">دكت: ${b.duct} | اسبليت: ${b.split} | تهويه: ${b.vents} | غسيل: ${b.wash} | كاسيت: ${b.cassette}</td>
         </tr>
       `).join('');
 
       area.innerHTML = `
-        <div dir="rtl" style="font-family:'Cairo',sans-serif;background:#ffffff;color:#0f172a;border:2px solid #bae6fd;border-radius:16px;padding:24px;">
-          <div style="background:#f0f9ff;border-bottom:2px solid #bae6fd;padding:16px;border-radius:12px;text-align:center;margin-bottom:18px;">
-            <div style="font-size:22px;font-weight:800;color:#0369a1;">معاينه عميل جديد</div>
-            <div style="font-size:13px;color:#0284c7;font-weight:700;">SP3 ❄️ للمكيفات</div>
+        <div dir="rtl" class="report-card">
+          <div class="report-header">
+            <div class="flex items-center gap-3">
+              <span class="report-badge-sp3">SP3</span>
+              <span style="font-size:19px;font-weight:900;">معاينه عميل جديد</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="report-pill-status">${escapeHtml(rec.status)}</span>
+              <span class="report-pill-inq num-en">INQ: ${escapeHtml(rec.inq)}</span>
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;font-size:14px;">
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>رقم INQ:</strong> ${escapeHtml(rec.inq)}</div>
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>تاريخ المعاينه:</strong> ${escapeHtml(rec.date)}</div>
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>الوقت:</strong> ${escapeHtml(rec.time)}</div>
+
+          <div style="padding:14px 20px;background:#f0f9ff;border-bottom:1px solid #dbeafe;font-size:13px;font-weight:800;color:#0369a1;" class="num-en">
+            Date: ${escapeHtml(rec.date)}  |  Time: ${escapeHtml(rec.time)}
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;font-size:14px;">
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>الجوال:</strong> ${escapeHtml(rec.mobile)}</div>
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>الموقع:</strong> ${escapeHtml(rec.location || '-')}</div>
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>الحاله:</strong> ${escapeHtml(rec.status)}</div>
+
+          <div style="padding:18px 20px;">
+            <table class="report-table">
+              <tbody>
+                <tr><th>رقم INQ</th><td class="num-en">${escapeHtml(rec.inq)}</td></tr>
+                <tr><th>رقم الجوال</th><td class="num-en">${escapeHtml(rec.mobile)}</td></tr>
+                <tr><th>الموقع</th><td>${escapeHtml(rec.location || '-')}</td></tr>
+                <tr><th>الحالة</th><td>${escapeHtml(rec.status)}</td></tr>
+                ${bandRows}
+                <tr>
+                  <th>الإجمالي التلقائي</th>
+                  <td class="num-en" style="background:#f0f9ff;color:#0369a1;">
+                    دكت: ${rec.totals.duct} | اسبليت: ${rec.totals.split} | تهويه: ${rec.totals.vents} | غسيل: ${rec.totals.wash} | كاسيت: ${rec.totals.cassette}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;">
-            <thead>
-              <tr style="background:#e0f2fe;color:#0c4a6e;">
-                <th style="padding:8px;border:1px solid #bfdbfe;">الدور</th>
-                <th style="padding:8px;border:1px solid #bfdbfe;">الدكت</th>
-                <th style="padding:8px;border:1px solid #bfdbfe;">الاسبليت</th>
-                <th style="padding:8px;border:1px solid #bfdbfe;">تهويه</th>
-                <th style="padding:8px;border:1px solid #bfdbfe;">غسيل</th>
-                <th style="padding:8px;border:1px solid #bfdbfe;">كاسيت</th>
-              </tr>
-            </thead>
-            <tbody>${bandRows}</tbody>
-            <tfoot>
-              <tr style="background:#f0f9ff;font-weight:800;color:#0369a1;">
-                <td style="padding:9px;border:1px solid #bfdbfe;">الإجمالي التلقائي</td>
-                <td style="padding:9px;border:1px solid #bfdbfe;text-align:center;">${rec.totals.duct}</td>
-                <td style="padding:9px;border:1px solid #bfdbfe;text-align:center;">${rec.totals.split}</td>
-                <td style="padding:9px;border:1px solid #bfdbfe;text-align:center;">${rec.totals.vents}</td>
-                <td style="padding:9px;border:1px solid #bfdbfe;text-align:center;">${rec.totals.wash}</td>
-                <td style="padding:9px;border:1px solid #bfdbfe;text-align:center;">${rec.totals.cassette}</td>
-              </tr>
-            </tfoot>
-          </table>
-          <div style="text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #dbeafe;font-weight:800;color:#0369a1;font-size:14px;">
-            تم بواسطه. ESLAM AHMED
+
+          <div class="report-footer">
+            <span>SP3 ❄️ للمكيفات</span>
+            <span>تم بواسطه. ESLAM AHMED</span>
           </div>
         </div>
       `;
@@ -1107,47 +1206,57 @@
       const rec = registrations.find(r => r.id === id);
       if (!rec) return;
       const area = document.getElementById('printArea');
-      const rows = (rec.items || []).filter(i => i.qty > 0 && i.price > 0).map(i => `
-        <tr>
-          <td style="padding:8px;border:1px solid #bfdbfe;font-weight:700;">${escapeHtml(i.label)}</td>
-          <td style="padding:8px;border:1px solid #bfdbfe;text-align:center;">${i.qty}</td>
-          <td style="padding:8px;border:1px solid #bfdbfe;text-align:center;">${Number(i.price).toFixed(2)}</td>
-          <td style="padding:8px;border:1px solid #bfdbfe;text-align:center;font-weight:700;">${Number(i.total).toFixed(2)}</td>
-        </tr>
-      `).join('');
+
+      const serviceRows = (rec.items || [])
+        .filter(i => i.qty > 0 && i.price > 0)
+        .map(i => `
+          <tr>
+            <th>${escapeHtml(i.label)}</th>
+            <td class="num-en">Qty: ${i.qty}  |  Unit: ${Number(i.price).toFixed(2)}  |  VAT 15%: ${Number(i.total).toFixed(2)} SAR</td>
+          </tr>
+        `).join('');
+
+      const paymentRow = rec.payment
+        ? `<tr><th>طريقة الدفع</th><td>${escapeHtml(rec.payment)}</td></tr>`
+        : '';
 
       area.innerHTML = `
-        <div dir="rtl" style="font-family:'Cairo',sans-serif;background:#ffffff;color:#0f172a;border:2px solid #bae6fd;border-radius:16px;padding:24px;">
-          <div style="background:#f0f9ff;border-bottom:2px solid #bae6fd;padding:16px;border-radius:12px;text-align:center;margin-bottom:18px;">
-            <div style="font-size:26px;font-weight:900;color:#0369a1;">SP3</div>
+        <div dir="rtl" class="report-card">
+          <div class="report-header">
+            <div class="flex items-center gap-3">
+              <span class="report-badge-sp3">SP3</span>
+              <span style="font-size:20px;font-weight:900;">SP3</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="report-pill-status">${escapeHtml(rec.status)}</span>
+              <span class="report-pill-inq num-en">INQ: ${escapeHtml(rec.inq)}</span>
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;font-size:14px;">
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>INQ:</strong> ${escapeHtml(rec.inq)}</div>
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>التاريخ:</strong> ${escapeHtml(rec.date)}</div>
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>الوقت:</strong> ${escapeHtml(rec.time)}</div>
+
+          <div style="padding:14px 20px;background:#f0f9ff;border-bottom:1px solid #dbeafe;font-size:13px;font-weight:800;color:#0369a1;" class="num-en">
+            Date: ${escapeHtml(rec.date)}  |  Time: ${escapeHtml(rec.time)}
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;font-size:14px;">
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>اسم العميل:</strong> ${escapeHtml(rec.name)}</div>
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>رقم الجوال:</strong> ${escapeHtml(rec.mobile)}</div>
-            <div style="background:#f8fbff;border:1px solid #dbeafe;padding:10px;border-radius:10px;"><strong>الحاله:</strong> ${escapeHtml(rec.status)}</div>
+
+          <div style="padding:18px 20px;">
+            <table class="report-table">
+              <tbody>
+                <tr><th>INQ</th><td class="num-en">${escapeHtml(rec.inq)}</td></tr>
+                <tr><th>اسم العميل</th><td>${escapeHtml(rec.name)}</td></tr>
+                <tr><th>رقم الجوال</th><td class="num-en">${escapeHtml(rec.mobile)}</td></tr>
+                <tr><th>الحالة</th><td>${escapeHtml(rec.status)}</td></tr>
+                ${paymentRow}
+                ${serviceRows}
+                <tr>
+                  <th>الإجمالي</th>
+                  <td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;">${Number(rec.grandTotal || 0).toFixed(2)} SAR</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;">
-            <thead>
-              <tr style="background:#e0f2fe;color:#0c4a6e;">
-                <th style="padding:8px;border:1px solid #bfdbfe;">البند</th>
-                <th style="padding:8px;border:1px solid #bfdbfe;">العدد</th>
-                <th style="padding:8px;border:1px solid #bfdbfe;">السعر الفردي</th>
-                <th style="padding:8px;border:1px solid #bfdbfe;">بالضريبة (15%)</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-          <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;font-weight:800;color:#0369a1;font-size:16px;">
-            <span>الإجمالي</span>
-            <span>${Number(rec.grandTotal || 0).toFixed(2)} ر.س</span>
-          </div>
-          <div style="text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #dbeafe;font-weight:800;color:#0369a1;font-size:14px;">
-            تم بواسطه ESLAM AHMED
+
+          <div class="report-footer">
+            <span>SP3 ❄️ للمكيفات</span>
+            <span>تم بواسطه ESLAM AHMED</span>
           </div>
         </div>
       `;
@@ -1155,51 +1264,107 @@
     }
 
     // =========================================================================
-    // 7. Offline Canvas Image Export for WhatsApp
+    // 8. Offline Canvas Table Image Export for WhatsApp (No Green, English Date/Time)
     // =========================================================================
-    function renderCanvasCard(lines, headerTitle, footerText) {
+    function renderCanvasTableCard(title, badgeText, metaLine, rows, footerRight) {
+      const labelColW = 310;
+      const padX = 28;
+      const tableW = 900 - padX * 2;
+      const rowH = 56;
+      const topH = 112;
+      const metaH = 52;
+      const footerH = 62;
+      const bodyH = Math.max(rows.length, 1) * rowH + 36;
+      const totalH = topH + metaH + bodyH + footerH;
+
       const canvas = document.createElement('canvas');
-      const width = 900;
-      const rowHeight = 52;
-      const height = 250 + lines.length * rowHeight;
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width = 900;
+      canvas.height = totalH;
       const ctx = canvas.getContext('2d');
 
-      // White + very light blue background
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = '#bae6fd';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(18, 18, width - 36, height - 36);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
-      // Header band
-      ctx.fillStyle = '#f0f9ff';
-      ctx.fillRect(24, 24, width - 48, 110);
+      // Header
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      grad.addColorStop(0, '#0369a1');
+      grad.addColorStop(1, '#0284c7');
+      ctx.fillStyle = grad;
+      ctx.fillRect(12, 12, canvas.width - 24, topH - 12);
 
-      ctx.fillStyle = '#0369a1';
-      ctx.font = 'bold 40px Cairo, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.fillRect(canvas.width - 148, 34, 104, 54);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(headerTitle, width / 2, 92);
+      ctx.fillText('SP3', canvas.width - 96, 70);
 
-      // Rows
-      let y = 175;
-      lines.forEach((line, idx) => {
-        ctx.fillStyle = idx % 2 === 0 ? '#f8fbff' : '#eef7ff';
-        ctx.fillRect(42, y - 34, width - 84, 44);
-        ctx.fillStyle = '#0f172a';
-        ctx.font = line.bold ? 'bold 24px Cairo, sans-serif' : '22px Cairo, sans-serif';
+      ctx.font = 'bold 30px Cairo, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(title, canvas.width - 168, 70);
+
+      ctx.fillStyle = '#f0f9ff';
+      ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(badgeText, 36, 68);
+
+      // Meta row (English Date & Time)
+      ctx.fillStyle = '#f0f9ff';
+      ctx.fillRect(12, topH, canvas.width - 24, metaH);
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(metaLine, canvas.width / 2, topH + 33);
+
+      // Table rows
+      let y = topH + metaH + 18;
+      rows.forEach((r) => {
+        ctx.fillStyle = r.highlight ? '#f0f9ff' : '#ffffff';
+        ctx.fillRect(padX, y, tableW - labelColW, rowH);
+        ctx.fillStyle = '#f0f9ff';
+        ctx.fillRect(padX + (tableW - labelColW), y, labelColW, rowH);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(padX, y, tableW, rowH);
+        ctx.beginPath();
+        ctx.moveTo(padX + (tableW - labelColW), y);
+        ctx.lineTo(padX + (tableW - labelColW), y + rowH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 21px Cairo, sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText(line.text, width - 62, y - 4);
-        y += rowHeight;
+        ctx.fillText(r.label, padX + tableW - 16, y + 36);
+
+        ctx.fillStyle = r.highlight ? '#0369a1' : '#0f172a';
+        ctx.font = r.highlight ? 'bold 22px Arial, Cairo, sans-serif' : 'bold 20px Arial, Cairo, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(r.value, padX + 16, y + 36);
+
+        y += rowH;
       });
 
       // Footer
+      ctx.fillStyle = '#f8fbff';
+      ctx.fillRect(12, canvas.height - footerH - 10, canvas.width - 24, footerH);
+      ctx.strokeStyle = '#dbeafe';
+      ctx.beginPath();
+      ctx.moveTo(12, canvas.height - footerH - 10);
+      ctx.lineTo(canvas.width - 12, canvas.height - footerH - 10);
+      ctx.stroke();
+
       ctx.fillStyle = '#0369a1';
-      ctx.font = 'bold 24px Cairo, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(footerText, width / 2, height - 42);
+      ctx.font = 'bold 21px Cairo, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(footerRight, canvas.width - 32, canvas.height - 32);
+
+      ctx.textAlign = 'left';
+      ctx.fillText('SP3 ❄️', 32, canvas.height - 32);
 
       return canvas;
     }
@@ -1217,7 +1382,6 @@
           } catch (_) {}
         }
 
-        // Fallback: download PNG + open WhatsApp share link
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1234,33 +1398,58 @@
     function shareInspectionImage(id) {
       const rec = inspections.find(r => r.id === id);
       if (!rec) return;
-      const lines = [
-        { text: `رقم INQ: ${rec.inq}  |  التاريخ: ${rec.date}  |  الوقت: ${rec.time}`, bold: true },
-        { text: `الجوال: ${rec.mobile}  |  الموقع: ${rec.location || '-'}  |  الحاله: ${rec.status}`, bold: true },
+      const rows = [
+        { label: 'رقم INQ', value: rec.inq },
+        { label: 'رقم الجوال', value: rec.mobile },
+        { label: 'الموقع', value: rec.location || '-' },
+        { label: 'الحالة', value: rec.status },
         ...(rec.bands || []).map(b => ({
-          text: `${b.floor}: دكت ${b.duct} | اسبليت ${b.split} | تهويه ${b.vents} | غسيل ${b.wash} | كاسيت ${b.cassette}`,
-          bold: false
+          label: b.floor,
+          value: `Duct ${b.duct} | Split ${b.split} | Vents ${b.vents} | Wash ${b.wash} | Cassette ${b.cassette}`
         })),
-        { text: `الإجمالي: دكت ${rec.totals.duct} | اسبليت ${rec.totals.split} | تهويه ${rec.totals.vents} | غسيل ${rec.totals.wash} | كاسيت ${rec.totals.cassette}`, bold: true }
+        {
+          label: 'الإجمالي التلقائي',
+          value: `Duct ${rec.totals.duct} | Split ${rec.totals.split} | Vents ${rec.totals.vents} | Wash ${rec.totals.wash} | Cassette ${rec.totals.cassette}`,
+          highlight: true
+        }
       ];
-      const canvas = renderCanvasCard(lines, 'معاينه عميل جديد - SP3', 'تم بواسطه. ESLAM AHMED');
-      shareCanvasToWhatsapp(canvas, `SP3-inspection-${rec.inq}.png`, `معاينه عميل جديد - INQ ${rec.inq}`);
+      const canvas = renderCanvasTableCard(
+        'معاينه عميل جديد',
+        rec.status,
+        `Date: ${rec.date}  |  Time: ${rec.time}`,
+        rows,
+        'تم بواسطه. ESLAM AHMED'
+      );
+      shareCanvasToWhatsapp(canvas, `SP3-inspection-${rec.inq}.png`, `SP3 - INQ ${rec.inq}`);
     }
 
     function shareRegistrationImage(id) {
       const rec = registrations.find(r => r.id === id);
       if (!rec) return;
       const activeItems = (rec.items || []).filter(i => i.qty > 0 && i.price > 0);
-      const lines = [
-        { text: `INQ: ${rec.inq}  |  التاريخ: ${rec.date}  |  الوقت: ${rec.time}`, bold: true },
-        { text: `اسم العميل: ${rec.name}  |  الجوال: ${rec.mobile}  |  الحاله: ${rec.status}`, bold: true },
+      const rows = [
+        { label: 'INQ', value: rec.inq },
+        { label: 'اسم العميل', value: rec.name },
+        { label: 'رقم الجوال', value: rec.mobile },
+        { label: 'الحالة', value: rec.status },
+        ...(rec.payment ? [{ label: 'طريقة الدفع', value: rec.payment }] : []),
         ...activeItems.map(i => ({
-          text: `${i.label} | العدد: ${i.qty} | الفردي: ${Number(i.price).toFixed(2)} | بالضريبة: ${Number(i.total).toFixed(2)}`,
-          bold: false
+          label: i.label,
+          value: `Qty ${i.qty} | Unit ${Number(i.price).toFixed(2)} | VAT 15%: ${Number(i.total).toFixed(2)} SAR`
         })),
-        { text: `الإجمالي: ${Number(rec.grandTotal || 0).toFixed(2)} ر.س`, bold: true }
+        {
+          label: 'الإجمالي',
+          value: `${Number(rec.grandTotal || 0).toFixed(2)} SAR`,
+          highlight: true
+        }
       ];
-      const canvas = renderCanvasCard(lines, 'SP3', 'تم بواسطه ESLAM AHMED');
+      const canvas = renderCanvasTableCard(
+        'SP3',
+        rec.status,
+        `Date: ${rec.date}  |  Time: ${rec.time}`,
+        rows,
+        'تم بواسطه ESLAM AHMED'
+      );
       shareCanvasToWhatsapp(canvas, `SP3-client-${rec.inq}.png`, `SP3 - INQ ${rec.inq}`);
     }
 
@@ -1270,8 +1459,8 @@
       }[m]));
     }
 
-    // Initialize on load
-    document.getElementById('reg-date').value = new Date().toISOString().slice(0, 10);
+    // Initialize
+    document.getElementById('reg-date').value = formatEnglishDate(new Date());
     renderFloorBands();
     renderInspectionLog();
     renderRegistrationLog();
@@ -1279,4 +1468,3 @@
   </script>
 </body>
 </html>
-```
