@@ -71,7 +71,7 @@
     }
 
     .report-header {
-      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      background: linear-gradient(135deg, #020617 0%, #0369a1 55%, #0284c7 100%);
       color: #ffffff;
       padding: 16px 20px;
       display: grid;
@@ -136,7 +136,7 @@
     .report-table th,
     .report-table td {
       border: 1px solid #cbd5e1;
-      padding: 12px 14px;
+      padding: 12px 16px;
       font-size: 14px;
       vertical-align: middle;
     }
@@ -153,7 +153,7 @@
       background: #ffffff;
       color: #0f172a;
       font-weight: 700;
-      text-align: right;
+      text-align: left;
     }
 
     .report-footer {
@@ -162,7 +162,7 @@
       padding: 12px 20px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       font-size: 13px;
       font-weight: 800;
       color: #0369a1;
@@ -620,7 +620,6 @@
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-sky-100 text-center space-y-4">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-3xl">✅</div>
       <h3 id="modalTitle" class="text-xl font-extrabold text-slate-900">تم تسجيل الطلب</h3>
-      <p class="text-sm text-slate-500">اختر طباعة البيانات أو فتح استوديو الصور الفخم.</p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="modalPrintBtn" type="button" class="py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">🖨️ طباعة</button>
         <button id="modalWhatsappBtn" type="button" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">👑 استوديو الصور</button>
@@ -866,6 +865,15 @@
         .map(f => `${f.label}: ${Number(obj[f.key])}`);
     }
 
+    function buildInspectionItemRows(totals) {
+      return INSPECTION_FIELDS
+        .filter(f => Number(totals[f.key] || 0) > 0)
+        .map(f => ({
+          label: f.label,
+          value: String(Number(totals[f.key]))
+        }));
+    }
+
     function renderFloorBands() {
       const tbody = document.getElementById('floorBandsBody');
       const totals = computeInspectionTotals(currentFloorBands);
@@ -952,6 +960,7 @@
 
       saveStorage(STORAGE_KEYS.INSPECTIONS, inspections);
       renderInspectionLog();
+      resetInspectionForm(false);
 
       showToast('✅ تم تسجيل الطلب وحفظه في سجل المعاينة');
       openActionModal(
@@ -1155,6 +1164,7 @@
 
       saveStorage(STORAGE_KEYS.REGISTRATIONS, registrations);
       renderRegistrationLog();
+      resetRegistrationForm(false);
 
       showToast('✅ تم تسجيل الطلب وحفظه في سجل العملاء');
       openActionModal(
@@ -1254,29 +1264,21 @@
     }
 
     // =========================================================================
-    // 7. Print Layouts (Registered items only, no zeros)
+    // 7. Print Layouts (Elegant Table, Separate Inspection Items, No Footer SP3)
     // =========================================================================
     function printInspection(id) {
       const rec = inspections.find(r => r.id === id);
       if (!rec) return;
       const area = document.getElementById('printArea');
+      const totals = rec.totals || {};
 
-      const bandRows = (rec.bands || [])
-        .map(b => {
-          const parts = formatNonZeroInspectionParts(b);
-          if (!parts.length) return '';
-          return `
-            <tr>
-              <th>${escapeHtml(b.floor || 'المعاينة')}</th>
-              <td class="num-en">${parts.join(' | ')}</td>
-            </tr>
-          `;
-        })
+      const itemRows = buildInspectionItemRows(totals)
+        .map(row => `<tr><th>${escapeHtml(row.label)}</th><td class="num-en">${escapeHtml(row.value)}</td></tr>`)
         .join('');
 
-      const totalParts = formatNonZeroInspectionParts(rec.totals || {});
+      const totalParts = formatNonZeroInspectionParts(totals);
       const totalRow = totalParts.length
-        ? `<tr><th>الإجمالي التلقائي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;">${totalParts.join(' | ')}</td></tr>`
+        ? `<tr><th>الإجمالي التلقائي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-weight:900;">${totalParts.join(' | ')}</td></tr>`
         : '';
 
       area.innerHTML = `
@@ -1301,15 +1303,14 @@
                 <tr><th>رقم الجوال</th><td class="num-en">${escapeHtml(rec.mobile)}</td></tr>
                 ${rec.location ? `<tr><th>الموقع</th><td>${escapeHtml(rec.location)}</td></tr>` : ''}
                 <tr><th>الحالة</th><td>${escapeHtml(rec.status)}</td></tr>
-                ${bandRows}
+                ${itemRows}
                 ${totalRow}
               </tbody>
             </table>
           </div>
 
           <div class="report-footer">
-            <span>SP3 ❄️ للمكيفات</span>
-            <span>تم بواسطه. ESLAM AHMED</span>
+            <span>تم بواسطه ESLAM AHMED</span>
           </div>
         </div>
       `;
@@ -1335,7 +1336,7 @@
         : '';
 
       const totalRow = Number(rec.grandTotal || 0) > 0
-        ? `<tr><th>الإجمالي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;">${Number(rec.grandTotal).toFixed(2)} SAR</td></tr>`
+        ? `<tr><th>الإجمالي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;font-weight:900;">${Number(rec.grandTotal).toFixed(2)} SAR</td></tr>`
         : '';
 
       const photoRow = rec.photo
@@ -1373,7 +1374,6 @@
           </div>
 
           <div class="report-footer">
-            <span>SP3 ❄️ للمكيفات</span>
             <span>تم بواسطه ESLAM AHMED</span>
           </div>
         </div>
@@ -1398,10 +1398,10 @@
       const labelColW = 310;
       const padX = 28;
       const tableW = 900 - padX * 2;
-      const rowH = 56;
+      const rowH = 58;
       const topH = 112;
       const metaH = 52;
-      const footerH = 62;
+      const footerH = 60;
       const photoImg = await loadImageSafe(photoDataUrl);
       const photoSectionH = photoImg ? 230 : 0;
       const bodyH = Math.max(rows.length, 1) * rowH + 36 + photoSectionH;
@@ -1467,12 +1467,12 @@
         ctx.fillStyle = '#0369a1';
         ctx.font = 'bold 21px Cairo, sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText(r.label, padX + tableW - 16, y + 36);
+        ctx.fillText(r.label, padX + tableW - 18, y + 37);
 
         ctx.fillStyle = r.highlight ? '#0369a1' : '#0f172a';
-        ctx.font = r.highlight ? 'bold 22px Arial, Cairo, sans-serif' : 'bold 20px Arial, Cairo, sans-serif';
+        ctx.font = r.highlight ? 'bold 22px Arial, Cairo, sans-serif' : 'bold 21px Arial, Cairo, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(r.value, padX + 16, y + 36);
+        ctx.fillText(r.value, padX + 18, y + 37);
 
         y += rowH;
       });
@@ -1504,24 +1504,21 @@
       ctx.textAlign = 'right';
       ctx.fillText(footerRight, canvas.width - 32, canvas.height - 32);
 
-      ctx.textAlign = 'left';
-      ctx.fillText('SP3 ❄️', 32, canvas.height - 32);
-
       return canvas;
     }
 
     function buildInspectionTextSummary(rec) {
       const parts = formatNonZeroInspectionParts(rec.totals || {});
       return [
-        `❄️ *SP3 للمكيفات — ملخص معاينة عميل*`,
-        `━━━━━━━━━━━━━━`,
-        `🔢 *INQ:* ${rec.inq}`,
-        `📱 *الجوال:* ${rec.mobile}`,
-        rec.location ? `📍 *الموقع:* ${rec.location}` : null,
-        `📌 *الحالة:* ${rec.status}`,
-        parts.length ? `🧮 *الإجمالي:* ${parts.join(' | ')}` : null,
-        `🗓️ *التاريخ:* ${rec.date} | 🕒 ${rec.time}`,
-        `━━━━━━━━━━━━━━`,
+        `SP3 للمكيفات - ملخص معاينة عميل`,
+        `------------------------------`,
+        `INQ: ${rec.inq}`,
+        `الجوال: ${rec.mobile}`,
+        rec.location ? `الموقع: ${rec.location}` : null,
+        `الحالة: ${rec.status}`,
+        parts.length ? `الإجمالي: ${parts.join(' | ')}` : null,
+        `التاريخ: ${rec.date} | ${rec.time}`,
+        `------------------------------`,
         `تم بواسطة: ESLAM AHMED`
       ].filter(Boolean).join('\n');
     }
@@ -1529,19 +1526,19 @@
     function buildRegistrationTextSummary(rec) {
       const lines = (rec.items || [])
         .filter(i => Number(i.qty) > 0 && Number(i.price) > 0)
-        .map(i => `• ${i.label}: ${i.qty} × ${Number(i.price).toFixed(2)} = ${Number(i.total).toFixed(2)} SAR`);
+        .map(i => `- ${i.label}: ${i.qty} x ${Number(i.price).toFixed(2)} = ${Number(i.total).toFixed(2)} SAR`);
       return [
-        `❄️ *SP3 للمكيفات — تفاصيل خدمة عميل*`,
-        `━━━━━━━━━━━━━━`,
-        `🔢 *INQ:* ${rec.inq}`,
-        `👤 *العميل:* ${rec.name}`,
-        `📱 *الجوال:* ${rec.mobile}`,
-        `📌 *الحالة:* ${rec.status}`,
-        rec.payment ? `💳 *الدفع:* ${rec.payment}` : null,
-        lines.length ? `🛠️ *الخدمات (شامل 15%):*\n${lines.join('\n')}` : null,
-        Number(rec.grandTotal || 0) > 0 ? `💰 *الإجمالي النهائي:* ${Number(rec.grandTotal).toFixed(2)} SAR` : null,
-        `🗓️ *التاريخ:* ${rec.date} | 🕒 ${rec.time}`,
-        `━━━━━━━━━━━━━━`,
+        `SP3 للمكيفات - تفاصيل خدمة عميل`,
+        `------------------------------`,
+        `INQ: ${rec.inq}`,
+        `العميل: ${rec.name}`,
+        `الجوال: ${rec.mobile}`,
+        `الحالة: ${rec.status}`,
+        rec.payment ? `الدفع: ${rec.payment}` : null,
+        lines.length ? `الخدمات (شامل 15%):\n${lines.join('\n')}` : null,
+        Number(rec.grandTotal || 0) > 0 ? `الإجمالي النهائي: ${Number(rec.grandTotal).toFixed(2)} SAR` : null,
+        `التاريخ: ${rec.date} | ${rec.time}`,
+        `------------------------------`,
         `تم بواسطة: ESLAM AHMED`
       ].filter(Boolean).join('\n');
     }
@@ -1657,22 +1654,16 @@
     async function openInspectionShareStudio(id) {
       const rec = inspections.find(r => r.id === id);
       if (!rec) return;
+      const totals = rec.totals || {};
+      const itemRows = buildInspectionItemRows(totals);
+      const totalParts = formatNonZeroInspectionParts(totals);
 
-      const bandRows = (rec.bands || [])
-        .map(b => {
-          const parts = formatNonZeroInspectionParts(b);
-          if (!parts.length) return null;
-          return { label: b.floor || 'المعاينة', value: parts.join(' | ') };
-        })
-        .filter(Boolean);
-
-      const totalParts = formatNonZeroInspectionParts(rec.totals || {});
       const rows = [
         { label: 'رقم INQ', value: rec.inq },
         { label: 'رقم الجوال', value: rec.mobile },
         ...(rec.location ? [{ label: 'الموقع', value: rec.location }] : []),
         { label: 'الحالة', value: rec.status },
-        ...bandRows,
+        ...itemRows,
         ...(totalParts.length ? [{ label: 'الإجمالي التلقائي', value: totalParts.join(' | '), highlight: true }] : [])
       ];
 
@@ -1681,7 +1672,7 @@
         rec.status,
         `Date: ${rec.date}  |  Time: ${rec.time}`,
         rows,
-        'تم بواسطه. ESLAM AHMED'
+        'تم بواسطه ESLAM AHMED'
       );
 
       openLuxuryShareModal({
