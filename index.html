@@ -46,7 +46,14 @@
     }
 
     .luxury-header {
-      background: linear-gradient(135deg, #0f172a 0%, #0369a1 60%, #0284c7 100%);
+      background: linear-gradient(135deg, #020617 0%, #0f172a 45%, #0369a1 100%);
+      border-bottom: 1px solid rgba(186, 230, 253, 0.22);
+    }
+
+    .luxury-glass {
+      background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 28px 80px -20px rgba(2, 6, 23, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
     }
 
     .num-en {
@@ -564,48 +571,44 @@
     </section>
   </main>
 
-  <!-- Luxury Pre-Send Studio Modal (حفظ الصورة / إرسالها للواتس / إرسالها كتابة) -->
-  <div id="luxuryShareModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 no-print">
-    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-sky-200 flex flex-col max-h-[92vh]">
-      <div class="luxury-header text-white px-5 py-4 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl">✨</span>
+  <!-- Luxury Image Studio Modal (الصورة مفصولة تماماً عن النص) -->
+  <div id="luxuryShareModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="luxury-glass text-white rounded-3xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[93vh]">
+      <div class="luxury-header px-5 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-300/35 flex items-center justify-center text-xl">👑</div>
           <div>
-            <h3 id="luxuryModalTitle" class="text-base sm:text-lg font-extrabold">مركز إرسال ومشاركة SP3</h3>
-            <p class="text-[11px] text-sky-100">اختر حفظ الصورة، إرسالها لأي شخص على واتساب، أو إرسالها كتابة</p>
+            <div class="flex items-center gap-2">
+              <h3 id="luxuryModalTitle" class="text-base sm:text-lg font-extrabold">استوديو صور SP3</h3>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">VIP</span>
+            </div>
+            <p id="luxuryMetaStrip" class="text-[11px] text-sky-200/90 font-bold num-en"></p>
           </div>
         </div>
-        <button type="button" onclick="closeLuxuryModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-extrabold">✕</button>
+        <button type="button" onclick="closeLuxuryModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 font-extrabold">✕</button>
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
-        <!-- Live Image Preview -->
-        <div class="rounded-2xl bg-slate-100 border border-slate-200 p-3 flex items-center justify-center">
-          <img id="luxuryPreviewImg" src="" alt="معاينة البطاقة" class="max-h-72 w-auto rounded-xl shadow-md object-contain bg-white" />
+        <!-- View Switcher when client has attached photo -->
+        <div id="luxuryViewTabs" class="hidden grid-cols-2 gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-white/10">
+          <button id="viewTabCard" type="button" onclick="switchLuxuryPreview('card')" class="py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white">🧾 بطاقة التقرير</button>
+          <button id="viewTabPhoto" type="button" onclick="switchLuxuryPreview('photo')" class="py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/10">📷 صورة العميل المرفقة</button>
         </div>
 
-        <!-- Text Summary Preview -->
-        <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-sky-900">ملخص الرسالة النصية المنسقة</span>
-            <button type="button" onclick="copyLuxuryText()" class="text-xs font-extrabold text-sky-700 hover:underline">📋 نسخ النص</button>
-          </div>
-          <pre id="luxuryTextPreview" class="text-xs text-slate-700 font-bold whitespace-pre-wrap leading-relaxed bg-white p-3 rounded-xl border border-sky-100"></pre>
+        <!-- Live Image Stage -->
+        <div class="rounded-2xl bg-slate-950/90 border border-sky-300/20 p-4 flex items-center justify-center min-h-[240px] relative">
+          <img id="luxuryPreviewImg" src="" alt="معاينة الصورة" class="max-h-80 w-auto rounded-2xl shadow-2xl object-contain bg-white" />
         </div>
 
-        <!-- 3 Luxury Action Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button id="btnSaveLuxuryImage" type="button" class="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+        <!-- Separate Image Actions ONLY (No text attached to image) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btnSaveLuxuryImage" type="button" class="py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-sm flex items-center justify-center gap-2 transition">
             <span>💾</span>
             <span>حفظ الصورة</span>
           </button>
-          <button id="btnSendLuxuryImage" type="button" class="py-3.5 px-4 rounded-2xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+          <button id="btnSendLuxuryImage" type="button" class="py-3.5 px-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
             <span>🖼️</span>
-            <span>إرسالها صورة</span>
-          </button>
-          <button id="btnSendLuxuryText" type="button" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
-            <span>💬</span>
-            <span>أرسلها كتابة</span>
+            <span>إرسال الصورة فقط للواتس</span>
           </button>
         </div>
       </div>
@@ -617,10 +620,10 @@
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-sky-100 text-center space-y-4">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-3xl">✅</div>
       <h3 id="modalTitle" class="text-xl font-extrabold text-slate-900">تم تسجيل الطلب</h3>
-      <p class="text-sm text-slate-500">يمكنك الآن طباعة البيانات أو فتح نافذة المشاركة الفخمة.</p>
+      <p class="text-sm text-slate-500">اختر طباعة البيانات أو فتح استوديو الصور الفخم.</p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="modalPrintBtn" type="button" class="py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">🖨️ طباعة</button>
-        <button id="modalWhatsappBtn" type="button" class="py-3 rounded-xl bg-sky-800 hover:bg-sky-900 text-white font-extrabold text-sm">✨ مشاركة / واتس</button>
+        <button id="modalWhatsappBtn" type="button" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">👑 استوديو الصور</button>
       </div>
       <button type="button" onclick="closeActionModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إغلاق</button>
     </div>
@@ -762,7 +765,7 @@
       el.className = `toast-anim pointer-events-auto ${colors} px-4 py-3 rounded-2xl shadow-xl text-sm font-extrabold flex items-center gap-2`;
       el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      setTimeout(() => el.remove(), 3400);
     }
 
     function switchPage(page) {
@@ -1025,7 +1028,7 @@
             <div class="flex flex-wrap gap-1.5 shrink-0">
               <button type="button" onclick="editInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
               <button type="button" onclick="printInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
-              <button type="button" onclick="openInspectionShareStudio('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">🖼️ صورة</button>
+              <button type="button" onclick="openInspectionShareStudio('${rec.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">👑 صورة</button>
               <button type="button" onclick="sendInspectionTextWhatsapp('${rec.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">💬 واتس نصي</button>
               <button type="button" onclick="deleteInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
             </div>
@@ -1242,7 +1245,7 @@
           <div class="flex flex-wrap gap-1.5 shrink-0">
             <button type="button" onclick="editRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
             <button type="button" onclick="printRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
-            <button type="button" onclick="openRegistrationShareStudio('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">🖼️ صورة</button>
+            <button type="button" onclick="openRegistrationShareStudio('${rec.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">👑 صورة</button>
             <button type="button" onclick="sendRegistrationTextWhatsapp('${rec.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">💬 واتس نصي</button>
             <button type="button" onclick="deleteRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
           </div>
@@ -1379,7 +1382,7 @@
     }
 
     // =========================================================================
-    // 8. Offline Canvas Card + Luxury Pre-Send Studio + Text WhatsApp
+    // 8. Offline Canvas Card + Luxury Image Studio (Strictly Image-Only) + Text WA
     // =========================================================================
     function loadImageSafe(src) {
       return new Promise((resolve) => {
@@ -1417,8 +1420,8 @@
       ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
       const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(0.55, '#0369a1');
+      grad.addColorStop(0, '#020617');
+      grad.addColorStop(0.5, '#0369a1');
       grad.addColorStop(1, '#0284c7');
       ctx.fillStyle = grad;
       ctx.fillRect(12, 12, canvas.width - 24, topH - 12);
@@ -1546,7 +1549,7 @@
     function openWhatsappText(text) {
       const url = 'https://wa.me/?text=' + encodeURIComponent(text);
       window.open(url, '_blank', 'noopener,noreferrer');
-      showToast('💬 تم فتح واتساب لإرسال الرسالة لأي شخص');
+      showToast('💬 تم فتح واتساب لإرسال الرسالة النصية فقط');
     }
 
     function sendInspectionTextWhatsapp(id) {
@@ -1561,43 +1564,87 @@
       openWhatsappText(buildRegistrationTextSummary(rec));
     }
 
-    async function openLuxuryShareModal({ title, filename, textSummary, canvas }) {
-      const dataUrl = canvas.toDataURL('image/png');
-      luxuryShareState = { filename, textSummary, canvas, dataUrl };
+    function switchLuxuryPreview(mode) {
+      if (!luxuryShareState) return;
+      luxuryShareState.activeMode = mode;
+      const tabCard = document.getElementById('viewTabCard');
+      const tabPhoto = document.getElementById('viewTabPhoto');
+      const img = document.getElementById('luxuryPreviewImg');
+
+      if (mode === 'photo' && luxuryShareState.attachedPhoto) {
+        img.src = luxuryShareState.attachedPhoto;
+        tabPhoto.className = 'py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white';
+        tabCard.className = 'py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/10';
+      } else {
+        img.src = luxuryShareState.cardDataUrl;
+        tabCard.className = 'py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white';
+        tabPhoto.className = 'py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/10';
+      }
+    }
+
+    function dataUrlToFile(dataUrl, filename) {
+      const arr = dataUrl.split(',');
+      const mime = (arr[0].match(/:(.*?);/) || [])[1] || 'image/png';
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) u8arr[n] = bstr.charCodeAt(n);
+      return new File([u8arr], filename, { type: mime });
+    }
+
+    async function openLuxuryShareModal({ title, metaStrip, cardFilename, canvas, attachedPhoto = '', attachedPhotoName = '' }) {
+      const cardDataUrl = canvas.toDataURL('image/png');
+      luxuryShareState = {
+        cardFilename,
+        cardDataUrl,
+        attachedPhoto,
+        attachedPhotoName: attachedPhotoName || `SP3-photo-${Date.now()}.png`,
+        activeMode: 'card'
+      };
 
       document.getElementById('luxuryModalTitle').textContent = title;
-      document.getElementById('luxuryPreviewImg').src = dataUrl;
-      document.getElementById('luxuryTextPreview').textContent = textSummary;
+      document.getElementById('luxuryMetaStrip').textContent = metaStrip;
+
+      const tabsEl = document.getElementById('luxuryViewTabs');
+      if (attachedPhoto) {
+        tabsEl.classList.remove('hidden');
+        tabsEl.classList.add('grid');
+      } else {
+        tabsEl.classList.add('hidden');
+        tabsEl.classList.remove('grid');
+      }
+      switchLuxuryPreview('card');
 
       document.getElementById('btnSaveLuxuryImage').onclick = () => {
+        const isPhoto = luxuryShareState.activeMode === 'photo' && luxuryShareState.attachedPhoto;
+        const src = isPhoto ? luxuryShareState.attachedPhoto : luxuryShareState.cardDataUrl;
+        const fname = isPhoto ? luxuryShareState.attachedPhotoName : luxuryShareState.cardFilename;
         const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = filename;
+        a.href = src;
+        a.download = fname;
         a.click();
         showToast('💾 تم حفظ الصورة بنجاح');
       };
 
-      document.getElementById('btnSendLuxuryImage').onclick = () => {
-        canvas.toBlob(async (blob) => {
-          if (!blob) return;
-          const file = new File([blob], filename, { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({ files: [file], title: 'SP3', text: textSummary });
-              showToast('✅ تم إرسال الصورة لأي جهة اتصال');
-              return;
-            } catch (_) {}
-          }
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = filename;
-          a.click();
-          openWhatsappText(textSummary);
-        }, 'image/png');
-      };
+      document.getElementById('btnSendLuxuryImage').onclick = async () => {
+        const isPhoto = luxuryShareState.activeMode === 'photo' && luxuryShareState.attachedPhoto;
+        const src = isPhoto ? luxuryShareState.attachedPhoto : luxuryShareState.cardDataUrl;
+        const fname = isPhoto ? luxuryShareState.attachedPhotoName : luxuryShareState.cardFilename;
+        const file = dataUrlToFile(src, fname);
 
-      document.getElementById('btnSendLuxuryText').onclick = () => {
-        openWhatsappText(textSummary);
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file] });
+            showToast('✅ تم إرسال الصورة فقط بدون نص');
+            return;
+          } catch (_) {}
+        }
+
+        const a = document.createElement('a');
+        a.href = src;
+        a.download = fname;
+        a.click();
+        showToast('📥 تم حفظ الصورة — اخترها من المعرض داخل واتساب بدون نص');
       };
 
       document.getElementById('luxuryShareModal').classList.remove('hidden');
@@ -1605,13 +1652,6 @@
 
     function closeLuxuryModal() {
       document.getElementById('luxuryShareModal').classList.add('hidden');
-    }
-
-    function copyLuxuryText() {
-      if (!luxuryShareState) return;
-      navigator.clipboard?.writeText(luxuryShareState.textSummary).then(() => {
-        showToast('📋 تم نسخ الملخص النصي');
-      }).catch(() => {});
     }
 
     async function openInspectionShareStudio(id) {
@@ -1645,9 +1685,9 @@
       );
 
       openLuxuryShareModal({
-        title: `مشاركة معاينة — INQ ${rec.inq}`,
-        filename: `SP3-inspection-${rec.inq}.png`,
-        textSummary: buildInspectionTextSummary(rec),
+        title: `معاينة — INQ ${rec.inq}`,
+        metaStrip: `${rec.status} • ${rec.date} • ${rec.time}`,
+        cardFilename: `SP3-inspection-${rec.inq}.png`,
         canvas
       });
     }
@@ -1683,10 +1723,12 @@
       );
 
       openLuxuryShareModal({
-        title: `مشاركة عميل — ${rec.name} (INQ ${rec.inq})`,
-        filename: `SP3-client-${rec.inq}.png`,
-        textSummary: buildRegistrationTextSummary(rec),
-        canvas
+        title: `${rec.name} — INQ ${rec.inq}`,
+        metaStrip: `${Number(rec.grandTotal || 0).toFixed(2)} SAR • ${rec.status} • ${rec.date}`,
+        cardFilename: `SP3-client-${rec.inq}.png`,
+        canvas,
+        attachedPhoto: rec.photo || '',
+        attachedPhotoName: rec.photoName || `SP3-client-photo-${rec.inq}.png`
       });
     }
 
