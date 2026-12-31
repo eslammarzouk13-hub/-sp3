@@ -250,7 +250,6 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 pb-3">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-sky-900">معاينة عميل جديد</h2>
-            <p class="text-xs text-slate-500">أضف الأدوار والبنود ليتم التجميع التلقائي، ثم احفظ العميل في سجل المعاينة.</p>
           </div>
           <span id="inspEditingBanner" class="hidden bg-sky-100 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-xl">
             ✏️ وضع تعديل معاينة
@@ -260,8 +259,8 @@
         <!-- INQ, Mobile, Status -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم INQ (أرقام فقط)</label>
-            <input id="insp-inq" type="text" inputmode="numeric" placeholder="1045" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم INQ</label>
+            <input id="insp-inq" type="text" inputmode="numeric" placeholder="" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">جوال العميل (أرقام فقط)</label>
@@ -281,7 +280,7 @@
         <!-- Hidden Location Drawer + Floor Selector -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">الموقع (اختياري - قائمة مخفية)</label>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">الموقع</label>
             <button type="button" onclick="toggleLocationDrawer()" class="w-full flex items-center justify-between rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 transition px-4 py-2.5 text-sm font-bold text-sky-900">
               <span id="insp-location-label">اختر الموقع...</span>
               <span id="insp-location-arrow">▼</span>
@@ -299,7 +298,7 @@
           </div>
 
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">الدور (اختياري)</label>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">الدور</label>
             <select id="insp-floor" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
               <option value="">بدون تحديد دور</option>
               <option value="الدور الارضي">الدور الارضي</option>
