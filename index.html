@@ -45,6 +45,10 @@
       background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0ea5e9 100%);
     }
 
+    .luxury-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 60%, #0284c7 100%);
+    }
+
     .num-en {
       direction: ltr;
       unicode-bidi: isolate;
@@ -412,7 +416,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 pb-3">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-sky-900">تسجيل عميل جديد</h2>
-            <p class="text-xs text-slate-500">يتم احتساب ضريبة القيمة المضافة 15% تلقائياً مع دعم الكسور والهللات.</p>
+            <p class="text-xs text-slate-500">يتم احتساب ضريبة القيمة المضافة 15% تلقائياً مع دعم الكسور والهللات وإرفاق صورة للعميل.</p>
           </div>
           <span id="regEditingBanner" class="hidden bg-sky-100 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-xl">
             ✏️ وضع تعديل عميل
@@ -432,6 +436,28 @@
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم الجوال (أرقام فقط)</label>
             <input id="reg-mobile" type="text" inputmode="numeric" placeholder="05xxxxxxxx" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- Client Photo Attachment -->
+        <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div id="regPhotoPreviewBox" class="w-16 h-16 rounded-2xl bg-white border-2 border-dashed border-sky-300 flex items-center justify-center overflow-hidden shrink-0 text-2xl text-sky-400">
+              🖼️
+            </div>
+            <div>
+              <div class="text-sm font-extrabold text-sky-900">صورة العميل / الموقع (تُحفظ في السجل)</div>
+              <div id="regPhotoName" class="text-xs text-slate-500 font-semibold">اختياري — JPG / PNG / WEBP</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow">
+              📷 اختيار صورة
+              <input id="reg-photo-input" type="file" accept="image/*" class="hidden" onchange="handleRegPhotoChange(event)" />
+            </label>
+            <button id="regRemovePhotoBtn" type="button" onclick="clearRegPhoto()" class="hidden px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">
+              ✕ إزالة
+            </button>
           </div>
         </div>
 
@@ -538,15 +564,63 @@
     </section>
   </main>
 
+  <!-- Luxury Pre-Send Studio Modal (حفظ الصورة / إرسالها للواتس / إرسالها كتابة) -->
+  <div id="luxuryShareModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-sky-200 flex flex-col max-h-[92vh]">
+      <div class="luxury-header text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl">✨</span>
+          <div>
+            <h3 id="luxuryModalTitle" class="text-base sm:text-lg font-extrabold">مركز إرسال ومشاركة SP3</h3>
+            <p class="text-[11px] text-sky-100">اختر حفظ الصورة، إرسالها لأي شخص على واتساب، أو إرسالها كتابة</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeLuxuryModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-extrabold">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- Live Image Preview -->
+        <div class="rounded-2xl bg-slate-100 border border-slate-200 p-3 flex items-center justify-center">
+          <img id="luxuryPreviewImg" src="" alt="معاينة البطاقة" class="max-h-72 w-auto rounded-xl shadow-md object-contain bg-white" />
+        </div>
+
+        <!-- Text Summary Preview -->
+        <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-900">ملخص الرسالة النصية المنسقة</span>
+            <button type="button" onclick="copyLuxuryText()" class="text-xs font-extrabold text-sky-700 hover:underline">📋 نسخ النص</button>
+          </div>
+          <pre id="luxuryTextPreview" class="text-xs text-slate-700 font-bold whitespace-pre-wrap leading-relaxed bg-white p-3 rounded-xl border border-sky-100"></pre>
+        </div>
+
+        <!-- 3 Luxury Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btnSaveLuxuryImage" type="button" class="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+            <span>💾</span>
+            <span>حفظ الصورة</span>
+          </button>
+          <button id="btnSendLuxuryImage" type="button" class="py-3.5 px-4 rounded-2xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+            <span>🖼️</span>
+            <span>إرسالها صورة</span>
+          </button>
+          <button id="btnSendLuxuryText" type="button" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+            <span>💬</span>
+            <span>أرسلها كتابة</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Quick Post-Save Action Modal -->
   <div id="actionModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-sky-100 text-center space-y-4">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-3xl">✅</div>
       <h3 id="modalTitle" class="text-xl font-extrabold text-slate-900">تم تسجيل الطلب</h3>
-      <p class="text-sm text-slate-500">يمكنك الآن طباعة البيانات أو إرسال صورة منسقة للواتساب.</p>
+      <p class="text-sm text-slate-500">يمكنك الآن طباعة البيانات أو فتح نافذة المشاركة الفخمة.</p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="modalPrintBtn" type="button" class="py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">🖨️ طباعة</button>
-        <button id="modalWhatsappBtn" type="button" class="py-3 rounded-xl bg-sky-800 hover:bg-sky-900 text-white font-extrabold text-sm">📲 صورة للواتس</button>
+        <button id="modalWhatsappBtn" type="button" class="py-3 rounded-xl bg-sky-800 hover:bg-sky-900 text-white font-extrabold text-sm">✨ مشاركة / واتس</button>
       </div>
       <button type="button" onclick="closeActionModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إغلاق</button>
     </div>
@@ -648,6 +722,9 @@
     let currentFloorBands = [];
     let editingInspectionId = null;
     let editingRegistrationId = null;
+    let currentRegPhotoData = '';
+    let currentRegPhotoName = '';
+    let luxuryShareState = null;
 
     function loadStorage(key) {
       try {
@@ -662,8 +739,10 @@
     function saveStorage(key, data) {
       try {
         localStorage.setItem(key, JSON.stringify(data));
+        return true;
       } catch (err) {
-        showToast('⚠️ تعذر حفظ البيانات في التخزين المحلي', 'error');
+        showToast('⚠️ تعذر حفظ البيانات في التخزين المحلي (قد يكون حجم الصورة كبيراً)', 'error');
+        return false;
       }
     }
 
@@ -701,10 +780,10 @@
         : 'tab-btn py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 transition text-white hover:bg-white/15';
     }
 
-    function openActionModal(title, onPrint, onWhatsapp) {
+    function openActionModal(title, onPrint, onShare) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalPrintBtn').onclick = () => { closeActionModal(); onPrint(); };
-      document.getElementById('modalWhatsappBtn').onclick = () => { closeActionModal(); onWhatsapp(); };
+      document.getElementById('modalWhatsappBtn').onclick = () => { closeActionModal(); onShare(); };
       document.getElementById('actionModal').classList.remove('hidden');
     }
 
@@ -875,7 +954,7 @@
       openActionModal(
         '✅ تم تسجيل الطلب',
         () => printInspection(record.id),
-        () => shareInspectionImage(record.id)
+        () => openInspectionShareStudio(record.id)
       );
     }
 
@@ -946,7 +1025,8 @@
             <div class="flex flex-wrap gap-1.5 shrink-0">
               <button type="button" onclick="editInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
               <button type="button" onclick="printInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
-              <button type="button" onclick="shareInspectionImage('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">📲 واتس</button>
+              <button type="button" onclick="openInspectionShareStudio('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">🖼️ صورة</button>
+              <button type="button" onclick="sendInspectionTextWhatsapp('${rec.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">💬 واتس نصي</button>
               <button type="button" onclick="deleteInspection('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
             </div>
           </div>
@@ -955,7 +1035,7 @@
     }
 
     // =========================================================================
-    // 6. Page 2: Client Registration Logic
+    // 6. Page 2: Client Registration Logic + Photo Attachment
     // =========================================================================
     const SERVICE_DEFS = [
       { key: 'duct', label: 'الدكت' },
@@ -963,6 +1043,43 @@
       { key: 'wash', label: 'غسيل ماكينه خارجيه' },
       { key: 'vents', label: 'فتحات تهويه' }
     ];
+
+    function updateRegPhotoPreview(dataUrl, name = '') {
+      currentRegPhotoData = dataUrl || '';
+      currentRegPhotoName = name || '';
+      const box = document.getElementById('regPhotoPreviewBox');
+      const label = document.getElementById('regPhotoName');
+      const removeBtn = document.getElementById('regRemovePhotoBtn');
+
+      if (currentRegPhotoData) {
+        box.innerHTML = `<img src="${currentRegPhotoData}" alt="صورة العميل" class="w-full h-full object-cover" />`;
+        label.textContent = currentRegPhotoName || 'تم إرفاق صورة للعميل';
+        removeBtn.classList.remove('hidden');
+      } else {
+        box.innerHTML = '🖼️';
+        label.textContent = 'اختياري — JPG / PNG / WEBP';
+        removeBtn.classList.add('hidden');
+      }
+    }
+
+    function handleRegPhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('⚠️ حجم الصورة كبير، يُفضل اختيار صورة أقل من 2.5MB', 'error');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        updateRegPhotoPreview(String(reader.result || ''), file.name);
+        showToast('📷 تم إرفاق صورة العميل');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearRegPhoto() {
+      document.getElementById('reg-photo-input').value = '';
+      updateRegPhotoPreview('', '');
+    }
 
     function calcRegistrationTotals() {
       let subtotal = 0;
@@ -1013,6 +1130,8 @@
         inq,
         name,
         mobile,
+        photo: currentRegPhotoData || '',
+        photoName: currentRegPhotoName || '',
         status: document.getElementById('reg-status').value,
         payment: document.getElementById('reg-payment').value,
         date,
@@ -1038,7 +1157,7 @@
       openActionModal(
         '✅ تم تسجيل الطلب',
         () => printRegistration(record.id),
-        () => shareRegistrationImage(record.id)
+        () => openRegistrationShareStudio(record.id)
       );
     }
 
@@ -1051,6 +1170,7 @@
       document.getElementById('reg-status').value = 'قيد التنفيذ';
       document.getElementById('reg-payment').value = '';
       document.getElementById('reg-date').value = formatEnglishDate(new Date());
+      clearRegPhoto();
       SERVICE_DEFS.forEach(srv => {
         document.getElementById(`srv-${srv.key}-qty`).value = '';
         document.getElementById(`srv-${srv.key}-price`).value = '';
@@ -1070,6 +1190,7 @@
       document.getElementById('reg-status').value = rec.status || 'قيد التنفيذ';
       document.getElementById('reg-payment').value = rec.payment || '';
       document.getElementById('reg-date').value = rec.date || formatEnglishDate(new Date());
+      updateRegPhotoPreview(rec.photo || '', rec.photoName || '');
 
       SERVICE_DEFS.forEach(srv => {
         const found = (rec.items || []).find(i => i.key === srv.key);
@@ -1101,21 +1222,28 @@
 
       list.innerHTML = registrations.map(rec => `
         <div class="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-sky-900 text-base">${escapeHtml(rec.name)}</span>
-              <span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full num-en">INQ: ${escapeHtml(rec.inq)}</span>
-              <span class="text-xs font-bold bg-white border border-sky-200 text-sky-800 px-2.5 py-0.5 rounded-full">${escapeHtml(rec.status)}</span>
+          <div class="flex items-start sm:items-center gap-3">
+            ${rec.photo
+              ? `<img src="${rec.photo}" alt="${escapeHtml(rec.name)}" class="w-14 h-14 rounded-2xl object-cover border border-sky-200 shrink-0" />`
+              : `<div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl shrink-0">❄️</div>`
+            }
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-sky-900 text-base">${escapeHtml(rec.name)}</span>
+                <span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full num-en">INQ: ${escapeHtml(rec.inq)}</span>
+                <span class="text-xs font-bold bg-white border border-sky-200 text-sky-800 px-2.5 py-0.5 rounded-full">${escapeHtml(rec.status)}</span>
+              </div>
+              <div class="text-xs text-slate-600 font-semibold num-en">
+                ${escapeHtml(rec.mobile)}  |  ${escapeHtml(rec.date)}  |  ${escapeHtml(rec.time)} ${rec.payment ? ' | ' + escapeHtml(rec.payment) : ''}
+              </div>
+              <div class="text-sm font-extrabold text-sky-800 num-en">Total: ${Number(rec.grandTotal || 0).toFixed(2)} SAR</div>
             </div>
-            <div class="text-xs text-slate-600 font-semibold num-en">
-              ${escapeHtml(rec.mobile)}  |  ${escapeHtml(rec.date)}  |  ${escapeHtml(rec.time)} ${rec.payment ? ' | ' + escapeHtml(rec.payment) : ''}
-            </div>
-            <div class="text-sm font-extrabold text-sky-800 num-en">Total: ${Number(rec.grandTotal || 0).toFixed(2)} SAR</div>
           </div>
           <div class="flex flex-wrap gap-1.5 shrink-0">
             <button type="button" onclick="editRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
             <button type="button" onclick="printRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
-            <button type="button" onclick="shareRegistrationImage('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">📲 واتس</button>
+            <button type="button" onclick="openRegistrationShareStudio('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-xs font-extrabold">🖼️ صورة</button>
+            <button type="button" onclick="sendRegistrationTextWhatsapp('${rec.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">💬 واتس نصي</button>
             <button type="button" onclick="deleteRegistration('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
           </div>
         </div>
@@ -1207,6 +1335,10 @@
         ? `<tr><th>الإجمالي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;">${Number(rec.grandTotal).toFixed(2)} SAR</td></tr>`
         : '';
 
+      const photoRow = rec.photo
+        ? `<tr><th>صورة العميل</th><td><img src="${rec.photo}" alt="صورة العميل" style="max-height:160px;border-radius:10px;border:1px solid #cbd5e1;" /></td></tr>`
+        : '';
+
       area.innerHTML = `
         <div dir="rtl" class="report-card">
           <div class="report-header">
@@ -1232,6 +1364,7 @@
                 ${paymentRow}
                 ${serviceRows}
                 ${totalRow}
+                ${photoRow}
               </tbody>
             </table>
           </div>
@@ -1246,9 +1379,19 @@
     }
 
     // =========================================================================
-    // 8. Offline Canvas Table Image Export for WhatsApp
+    // 8. Offline Canvas Card + Luxury Pre-Send Studio + Text WhatsApp
     // =========================================================================
-    function renderCanvasTableCard(title, badgeText, metaLine, rows, footerRight) {
+    function loadImageSafe(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    async function renderCanvasTableCard(title, badgeText, metaLine, rows, footerRight, photoDataUrl = '') {
       const labelColW = 310;
       const padX = 28;
       const tableW = 900 - padX * 2;
@@ -1256,7 +1399,9 @@
       const topH = 112;
       const metaH = 52;
       const footerH = 62;
-      const bodyH = Math.max(rows.length, 1) * rowH + 36;
+      const photoImg = await loadImageSafe(photoDataUrl);
+      const photoSectionH = photoImg ? 230 : 0;
+      const bodyH = Math.max(rows.length, 1) * rowH + 36 + photoSectionH;
       const totalH = topH + metaH + bodyH + footerH;
 
       const canvas = document.createElement('canvas');
@@ -1272,7 +1417,8 @@
       ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
       const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-      grad.addColorStop(0, '#0369a1');
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(0.55, '#0369a1');
       grad.addColorStop(1, '#0284c7');
       ctx.fillStyle = grad;
       ctx.fillRect(12, 12, canvas.width - 24, topH - 12);
@@ -1328,6 +1474,20 @@
         y += rowH;
       });
 
+      if (photoImg) {
+        y += 14;
+        const maxW = tableW;
+        const maxH = 196;
+        const ratio = Math.min(maxW / photoImg.width, maxH / photoImg.height);
+        const drawW = photoImg.width * ratio;
+        const drawH = photoImg.height * ratio;
+        const drawX = padX + (maxW - drawW) / 2;
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(drawX - 3, y - 3, drawW + 6, drawH + 6);
+        ctx.drawImage(photoImg, drawX, y, drawW, drawH);
+      }
+
       ctx.fillStyle = '#f8fbff';
       ctx.fillRect(12, canvas.height - footerH - 10, canvas.width - 24, footerH);
       ctx.strokeStyle = '#dbeafe';
@@ -1347,33 +1507,114 @@
       return canvas;
     }
 
-    async function shareCanvasToWhatsapp(canvas, filename, caption) {
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const file = new File([blob], filename, { type: 'image/png' });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: 'SP3', text: caption });
-            showToast('✅ تم تجهيز الصورة للمشاركة');
-            return;
-          } catch (_) {}
-        }
-
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-
-        const waUrl = 'https://wa.me/?text=' + encodeURIComponent(caption);
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
-        showToast('📥 تم حفظ صورة الطباعة وفتح واتساب');
-      }, 'image/png');
+    function buildInspectionTextSummary(rec) {
+      const parts = formatNonZeroInspectionParts(rec.totals || {});
+      return [
+        `❄️ *SP3 للمكيفات — ملخص معاينة عميل*`,
+        `━━━━━━━━━━━━━━`,
+        `🔢 *INQ:* ${rec.inq}`,
+        `📱 *الجوال:* ${rec.mobile}`,
+        rec.location ? `📍 *الموقع:* ${rec.location}` : null,
+        `📌 *الحالة:* ${rec.status}`,
+        parts.length ? `🧮 *الإجمالي:* ${parts.join(' | ')}` : null,
+        `🗓️ *التاريخ:* ${rec.date} | 🕒 ${rec.time}`,
+        `━━━━━━━━━━━━━━`,
+        `تم بواسطة: ESLAM AHMED`
+      ].filter(Boolean).join('\n');
     }
 
-    function shareInspectionImage(id) {
+    function buildRegistrationTextSummary(rec) {
+      const lines = (rec.items || [])
+        .filter(i => Number(i.qty) > 0 && Number(i.price) > 0)
+        .map(i => `• ${i.label}: ${i.qty} × ${Number(i.price).toFixed(2)} = ${Number(i.total).toFixed(2)} SAR`);
+      return [
+        `❄️ *SP3 للمكيفات — تفاصيل خدمة عميل*`,
+        `━━━━━━━━━━━━━━`,
+        `🔢 *INQ:* ${rec.inq}`,
+        `👤 *العميل:* ${rec.name}`,
+        `📱 *الجوال:* ${rec.mobile}`,
+        `📌 *الحالة:* ${rec.status}`,
+        rec.payment ? `💳 *الدفع:* ${rec.payment}` : null,
+        lines.length ? `🛠️ *الخدمات (شامل 15%):*\n${lines.join('\n')}` : null,
+        Number(rec.grandTotal || 0) > 0 ? `💰 *الإجمالي النهائي:* ${Number(rec.grandTotal).toFixed(2)} SAR` : null,
+        `🗓️ *التاريخ:* ${rec.date} | 🕒 ${rec.time}`,
+        `━━━━━━━━━━━━━━`,
+        `تم بواسطة: ESLAM AHMED`
+      ].filter(Boolean).join('\n');
+    }
+
+    function openWhatsappText(text) {
+      const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast('💬 تم فتح واتساب لإرسال الرسالة لأي شخص');
+    }
+
+    function sendInspectionTextWhatsapp(id) {
+      const rec = inspections.find(r => r.id === id);
+      if (!rec) return;
+      openWhatsappText(buildInspectionTextSummary(rec));
+    }
+
+    function sendRegistrationTextWhatsapp(id) {
+      const rec = registrations.find(r => r.id === id);
+      if (!rec) return;
+      openWhatsappText(buildRegistrationTextSummary(rec));
+    }
+
+    async function openLuxuryShareModal({ title, filename, textSummary, canvas }) {
+      const dataUrl = canvas.toDataURL('image/png');
+      luxuryShareState = { filename, textSummary, canvas, dataUrl };
+
+      document.getElementById('luxuryModalTitle').textContent = title;
+      document.getElementById('luxuryPreviewImg').src = dataUrl;
+      document.getElementById('luxuryTextPreview').textContent = textSummary;
+
+      document.getElementById('btnSaveLuxuryImage').onclick = () => {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        a.click();
+        showToast('💾 تم حفظ الصورة بنجاح');
+      };
+
+      document.getElementById('btnSendLuxuryImage').onclick = () => {
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: 'SP3', text: textSummary });
+              showToast('✅ تم إرسال الصورة لأي جهة اتصال');
+              return;
+            } catch (_) {}
+          }
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = filename;
+          a.click();
+          openWhatsappText(textSummary);
+        }, 'image/png');
+      };
+
+      document.getElementById('btnSendLuxuryText').onclick = () => {
+        openWhatsappText(textSummary);
+      };
+
+      document.getElementById('luxuryShareModal').classList.remove('hidden');
+    }
+
+    function closeLuxuryModal() {
+      document.getElementById('luxuryShareModal').classList.add('hidden');
+    }
+
+    function copyLuxuryText() {
+      if (!luxuryShareState) return;
+      navigator.clipboard?.writeText(luxuryShareState.textSummary).then(() => {
+        showToast('📋 تم نسخ الملخص النصي');
+      }).catch(() => {});
+    }
+
+    async function openInspectionShareStudio(id) {
       const rec = inspections.find(r => r.id === id);
       if (!rec) return;
 
@@ -1395,17 +1636,23 @@
         ...(totalParts.length ? [{ label: 'الإجمالي التلقائي', value: totalParts.join(' | '), highlight: true }] : [])
       ];
 
-      const canvas = renderCanvasTableCard(
+      const canvas = await renderCanvasTableCard(
         'معاينه عميل',
         rec.status,
         `Date: ${rec.date}  |  Time: ${rec.time}`,
         rows,
         'تم بواسطه. ESLAM AHMED'
       );
-      shareCanvasToWhatsapp(canvas, `SP3-inspection-${rec.inq}.png`, `SP3 - INQ ${rec.inq}`);
+
+      openLuxuryShareModal({
+        title: `مشاركة معاينة — INQ ${rec.inq}`,
+        filename: `SP3-inspection-${rec.inq}.png`,
+        textSummary: buildInspectionTextSummary(rec),
+        canvas
+      });
     }
 
-    function shareRegistrationImage(id) {
+    async function openRegistrationShareStudio(id) {
       const rec = registrations.find(r => r.id === id);
       if (!rec) return;
       const activeItems = (rec.items || []).filter(i => Number(i.qty) > 0 && Number(i.price) > 0);
@@ -1425,14 +1672,22 @@
           highlight: true
         }] : [])
       ];
-      const canvas = renderCanvasTableCard(
+
+      const canvas = await renderCanvasTableCard(
         'تفاصيل الخدمه',
         rec.status,
         `Date: ${rec.date}  |  Time: ${rec.time}`,
         rows,
-        'تم بواسطه ESLAM AHMED'
+        'تم بواسطه ESLAM AHMED',
+        rec.photo || ''
       );
-      shareCanvasToWhatsapp(canvas, `SP3-client-${rec.inq}.png`, `SP3 - INQ ${rec.inq}`);
+
+      openLuxuryShareModal({
+        title: `مشاركة عميل — ${rec.name} (INQ ${rec.inq})`,
+        filename: `SP3-client-${rec.inq}.png`,
+        textSummary: buildRegistrationTextSummary(rec),
+        canvas
+      });
     }
 
     function escapeHtml(str) {
