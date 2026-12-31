@@ -423,7 +423,6 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 pb-3">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-sky-900">تسجيل عميل جديد</h2>
-            <p class="text-xs text-slate-500">يتم احتساب ضريبة القيمة المضافة 15% تلقائياً مع دعم الكسور والهللات وإرفاق صورة للعميل.</p>
           </div>
           <span id="regEditingBanner" class="hidden bg-sky-100 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-xl">
             ✏️ وضع تعديل عميل
@@ -433,7 +432,7 @@
         <!-- Basic Client Info -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم INQ (أرقام فقط)</label>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم INQ</label>
             <input id="reg-inq" type="text" inputmode="numeric" placeholder="1045" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
@@ -446,32 +445,8 @@
           </div>
         </div>
 
-        <!-- Client Photo Attachment -->
-        <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <div id="regPhotoPreviewBox" class="w-16 h-16 rounded-2xl bg-white border-2 border-dashed border-sky-300 flex items-center justify-center overflow-hidden shrink-0 text-2xl text-sky-400">
-              🖼️
-            </div>
-            <div>
-              <div class="text-sm font-extrabold text-sky-900">صورة العميل / الموقع (تُحفظ في السجل)</div>
-              <div id="regPhotoName" class="text-xs text-slate-500 font-semibold">اختياري — JPG / PNG / WEBP</div>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow">
-              📷 اختيار صورة
-              <input id="reg-photo-input" type="file" accept="image/*" class="hidden" onchange="handleRegPhotoChange(event)" />
-            </label>
-            <button id="regRemovePhotoBtn" type="button" onclick="clearRegPhoto()" class="hidden px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">
-              ✕ إزالة
-            </button>
-          </div>
-        </div>
-
         <!-- Services Pricing Table -->
         <div class="rounded-2xl bg-sky-50/60 border border-sky-100 p-4 space-y-3">
-          <h3 class="text-sm font-extrabold text-sky-900">تسجيل الخدمات والأسعار (شامل كسور وهللات + ضريبة 15%)</h3>
-
           <div class="space-y-3" id="servicesRows">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-3 rounded-xl border border-sky-100">
               <div class="sm:col-span-3 font-extrabold text-sm text-sky-900">الدكت</div>
@@ -743,7 +718,7 @@
         localStorage.setItem(key, JSON.stringify(data));
         return true;
       } catch (err) {
-        showToast('⚠️ تعذر حفظ البيانات في التخزين المحلي (قد يكون حجم الصورة كبيراً)', 'error');
+        showToast('⚠️ تعذر حفظ البيانات في التخزين المحلي', 'error');
         return false;
       }
     }
@@ -859,6 +834,10 @@
       }, { duct: 0, split: 0, vents: 0, wash: 0, cassette: 0 });
     }
 
+    function getInspectionTotalCount(totals) {
+      return INSPECTION_FIELDS.reduce((sum, f) => sum + Number(totals[f.key] || 0), 0);
+    }
+
     function formatNonZeroInspectionParts(obj) {
       return INSPECTION_FIELDS
         .filter(f => Number(obj[f.key] || 0) > 0)
@@ -877,7 +856,7 @@
     function renderFloorBands() {
       const tbody = document.getElementById('floorBandsBody');
       const totals = computeInspectionTotals(currentFloorBands);
-      const totalUnits = totals.duct + totals.split + totals.vents + totals.wash + totals.cassette;
+      const totalUnits = getInspectionTotalCount(totals);
 
       document.getElementById('sum-duct').textContent = totals.duct;
       document.getElementById('sum-split').textContent = totals.split;
@@ -1047,7 +1026,7 @@
     }
 
     // =========================================================================
-    // 6. Page 2: Client Registration Logic + Photo Attachment
+    // 6. Page 2: Client Registration Logic
     // =========================================================================
     const SERVICE_DEFS = [
       { key: 'duct', label: 'الدكت' },
@@ -1055,43 +1034,6 @@
       { key: 'wash', label: 'غسيل ماكينه خارجيه' },
       { key: 'vents', label: 'فتحات تهويه' }
     ];
-
-    function updateRegPhotoPreview(dataUrl, name = '') {
-      currentRegPhotoData = dataUrl || '';
-      currentRegPhotoName = name || '';
-      const box = document.getElementById('regPhotoPreviewBox');
-      const label = document.getElementById('regPhotoName');
-      const removeBtn = document.getElementById('regRemovePhotoBtn');
-
-      if (currentRegPhotoData) {
-        box.innerHTML = `<img src="${currentRegPhotoData}" alt="صورة العميل" class="w-full h-full object-cover" />`;
-        label.textContent = currentRegPhotoName || 'تم إرفاق صورة للعميل';
-        removeBtn.classList.remove('hidden');
-      } else {
-        box.innerHTML = '🖼️';
-        label.textContent = 'اختياري — JPG / PNG / WEBP';
-        removeBtn.classList.add('hidden');
-      }
-    }
-
-    function handleRegPhotoChange(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (file.size > 2.5 * 1024 * 1024) {
-        showToast('⚠️ حجم الصورة كبير، يُفضل اختيار صورة أقل من 2.5MB', 'error');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        updateRegPhotoPreview(String(reader.result || ''), file.name);
-        showToast('📷 تم إرفاق صورة العميل');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearRegPhoto() {
-      document.getElementById('reg-photo-input').value = '';
-      updateRegPhotoPreview('', '');
-    }
 
     function calcRegistrationTotals() {
       let subtotal = 0;
@@ -1132,6 +1074,7 @@
         return;
       }
 
+      const existing = editingRegistrationId ? registrations.find(r => r.id === editingRegistrationId) : null;
       const calc = calcRegistrationTotals();
       const now = new Date();
       const time = formatEnglishTime12h(now, false);
@@ -1142,8 +1085,8 @@
         inq,
         name,
         mobile,
-        photo: currentRegPhotoData || '',
-        photoName: currentRegPhotoName || '',
+        photo: existing ? (existing.photo || '') : (currentRegPhotoData || ''),
+        photoName: existing ? (existing.photoName || '') : (currentRegPhotoName || ''),
         status: document.getElementById('reg-status').value,
         payment: document.getElementById('reg-payment').value,
         date,
@@ -1176,6 +1119,8 @@
 
     function resetRegistrationForm(notify = false) {
       editingRegistrationId = null;
+      currentRegPhotoData = '';
+      currentRegPhotoName = '';
       document.getElementById('regEditingBanner').classList.add('hidden');
       document.getElementById('reg-inq').value = '';
       document.getElementById('reg-name').value = '';
@@ -1183,7 +1128,6 @@
       document.getElementById('reg-status').value = 'قيد التنفيذ';
       document.getElementById('reg-payment').value = '';
       document.getElementById('reg-date').value = formatEnglishDate(new Date());
-      clearRegPhoto();
       SERVICE_DEFS.forEach(srv => {
         document.getElementById(`srv-${srv.key}-qty`).value = '';
         document.getElementById(`srv-${srv.key}-price`).value = '';
@@ -1196,6 +1140,8 @@
       const rec = registrations.find(r => r.id === id);
       if (!rec) return;
       editingRegistrationId = rec.id;
+      currentRegPhotoData = rec.photo || '';
+      currentRegPhotoName = rec.photoName || '';
       document.getElementById('regEditingBanner').classList.remove('hidden');
       document.getElementById('reg-inq').value = rec.inq;
       document.getElementById('reg-name').value = rec.name;
@@ -1203,7 +1149,6 @@
       document.getElementById('reg-status').value = rec.status || 'قيد التنفيذ';
       document.getElementById('reg-payment').value = rec.payment || '';
       document.getElementById('reg-date').value = rec.date || formatEnglishDate(new Date());
-      updateRegPhotoPreview(rec.photo || '', rec.photoName || '');
 
       SERVICE_DEFS.forEach(srv => {
         const found = (rec.items || []).find(i => i.key === srv.key);
@@ -1264,7 +1209,7 @@
     }
 
     // =========================================================================
-    // 7. Print Layouts (Elegant Table, Separate Inspection Items, No Footer SP3)
+    // 7. Print Layouts (Elegant Table, Separate Inspection Items, Numbers Total)
     // =========================================================================
     function printInspection(id) {
       const rec = inspections.find(r => r.id === id);
@@ -1276,9 +1221,9 @@
         .map(row => `<tr><th>${escapeHtml(row.label)}</th><td class="num-en">${escapeHtml(row.value)}</td></tr>`)
         .join('');
 
-      const totalParts = formatNonZeroInspectionParts(totals);
-      const totalRow = totalParts.length
-        ? `<tr><th>الإجمالي التلقائي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-weight:900;">${totalParts.join(' | ')}</td></tr>`
+      const totalCount = getInspectionTotalCount(totals);
+      const totalRow = totalCount > 0
+        ? `<tr><th>الإجمالي التلقائي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-weight:900;">${totalCount}</td></tr>`
         : '';
 
       area.innerHTML = `
@@ -1656,7 +1601,7 @@
       if (!rec) return;
       const totals = rec.totals || {};
       const itemRows = buildInspectionItemRows(totals);
-      const totalParts = formatNonZeroInspectionParts(totals);
+      const totalCount = getInspectionTotalCount(totals);
 
       const rows = [
         { label: 'رقم INQ', value: rec.inq },
@@ -1664,7 +1609,7 @@
         ...(rec.location ? [{ label: 'الموقع', value: rec.location }] : []),
         { label: 'الحالة', value: rec.status },
         ...itemRows,
-        ...(totalParts.length ? [{ label: 'الإجمالي التلقائي', value: totalParts.join(' | '), highlight: true }] : [])
+        ...(totalCount > 0 ? [{ label: 'الإجمالي التلقائي', value: String(totalCount), highlight: true }] : [])
       ];
 
       const canvas = await renderCanvasTableCard(
