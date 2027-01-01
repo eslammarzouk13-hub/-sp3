@@ -597,28 +597,35 @@
 
         <!-- Expense Items Entry -->
         <div class="rounded-2xl bg-sky-50/70 border border-sky-100 p-4 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-sky-900">تسجيل البنود</h3>
             <span id="exp-items-total" class="text-xs font-extrabold bg-sky-900 text-white px-3 py-1 rounded-full num-en">0.00 SAR</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-6">
+            <div class="sm:col-span-5">
               <label class="block text-xs font-bold text-slate-700 mb-1">المواد المستخدمة</label>
               <input id="exp-item-material" type="text" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-bold" />
             </div>
             <div class="sm:col-span-3">
               <label class="block text-xs font-bold text-slate-700 mb-1">الكمية</label>
-              <input id="exp-item-qty" type="number" min="0" step="any" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-bold text-center" />
+              <input id="exp-item-qty" type="number" min="0" step="any" oninput="updateExpenseDraftPreview()" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-bold text-center" />
             </div>
-            <div class="sm:col-span-3">
-              <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ</label>
-              <input id="exp-item-amount" type="number" min="0" step="0.01" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-bold text-center" />
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1">السعر الفردي</label>
+              <input id="exp-item-unit-price" type="number" min="0" step="0.01" oninput="updateExpenseDraftPreview()" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-bold text-center" />
             </div>
           </div>
 
+          <!-- Automatic VAT 15% Preview for Current Item -->
+          <div class="rounded-xl bg-white border border-sky-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-sky-900">
+            <span>قبل الضريبة: <span id="exp-draft-sub" class="num-en">0.00</span> SAR</span>
+            <span>ضريبة 15%: <span id="exp-draft-vat" class="num-en text-sky-700">0.00</span> SAR</span>
+            <span>الإجمالي بالضريبة: <span id="exp-draft-total" class="num-en text-emerald-700">0.00</span> SAR</span>
+          </div>
+
           <button type="button" onclick="addExpenseItem()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] transition text-white font-extrabold text-sm shadow">
-            ➕ إضافة بند للعميل
+            ➕ إضافة بند
           </button>
         </div>
 
@@ -629,16 +636,30 @@
               <tr>
                 <th class="py-2.5 px-3">المواد المستخدمة</th>
                 <th class="py-2.5 px-2 text-center">الكمية</th>
-                <th class="py-2.5 px-2 text-center">المبلغ</th>
+                <th class="py-2.5 px-2 text-center">السعر الفردي</th>
+                <th class="py-2.5 px-2 text-center">الضريبة 15%</th>
+                <th class="py-2.5 px-2 text-center">الإجمالي</th>
                 <th class="py-2.5 px-2 text-center">حذف</th>
               </tr>
             </thead>
             <tbody id="expenseItemsBody" class="divide-y divide-sky-50 bg-white">
               <tr>
-                <td colspan="4" class="py-4 text-center text-slate-400">لم تتم إضافة بنود بعد</td>
+                <td colspan="6" class="py-4 text-center text-slate-400">لم تتم إضافة بنود بعد</td>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- Automatic Expenses Totals Box -->
+        <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1 text-xs sm:text-sm font-bold text-slate-600">
+            <div>المجموع قبل الضريبة: <span id="exp-subtotal" class="text-slate-900 num-en">0.00</span> SAR</div>
+            <div>ضريبة القيمة المضافة (15%): <span id="exp-vat" class="text-sky-700 num-en">0.00</span> SAR</div>
+          </div>
+          <div class="text-left">
+            <div class="text-xs font-bold text-sky-800">الإجمالي التلقائي شامل الضريبة</div>
+            <div id="exp-grand-total" class="text-2xl font-extrabold text-sky-900 num-en">0.00 SAR</div>
+          </div>
         </div>
 
         <!-- Save & Reset Buttons -->
@@ -1346,8 +1367,40 @@
     }
 
     // =========================================================================
-    // 6.5 Page 3: Department Expenses Logic
+    // 6.5 Page 3: Department Expenses Logic (Unit Price + Auto VAT 15% + Total)
     // =========================================================================
+    const EXPENSE_VAT_RATE = 0.15;
+
+    function buildExpenseLineItem(material, qty, unitPrice) {
+      const cleanQty = Number(qty || 0) > 0 ? Number(qty) : 1;
+      const cleanUnitPrice = Number(unitPrice || 0);
+      const subtotal = cleanQty * cleanUnitPrice;
+      const vat = subtotal * EXPENSE_VAT_RATE;
+      const amount = subtotal + vat;
+      return {
+        id: Date.now() + Math.random(),
+        material,
+        qty: cleanQty,
+        unitPrice: cleanUnitPrice,
+        subtotal,
+        vat,
+        amount
+      };
+    }
+
+    function updateExpenseDraftPreview() {
+      const qtyRaw = parseFloat(document.getElementById('exp-item-qty').value || '0') || 0;
+      const unitPrice = parseFloat(document.getElementById('exp-item-unit-price').value || '0') || 0;
+      const effectiveQty = qtyRaw > 0 ? qtyRaw : (unitPrice > 0 ? 1 : 0);
+      const subtotal = effectiveQty * unitPrice;
+      const vat = subtotal * EXPENSE_VAT_RATE;
+      const total = subtotal + vat;
+
+      document.getElementById('exp-draft-sub').textContent = subtotal.toFixed(2);
+      document.getElementById('exp-draft-vat').textContent = vat.toFixed(2);
+      document.getElementById('exp-draft-total').textContent = total.toFixed(2);
+    }
+
     function toggleExpensePaymentDrawer() {
       const drawer = document.getElementById('expensePaymentDrawer');
       const arrow = document.getElementById('exp-payment-arrow');
@@ -1367,25 +1420,21 @@
     function addExpenseItem() {
       const material = document.getElementById('exp-item-material').value.trim();
       const qty = parseFloat(document.getElementById('exp-item-qty').value || '0') || 0;
-      const amount = parseFloat(document.getElementById('exp-item-amount').value || '0') || 0;
+      const unitPrice = parseFloat(document.getElementById('exp-item-unit-price').value || '0') || 0;
 
-      if (!material || amount <= 0) {
-        showToast('⚠️ أدخل المادة المستخدمة والمبلغ', 'error');
+      if (!material || unitPrice <= 0) {
+        showToast('⚠️ أدخل المادة المستخدمة والسعر الفردي', 'error');
         return;
       }
 
-      currentExpenseItems.push({
-        id: Date.now() + Math.random(),
-        material,
-        qty: qty > 0 ? qty : 1,
-        amount
-      });
+      currentExpenseItems.push(buildExpenseLineItem(material, qty > 0 ? qty : 1, unitPrice));
 
       document.getElementById('exp-item-material').value = '';
       document.getElementById('exp-item-qty').value = '';
-      document.getElementById('exp-item-amount').value = '';
+      document.getElementById('exp-item-unit-price').value = '';
+      updateExpenseDraftPreview();
       renderExpenseItems();
-      showToast('✅ تم إضافة البند');
+      showToast('✅ تم إضافة البند وحساب الضريبة تلقائياً');
     }
 
     function removeExpenseItem(id) {
@@ -1393,25 +1442,52 @@
       renderExpenseItems();
     }
 
-    function computeExpenseTotal(items) {
-      return (items || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    function computeExpenseSummary(items) {
+      return (items || []).reduce((acc, item) => {
+        const qty = Number(item.qty || 0) > 0 ? Number(item.qty) : 1;
+        const hasUnit = item.unitPrice !== undefined && item.unitPrice !== null && Number(item.unitPrice) > 0;
+        const totalWithVat = Number(item.amount || 0);
+        const subtotal = hasUnit ? qty * Number(item.unitPrice) : totalWithVat / (1 + EXPENSE_VAT_RATE);
+        const unitPrice = hasUnit ? Number(item.unitPrice) : subtotal / qty;
+        const vat = subtotal * EXPENSE_VAT_RATE;
+        const total = subtotal + vat;
+
+        acc.subtotal += subtotal;
+        acc.vat += vat;
+        acc.total += total;
+        acc.normalized.push({
+          ...item,
+          qty,
+          unitPrice,
+          subtotal,
+          vat,
+          amount: total
+        });
+        return acc;
+      }, { subtotal: 0, vat: 0, total: 0, normalized: [] });
     }
 
     function renderExpenseItems() {
       const tbody = document.getElementById('expenseItemsBody');
-      const total = computeExpenseTotal(currentExpenseItems);
-      document.getElementById('exp-items-total').textContent = total.toFixed(2) + ' SAR';
+      const summary = computeExpenseSummary(currentExpenseItems);
 
-      if (!currentExpenseItems.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-400">لم تتم إضافة بنود بعد</td></tr>';
+      document.getElementById('exp-items-total').textContent = summary.total.toFixed(2) + ' SAR';
+      document.getElementById('exp-subtotal').textContent = summary.subtotal.toFixed(2);
+      document.getElementById('exp-vat').textContent = summary.vat.toFixed(2);
+      document.getElementById('exp-grand-total').textContent = summary.total.toFixed(2) + ' SAR';
+
+      if (!summary.normalized.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-slate-400">لم تتم إضافة بنود بعد</td></tr>';
         return;
       }
 
-      tbody.innerHTML = currentExpenseItems.map(item => `
+      tbody.innerHTML = summary.normalized.map(item => `
         <tr>
           <td class="py-2.5 px-3 font-bold text-sky-900">${escapeHtml(item.material)}</td>
           <td class="py-2.5 px-2 text-center font-bold num-en">${Number(item.qty)}</td>
-          <td class="py-2.5 px-2 text-center font-bold num-en">${Number(item.amount).toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-center font-bold num-en">${Number(item.unitPrice).toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-center font-bold text-sky-700 num-en">${Number(item.vat).toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-center font-extrabold text-emerald-700 num-en">${Number(item.amount).toFixed(2)}</td>
           <td class="py-2.5 px-2 text-center">
             <button type="button" onclick="removeExpenseItem(${item.id})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold">✕</button>
           </td>
@@ -1428,16 +1504,11 @@
 
       const pendingMaterial = document.getElementById('exp-item-material').value.trim();
       const pendingQty = parseFloat(document.getElementById('exp-item-qty').value || '0') || 0;
-      const pendingAmount = parseFloat(document.getElementById('exp-item-amount').value || '0') || 0;
+      const pendingUnitPrice = parseFloat(document.getElementById('exp-item-unit-price').value || '0') || 0;
 
       const itemsToSave = [...currentExpenseItems];
-      if (!itemsToSave.length && pendingMaterial && pendingAmount > 0) {
-        itemsToSave.push({
-          id: Date.now(),
-          material: pendingMaterial,
-          qty: pendingQty > 0 ? pendingQty : 1,
-          amount: pendingAmount
-        });
+      if (!itemsToSave.length && pendingMaterial && pendingUnitPrice > 0) {
+        itemsToSave.push(buildExpenseLineItem(pendingMaterial, pendingQty > 0 ? pendingQty : 1, pendingUnitPrice));
       }
 
       if (!inq && !invoice && !itemsToSave.length) {
@@ -1447,7 +1518,7 @@
 
       const now = new Date();
       const time = formatEnglishTime12h(now, false);
-      const total = computeExpenseTotal(itemsToSave);
+      const summary = computeExpenseSummary(itemsToSave);
 
       const record = {
         id: editingExpenseId || ('exp_' + Date.now()),
@@ -1457,8 +1528,10 @@
         invoice,
         supervisor,
         payment,
-        items: itemsToSave,
-        total
+        items: summary.normalized,
+        subtotal: summary.subtotal,
+        vatTotal: summary.vat,
+        total: summary.total
       };
 
       if (editingExpenseId) {
@@ -1491,8 +1564,9 @@
       selectExpensePayment('');
       document.getElementById('exp-item-material').value = '';
       document.getElementById('exp-item-qty').value = '';
-      document.getElementById('exp-item-amount').value = '';
+      document.getElementById('exp-item-unit-price').value = '';
       currentExpenseItems = [];
+      updateExpenseDraftPreview();
       renderExpenseItems();
       if (notify) showToast('🔄 تم تفريغ نموذج المصروفات');
     }
@@ -1507,7 +1581,8 @@
       document.getElementById('exp-invoice').value = rec.invoice || '';
       document.getElementById('exp-supervisor').value = rec.supervisor || '';
       selectExpensePayment(rec.payment || '');
-      currentExpenseItems = JSON.parse(JSON.stringify(rec.items || []));
+      currentExpenseItems = JSON.parse(JSON.stringify(computeExpenseSummary(rec.items || []).normalized));
+      updateExpenseDraftPreview();
       renderExpenseItems();
       switchPage('expenses');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1544,8 +1619,9 @@
       }
 
       list.innerHTML = filtered.map(rec => {
-        const itemsText = (rec.items || [])
-          .map(i => `${i.material} (${i.qty} × ${Number(i.amount).toFixed(2)})`)
+        const summary = computeExpenseSummary(rec.items || []);
+        const itemsText = summary.normalized
+          .map(i => `${i.material} (${i.qty} × ${Number(i.unitPrice).toFixed(2)} = ${Number(i.amount).toFixed(2)})`)
           .join(' | ');
         return `
           <div class="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1560,7 +1636,9 @@
                 ${escapeHtml(rec.date)}  |  ${escapeHtml(rec.time || '')}
               </div>
               ${itemsText ? `<div class="text-xs text-sky-900 font-bold">${escapeHtml(itemsText)}</div>` : ''}
-              <div class="text-sm font-extrabold text-sky-800 num-en">الإجمالي: ${Number(rec.total || 0).toFixed(2)} SAR</div>
+              <div class="text-sm font-extrabold text-sky-800 num-en">
+                قبل الضريبة: ${summary.subtotal.toFixed(2)} | VAT 15%: ${summary.vat.toFixed(2)} | الإجمالي: ${summary.total.toFixed(2)} SAR
+              </div>
             </div>
             <div class="flex flex-wrap gap-1.5 shrink-0">
               <button type="button" onclick="editExpense('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
@@ -1584,14 +1662,15 @@
         return;
       }
 
-      const headers = ['التاريخ', 'INQ', 'رقم الفاتورة', 'طريقة الدفع', 'مشرف القسم', 'المواد المستخدمة', 'الكمية', 'المبلغ', 'الإجمالي'];
+      const headers = ['التاريخ', 'INQ', 'رقم الفاتورة', 'طريقة الدفع', 'مشرف القسم', 'المواد المستخدمة', 'الكمية', 'السعر الفردي', 'الضريبة 15%', 'الإجمالي'];
       const rows = [headers];
       let grandSum = 0;
 
       monthlyRecords.forEach(rec => {
-        const recTotal = Number(rec.total || 0);
+        const summary = computeExpenseSummary(rec.items || []);
+        const recTotal = summary.total;
         grandSum += recTotal;
-        const items = rec.items && rec.items.length ? rec.items : [{ material: '-', qty: 0, amount: 0 }];
+        const items = summary.normalized.length ? summary.normalized : [{ material: '-', qty: 0, unitPrice: 0, vat: 0, amount: 0 }];
         items.forEach((it, idx) => {
           rows.push([
             rec.date || '',
@@ -1601,13 +1680,14 @@
             rec.supervisor || '',
             it.material || '',
             Number(it.qty || 0),
-            Number(it.amount || 0).toFixed(2),
-            idx === 0 ? recTotal.toFixed(2) : ''
+            Number(it.unitPrice || 0).toFixed(2),
+            Number(it.vat || 0).toFixed(2),
+            idx === 0 ? recTotal.toFixed(2) : Number(it.amount || 0).toFixed(2)
           ]);
         });
       });
 
-      rows.push(['', '', '', '', '', '', '', 'إجمالي الشهر', grandSum.toFixed(2)]);
+      rows.push(['', '', '', '', '', '', '', '', 'إجمالي الشهر', grandSum.toFixed(2)]);
 
       const csvContent = '\uFEFF' + rows
         .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
@@ -1745,12 +1825,13 @@
       const rec = expenses.find(e => e.id === id);
       if (!rec) return;
       const area = document.getElementById('printArea');
+      const summary = computeExpenseSummary(rec.items || []);
 
-      const itemRows = (rec.items || [])
+      const itemRows = summary.normalized
         .map(i => `
           <tr>
             <th>${escapeHtml(i.material)}</th>
-            <td class="num-en">Qty: ${Number(i.qty)}  |  Amount: ${Number(i.amount).toFixed(2)} SAR</td>
+            <td class="num-en">Qty: ${Number(i.qty)}  |  Unit: ${Number(i.unitPrice).toFixed(2)}  |  VAT 15%: ${Number(i.amount).toFixed(2)} SAR</td>
           </tr>
         `).join('');
 
@@ -1777,7 +1858,9 @@
                 ${rec.payment ? `<tr><th>الدفع عن طريق</th><td>${escapeHtml(rec.payment)}</td></tr>` : ''}
                 <tr><th>مشرف القسم</th><td>${escapeHtml(rec.supervisor || '-')}</td></tr>
                 ${itemRows}
-                <tr><th>الإجمالي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;font-weight:900;">${Number(rec.total || 0).toFixed(2)} SAR</td></tr>
+                <tr><th>المجموع قبل الضريبة</th><td class="num-en">${summary.subtotal.toFixed(2)} SAR</td></tr>
+                <tr><th>ضريبة القيمة المضافة (15%)</th><td class="num-en">${summary.vat.toFixed(2)} SAR</td></tr>
+                <tr><th>الإجمالي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;font-weight:900;">${summary.total.toFixed(2)} SAR</td></tr>
               </tbody>
             </table>
           </div>
@@ -2135,17 +2218,20 @@
     async function openExpenseShareStudio(id) {
       const rec = expenses.find(e => e.id === id);
       if (!rec) return;
+      const summary = computeExpenseSummary(rec.items || []);
 
       const rows = [
         { label: 'INQ', value: rec.inq || '-' },
         { label: 'رقم الفاتورة', value: rec.invoice || '-' },
         ...(rec.payment ? [{ label: 'الدفع عن طريق', value: rec.payment }] : []),
         { label: 'مشرف القسم', value: rec.supervisor || '-' },
-        ...(rec.items || []).map(i => ({
+        ...summary.normalized.map(i => ({
           label: i.material,
-          value: `Qty ${Number(i.qty)} | ${Number(i.amount).toFixed(2)} SAR`
+          value: `Qty ${Number(i.qty)} | Unit ${Number(i.unitPrice).toFixed(2)} | VAT 15%: ${Number(i.amount).toFixed(2)} SAR`
         })),
-        { label: 'الإجمالي', value: `${Number(rec.total || 0).toFixed(2)} SAR`, highlight: true }
+        { label: 'المجموع قبل الضريبة', value: `${summary.subtotal.toFixed(2)} SAR` },
+        { label: 'ضريبة القيمة المضافة (15%)', value: `${summary.vat.toFixed(2)} SAR` },
+        { label: 'الإجمالي', value: `${summary.total.toFixed(2)} SAR`, highlight: true }
       ];
 
       const canvas = await renderCanvasTableCard(
@@ -2158,7 +2244,7 @@
 
       openLuxuryShareModal({
         title: `مصروفات — INQ ${rec.inq || rec.invoice || ''}`,
-        metaStrip: `${Number(rec.total || 0).toFixed(2)} SAR • ${rec.date}`,
+        metaStrip: `${summary.total.toFixed(2)} SAR • ${rec.date}`,
         cardFilename: `SP3-expense-${rec.inq || rec.invoice || Date.now()}.png`,
         canvas
       });
@@ -2179,6 +2265,7 @@
     renderInspectionLog();
     renderRegistrationLog();
     calcRegistrationTotals();
+    updateExpenseDraftPreview();
     renderExpenseItems();
     renderExpenseLog();
   </script>
