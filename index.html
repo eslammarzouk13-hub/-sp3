@@ -224,18 +224,23 @@
       </div>
     </div>
 
-    <!-- Main 2-Page Navigation Tabs -->
+    <!-- Main 3-Page Navigation Tabs -->
     <nav class="bg-sky-900/35 border-t border-white/15">
-      <div class="max-w-5xl mx-auto px-4 grid grid-cols-2 gap-2 py-2">
-        <button id="tab-inspection" type="button" onclick="switchPage('inspection')" class="tab-btn py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 transition bg-white text-sky-800 shadow">
+      <div class="max-w-5xl mx-auto px-4 grid grid-cols-3 gap-2 py-2">
+        <button id="tab-inspection" type="button" onclick="switchPage('inspection')" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-base font-extrabold flex items-center justify-center gap-2 transition bg-white text-sky-800 shadow">
           <span>🔍</span>
           <span>صفحة المعاينة</span>
           <span id="badge-inspection" class="bg-sky-100 text-sky-800 text-xs px-2 py-0.5 rounded-full">0</span>
         </button>
-        <button id="tab-registration" type="button" onclick="switchPage('registration')" class="tab-btn py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 transition text-white hover:bg-white/15">
+        <button id="tab-registration" type="button" onclick="switchPage('registration')" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-base font-extrabold flex items-center justify-center gap-2 transition text-white hover:bg-white/15">
           <span>📝</span>
           <span>صفحة تسجيل عميل</span>
           <span id="badge-registration" class="bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button id="tab-expenses" type="button" onclick="switchPage('expenses')" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-base font-extrabold flex items-center justify-center gap-2 transition text-white hover:bg-white/15">
+          <span>🧾</span>
+          <span>مصروفات القسم</span>
+          <span id="badge-expenses" class="bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">0</span>
         </button>
       </div>
     </nav>
@@ -543,6 +548,133 @@
         <div id="registrationLogList" class="space-y-3"></div>
       </div>
     </section>
+
+    <!-- ==================== PAGE 3: مصروفات القسم ==================== -->
+    <section id="page-expenses" class="hidden space-y-6">
+      <div class="card-surface rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-sky-900">مصروفات القسم</h2>
+          </div>
+          <span id="expEditingBanner" class="hidden bg-sky-100 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-xl">
+            ✏️ وضع تعديل مصروف
+          </span>
+        </div>
+
+        <!-- Date, INQ, Invoice No, Supervisor -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">تاريخ اليوم</label>
+            <input id="exp-date" type="date" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">INQ</label>
+            <input id="exp-inq" type="text" inputmode="numeric" oninput="onlyDigits(this)" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم الفاتورة</label>
+            <input id="exp-invoice" type="text" class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">مشرف القسم</label>
+            <input id="exp-supervisor" type="text" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- Hidden Optional Payment Drawer -->
+        <div class="rounded-2xl border border-sky-100 bg-sky-50/50 p-3.5 space-y-2.5">
+          <button type="button" onclick="toggleExpensePaymentDrawer()" class="w-full flex items-center justify-between rounded-xl border border-sky-200 bg-white hover:bg-sky-50 transition px-4 py-2.5 text-sm font-bold text-sky-900">
+            <span id="exp-payment-label">الدفع عن طريق (اختياري)</span>
+            <span id="exp-payment-arrow">▼</span>
+          </button>
+          <div id="expensePaymentDrawer" class="hidden grid grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="selectExpensePayment('شبكه')" class="py-2 px-3 rounded-xl bg-white hover:bg-sky-600 hover:text-white border border-sky-200 text-xs font-extrabold transition">شبكه</button>
+            <button type="button" onclick="selectExpensePayment('كاش')" class="py-2 px-3 rounded-xl bg-white hover:bg-sky-600 hover:text-white border border-sky-200 text-xs font-extrabold transition">كاش</button>
+            <button type="button" onclick="selectExpensePayment('')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">إلغاء التحديد</button>
+          </div>
+          <input type="hidden" id="exp-payment" value="" />
+        </div>
+
+        <!-- Expense Items Entry -->
+        <div class="rounded-2xl bg-sky-50/70 border border-sky-100 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-sky-900">تسجيل البنود</h3>
+            <span id="exp-items-total" class="text-xs font-extrabold bg-sky-900 text-white px-3 py-1 rounded-full num-en">0.00 SAR</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-bold text-slate-700 mb-1">المواد المستخدمة</label>
+              <input id="exp-item-material" type="text" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-bold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1">الكمية</label>
+              <input id="exp-item-qty" type="number" min="0" step="any" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-bold text-center" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ</label>
+              <input id="exp-item-amount" type="number" min="0" step="0.01" class="num-en w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-bold text-center" />
+            </div>
+          </div>
+
+          <button type="button" onclick="addExpenseItem()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] transition text-white font-extrabold text-sm shadow">
+            ➕ إضافة بند للعميل
+          </button>
+        </div>
+
+        <!-- Current Expense Items Table -->
+        <div class="overflow-x-auto rounded-2xl border border-sky-100">
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead class="bg-sky-50 text-sky-900 font-extrabold">
+              <tr>
+                <th class="py-2.5 px-3">المواد المستخدمة</th>
+                <th class="py-2.5 px-2 text-center">الكمية</th>
+                <th class="py-2.5 px-2 text-center">المبلغ</th>
+                <th class="py-2.5 px-2 text-center">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="expenseItemsBody" class="divide-y divide-sky-50 bg-white">
+              <tr>
+                <td colspan="4" class="py-4 text-center text-slate-400">لم تتم إضافة بنود بعد</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Save & Reset Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button type="button" onclick="saveExpense()" class="flex-1 py-3.5 px-5 rounded-xl bg-sky-700 hover:bg-sky-800 active:scale-[0.99] transition text-white font-extrabold text-base shadow-md">
+            💾 حفظ العميل بعد تجميع البنود
+          </button>
+          <button type="button" onclick="resetExpenseForm(true)" class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            🔄 تفريغ النموذج
+          </button>
+        </div>
+      </div>
+
+      <!-- Expenses Log + Search + Monthly Excel Export -->
+      <div class="card-surface rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <h3 class="text-lg font-extrabold text-sky-900">📚 سجل مصروفات القسم</h3>
+            <span id="expLogCount" class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">0 سجل</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="exp-month-export" type="month" class="num-en rounded-xl border border-sky-200 bg-sky-50/60 px-3 py-2 text-xs font-extrabold text-sky-900" />
+            <button type="button" onclick="exportExpensesExcelMonthly()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow">
+              📊 طباعة شيت إكسل الشهري
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <input id="exp-search" type="text" oninput="renderExpenseLog()" placeholder="بحث برقم INQ أو رقم الفاتورة..." class="num-en w-full rounded-xl border border-sky-200 bg-sky-50/40 px-4 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div id="expenseLogList" class="space-y-3"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Luxury Image Studio Modal (الصورة مفصولة تماماً عن النص) -->
@@ -690,14 +822,18 @@
     // =========================================================================
     const STORAGE_KEYS = {
       INSPECTIONS: 'sp3_inspections_v3',
-      REGISTRATIONS: 'sp3_registrations_v3'
+      REGISTRATIONS: 'sp3_registrations_v3',
+      EXPENSES: 'sp3_expenses_v1'
     };
 
     let inspections = loadStorage(STORAGE_KEYS.INSPECTIONS);
     let registrations = loadStorage(STORAGE_KEYS.REGISTRATIONS);
+    let expenses = loadStorage(STORAGE_KEYS.EXPENSES);
     let currentFloorBands = [];
+    let currentExpenseItems = [];
     let editingInspectionId = null;
     let editingRegistrationId = null;
+    let editingExpenseId = null;
     let currentRegPhotoData = '';
     let currentRegPhotoName = '';
     let luxuryShareState = null;
@@ -743,17 +879,19 @@
 
     function switchPage(page) {
       const isInsp = page === 'inspection';
-      document.getElementById('page-inspection').classList.toggle('hidden', !isInsp);
-      document.getElementById('page-registration').classList.toggle('hidden', isInsp);
+      const isReg = page === 'registration';
+      const isExp = page === 'expenses';
 
-      const tabInsp = document.getElementById('tab-inspection');
-      const tabReg = document.getElementById('tab-registration');
-      tabInsp.className = isInsp
-        ? 'tab-btn py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 transition bg-white text-sky-800 shadow'
-        : 'tab-btn py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 transition text-white hover:bg-white/15';
-      tabReg.className = !isInsp
-        ? 'tab-btn py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 transition bg-white text-sky-800 shadow'
-        : 'tab-btn py-2.5 px-3 rounded-xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 transition text-white hover:bg-white/15';
+      document.getElementById('page-inspection').classList.toggle('hidden', !isInsp);
+      document.getElementById('page-registration').classList.toggle('hidden', !isReg);
+      document.getElementById('page-expenses').classList.toggle('hidden', !isExp);
+
+      const activeCls = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-base font-extrabold flex items-center justify-center gap-2 transition bg-white text-sky-800 shadow';
+      const idleCls = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-base font-extrabold flex items-center justify-center gap-2 transition text-white hover:bg-white/15';
+
+      document.getElementById('tab-inspection').className = isInsp ? activeCls : idleCls;
+      document.getElementById('tab-registration').className = isReg ? activeCls : idleCls;
+      document.getElementById('tab-expenses').className = isExp ? activeCls : idleCls;
     }
 
     function openActionModal(title, onPrint, onShare) {
@@ -1208,6 +1346,284 @@
     }
 
     // =========================================================================
+    // 6.5 Page 3: Department Expenses Logic
+    // =========================================================================
+    function toggleExpensePaymentDrawer() {
+      const drawer = document.getElementById('expensePaymentDrawer');
+      const arrow = document.getElementById('exp-payment-arrow');
+      const isHidden = drawer.classList.toggle('hidden');
+      arrow.textContent = isHidden ? '▼' : '▲';
+    }
+
+    function selectExpensePayment(method) {
+      document.getElementById('exp-payment').value = method;
+      document.getElementById('exp-payment-label').textContent = method
+        ? 'الدفع عن طريق: ' + method
+        : 'الدفع عن طريق (اختياري)';
+      document.getElementById('expensePaymentDrawer').classList.add('hidden');
+      document.getElementById('exp-payment-arrow').textContent = '▼';
+    }
+
+    function addExpenseItem() {
+      const material = document.getElementById('exp-item-material').value.trim();
+      const qty = parseFloat(document.getElementById('exp-item-qty').value || '0') || 0;
+      const amount = parseFloat(document.getElementById('exp-item-amount').value || '0') || 0;
+
+      if (!material || amount <= 0) {
+        showToast('⚠️ أدخل المادة المستخدمة والمبلغ', 'error');
+        return;
+      }
+
+      currentExpenseItems.push({
+        id: Date.now() + Math.random(),
+        material,
+        qty: qty > 0 ? qty : 1,
+        amount
+      });
+
+      document.getElementById('exp-item-material').value = '';
+      document.getElementById('exp-item-qty').value = '';
+      document.getElementById('exp-item-amount').value = '';
+      renderExpenseItems();
+      showToast('✅ تم إضافة البند');
+    }
+
+    function removeExpenseItem(id) {
+      currentExpenseItems = currentExpenseItems.filter(i => i.id !== id);
+      renderExpenseItems();
+    }
+
+    function computeExpenseTotal(items) {
+      return (items || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    }
+
+    function renderExpenseItems() {
+      const tbody = document.getElementById('expenseItemsBody');
+      const total = computeExpenseTotal(currentExpenseItems);
+      document.getElementById('exp-items-total').textContent = total.toFixed(2) + ' SAR';
+
+      if (!currentExpenseItems.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-400">لم تتم إضافة بنود بعد</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentExpenseItems.map(item => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold text-sky-900">${escapeHtml(item.material)}</td>
+          <td class="py-2.5 px-2 text-center font-bold num-en">${Number(item.qty)}</td>
+          <td class="py-2.5 px-2 text-center font-bold num-en">${Number(item.amount).toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-center">
+            <button type="button" onclick="removeExpenseItem(${item.id})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function saveExpense() {
+      const date = document.getElementById('exp-date').value || formatEnglishDate(new Date());
+      const inq = document.getElementById('exp-inq').value.trim();
+      const invoice = document.getElementById('exp-invoice').value.trim();
+      const supervisor = document.getElementById('exp-supervisor').value.trim();
+      const payment = document.getElementById('exp-payment').value;
+
+      const pendingMaterial = document.getElementById('exp-item-material').value.trim();
+      const pendingQty = parseFloat(document.getElementById('exp-item-qty').value || '0') || 0;
+      const pendingAmount = parseFloat(document.getElementById('exp-item-amount').value || '0') || 0;
+
+      const itemsToSave = [...currentExpenseItems];
+      if (!itemsToSave.length && pendingMaterial && pendingAmount > 0) {
+        itemsToSave.push({
+          id: Date.now(),
+          material: pendingMaterial,
+          qty: pendingQty > 0 ? pendingQty : 1,
+          amount: pendingAmount
+        });
+      }
+
+      if (!inq && !invoice && !itemsToSave.length) {
+        showToast('⚠️ يرجى إدخال INQ أو رقم الفاتورة أو بند واحد على الأقل', 'error');
+        return;
+      }
+
+      const now = new Date();
+      const time = formatEnglishTime12h(now, false);
+      const total = computeExpenseTotal(itemsToSave);
+
+      const record = {
+        id: editingExpenseId || ('exp_' + Date.now()),
+        date,
+        time,
+        inq,
+        invoice,
+        supervisor,
+        payment,
+        items: itemsToSave,
+        total
+      };
+
+      if (editingExpenseId) {
+        expenses = expenses.map(e => e.id === editingExpenseId ? record : e);
+        editingExpenseId = null;
+        document.getElementById('expEditingBanner').classList.add('hidden');
+      } else {
+        expenses.unshift(record);
+      }
+
+      saveStorage(STORAGE_KEYS.EXPENSES, expenses);
+      renderExpenseLog();
+      resetExpenseForm(false);
+
+      showToast('✅ تم حفظ المصروف في سجل مصروفات القسم');
+      openActionModal(
+        '✅ تم حفظ المصروف',
+        () => printExpense(record.id),
+        () => openExpenseShareStudio(record.id)
+      );
+    }
+
+    function resetExpenseForm(notify = false) {
+      editingExpenseId = null;
+      document.getElementById('expEditingBanner').classList.add('hidden');
+      document.getElementById('exp-date').value = formatEnglishDate(new Date());
+      document.getElementById('exp-inq').value = '';
+      document.getElementById('exp-invoice').value = '';
+      document.getElementById('exp-supervisor').value = '';
+      selectExpensePayment('');
+      document.getElementById('exp-item-material').value = '';
+      document.getElementById('exp-item-qty').value = '';
+      document.getElementById('exp-item-amount').value = '';
+      currentExpenseItems = [];
+      renderExpenseItems();
+      if (notify) showToast('🔄 تم تفريغ نموذج المصروفات');
+    }
+
+    function editExpense(id) {
+      const rec = expenses.find(e => e.id === id);
+      if (!rec) return;
+      editingExpenseId = rec.id;
+      document.getElementById('expEditingBanner').classList.remove('hidden');
+      document.getElementById('exp-date').value = rec.date || formatEnglishDate(new Date());
+      document.getElementById('exp-inq').value = rec.inq || '';
+      document.getElementById('exp-invoice').value = rec.invoice || '';
+      document.getElementById('exp-supervisor').value = rec.supervisor || '';
+      selectExpensePayment(rec.payment || '');
+      currentExpenseItems = JSON.parse(JSON.stringify(rec.items || []));
+      renderExpenseItems();
+      switchPage('expenses');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('✏️ تم تحميل المصروف للتعديل');
+    }
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(e => e.id !== id);
+      saveStorage(STORAGE_KEYS.EXPENSES, expenses);
+      renderExpenseLog();
+      showToast('🗑️ تم حذف السجل من مصروفات القسم');
+    }
+
+    function getSortedFilteredExpenses() {
+      const q = (document.getElementById('exp-search')?.value || '').trim().toLowerCase();
+      return [...expenses]
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+        .filter(rec => {
+          if (!q) return true;
+          return String(rec.inq || '').toLowerCase().includes(q)
+            || String(rec.invoice || '').toLowerCase().includes(q);
+        });
+    }
+
+    function renderExpenseLog() {
+      const list = document.getElementById('expenseLogList');
+      const filtered = getSortedFilteredExpenses();
+      document.getElementById('expLogCount').textContent = filtered.length + ' سجل';
+      document.getElementById('badge-expenses').textContent = expenses.length;
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="text-center py-6 text-slate-400 text-sm">لا توجد مصروفات مطابقة</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(rec => {
+        const itemsText = (rec.items || [])
+          .map(i => `${i.material} (${i.qty} × ${Number(i.amount).toFixed(2)})`)
+          .join(' | ');
+        return `
+          <div class="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-sky-900 text-base num-en">INQ: ${escapeHtml(rec.inq || '-')}</span>
+                ${rec.invoice ? `<span class="text-xs font-bold bg-white border border-sky-200 text-sky-800 px-2.5 py-0.5 rounded-full num-en">فاتورة: ${escapeHtml(rec.invoice)}</span>` : ''}
+                ${rec.payment ? `<span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full">${escapeHtml(rec.payment)}</span>` : ''}
+                ${rec.supervisor ? `<span class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">المشرف: ${escapeHtml(rec.supervisor)}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-600 font-semibold num-en">
+                ${escapeHtml(rec.date)}  |  ${escapeHtml(rec.time || '')}
+              </div>
+              ${itemsText ? `<div class="text-xs text-sky-900 font-bold">${escapeHtml(itemsText)}</div>` : ''}
+              <div class="text-sm font-extrabold text-sky-800 num-en">الإجمالي: ${Number(rec.total || 0).toFixed(2)} SAR</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 shrink-0">
+              <button type="button" onclick="editExpense('${rec.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold">✏️ تعديل</button>
+              <button type="button" onclick="printExpense('${rec.id}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🖨️ طباعة</button>
+              <button type="button" onclick="openExpenseShareStudio('${rec.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">👑 صورة</button>
+              <button type="button" onclick="deleteExpense('${rec.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportExpensesExcelMonthly() {
+      const monthVal = document.getElementById('exp-month-export').value || formatEnglishDate(new Date()).slice(0, 7);
+      const monthlyRecords = expenses
+        .filter(e => String(e.date || '').startsWith(monthVal))
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+      if (!monthlyRecords.length) {
+        showToast('⚠️ لا توجد مصروفات مسجلة في الشهر المحدد', 'error');
+        return;
+      }
+
+      const headers = ['التاريخ', 'INQ', 'رقم الفاتورة', 'طريقة الدفع', 'مشرف القسم', 'المواد المستخدمة', 'الكمية', 'المبلغ', 'الإجمالي'];
+      const rows = [headers];
+      let grandSum = 0;
+
+      monthlyRecords.forEach(rec => {
+        const recTotal = Number(rec.total || 0);
+        grandSum += recTotal;
+        const items = rec.items && rec.items.length ? rec.items : [{ material: '-', qty: 0, amount: 0 }];
+        items.forEach((it, idx) => {
+          rows.push([
+            rec.date || '',
+            rec.inq || '',
+            rec.invoice || '',
+            rec.payment || '',
+            rec.supervisor || '',
+            it.material || '',
+            Number(it.qty || 0),
+            Number(it.amount || 0).toFixed(2),
+            idx === 0 ? recTotal.toFixed(2) : ''
+          ]);
+        });
+      });
+
+      rows.push(['', '', '', '', '', '', '', 'إجمالي الشهر', grandSum.toFixed(2)]);
+
+      const csvContent = '\uFEFF' + rows
+        .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SP3-expenses-${monthVal}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`📊 تم تصدير شيت إكسل لشهر ${monthVal}`);
+    }
+
+    // =========================================================================
     // 7. Print Layouts (Elegant Table, Separate Inspection Items, Numbers Total)
     // =========================================================================
     function printInspection(id) {
@@ -1313,6 +1729,55 @@
                 ${serviceRows}
                 ${totalRow}
                 ${photoRow}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="report-footer">
+            <span>تم بواسطه ESLAM AHMED</span>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printExpense(id) {
+      const rec = expenses.find(e => e.id === id);
+      if (!rec) return;
+      const area = document.getElementById('printArea');
+
+      const itemRows = (rec.items || [])
+        .map(i => `
+          <tr>
+            <th>${escapeHtml(i.material)}</th>
+            <td class="num-en">Qty: ${Number(i.qty)}  |  Amount: ${Number(i.amount).toFixed(2)} SAR</td>
+          </tr>
+        `).join('');
+
+      area.innerHTML = `
+        <div dir="rtl" class="report-card">
+          <div class="report-header">
+            <span class="report-badge-sp3">SP3</span>
+            <div class="report-title-center">مصروفات القسم</div>
+            <div class="report-pills">
+              ${rec.payment ? `<span class="report-pill-status">${escapeHtml(rec.payment)}</span>` : ''}
+              <span class="report-pill-inq num-en">INQ: ${escapeHtml(rec.inq || '-')}</span>
+            </div>
+          </div>
+
+          <div style="padding:14px 20px;background:#f0f9ff;border-bottom:1px solid #dbeafe;font-size:13px;font-weight:800;color:#0369a1;" class="num-en">
+            Date: ${escapeHtml(rec.date)}  |  Time: ${escapeHtml(rec.time || '')}
+          </div>
+
+          <div style="padding:18px 20px;">
+            <table class="report-table">
+              <tbody>
+                <tr><th>INQ</th><td class="num-en">${escapeHtml(rec.inq || '-')}</td></tr>
+                <tr><th>رقم الفاتورة</th><td class="num-en">${escapeHtml(rec.invoice || '-')}</td></tr>
+                ${rec.payment ? `<tr><th>الدفع عن طريق</th><td>${escapeHtml(rec.payment)}</td></tr>` : ''}
+                <tr><th>مشرف القسم</th><td>${escapeHtml(rec.supervisor || '-')}</td></tr>
+                ${itemRows}
+                <tr><th>الإجمالي</th><td class="num-en" style="background:#f0f9ff;color:#0369a1;font-size:16px;font-weight:900;">${Number(rec.total || 0).toFixed(2)} SAR</td></tr>
               </tbody>
             </table>
           </div>
@@ -1667,6 +2132,38 @@
       });
     }
 
+    async function openExpenseShareStudio(id) {
+      const rec = expenses.find(e => e.id === id);
+      if (!rec) return;
+
+      const rows = [
+        { label: 'INQ', value: rec.inq || '-' },
+        { label: 'رقم الفاتورة', value: rec.invoice || '-' },
+        ...(rec.payment ? [{ label: 'الدفع عن طريق', value: rec.payment }] : []),
+        { label: 'مشرف القسم', value: rec.supervisor || '-' },
+        ...(rec.items || []).map(i => ({
+          label: i.material,
+          value: `Qty ${Number(i.qty)} | ${Number(i.amount).toFixed(2)} SAR`
+        })),
+        { label: 'الإجمالي', value: `${Number(rec.total || 0).toFixed(2)} SAR`, highlight: true }
+      ];
+
+      const canvas = await renderCanvasTableCard(
+        'مصروفات القسم',
+        rec.payment || 'SP3',
+        `Date: ${rec.date}  |  Time: ${rec.time || ''}`,
+        rows,
+        'تم بواسطه ESLAM AHMED'
+      );
+
+      openLuxuryShareModal({
+        title: `مصروفات — INQ ${rec.inq || rec.invoice || ''}`,
+        metaStrip: `${Number(rec.total || 0).toFixed(2)} SAR • ${rec.date}`,
+        cardFilename: `SP3-expense-${rec.inq || rec.invoice || Date.now()}.png`,
+        canvas
+      });
+    }
+
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1674,11 +2171,16 @@
     }
 
     // Initialize
-    document.getElementById('reg-date').value = formatEnglishDate(new Date());
+    const todayStr = formatEnglishDate(new Date());
+    document.getElementById('reg-date').value = todayStr;
+    document.getElementById('exp-date').value = todayStr;
+    document.getElementById('exp-month-export').value = todayStr.slice(0, 7);
     renderFloorBands();
     renderInspectionLog();
     renderRegistrationLog();
     calcRegistrationTotals();
+    renderExpenseItems();
+    renderExpenseLog();
   </script>
 </body>
 </html>
